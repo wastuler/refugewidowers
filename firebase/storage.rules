@@ -1,0 +1,33 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    function isImage() {
+      return request.resource.contentType.matches('image/.*');
+    }
+    function isAdmin() {
+      return firestore.exists(/databases/(default)/documents/admins/$(request.auth.uid));
+    }
+
+    // Profile photos: avatars/{uid}
+    match /avatars/{uid} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 2 * 1024 * 1024 && isImage();
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
+    // Retreat photos: only members of that retreat
+    match /retreats/{rid}/photos/{file} {
+      function isMember() {
+        return request.auth != null &&
+          firestore.exists(/databases/(default)/documents/retreats/$(rid)/members/$(request.auth.uid));
+      }
+      allow read: if isMember() || isAdmin();
+      allow create: if isMember()
+        && request.resource.size < 10 * 1024 * 1024 && isImage()
+        && request.resource.metadata.authorID == request.auth.uid;
+      allow delete: if (isMember() && resource.metadata.authorID == request.auth.uid) || isAdmin();
+    }
+  }
+}

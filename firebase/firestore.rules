@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function hasProfile() {
+      return signedIn() && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+    }
+    function isAdmin() {
+      return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
+    }
+    function isMember(rid) {
+      return signedIn() && exists(/databases/$(database)/documents/retreats/$(rid)/members/$(request.auth.uid));
+    }
+    function shortText(value, max) { return value is string && value.size() > 0 && value.size() <= max; }
+
+    // Member profiles
+    match /profiles/{uid} {
+      allow read: if signedIn();
+      allow create, update: if isMe(uid) && shortText(request.resource.data.displayName, 40);
+      allow delete: if isMe(uid) || isAdmin();
+    }
+
+    // Community board
+    match /posts/{postId} {
+      allow read: if signedIn();
+      allow create: if hasProfile()
+        && request.resource.data.authorID == request.auth.uid
+        && shortText(request.resource.data.title, 120)
+        && shortText(request.resource.data.body, 5000);
+      // The author may edit everything; other members may only add replies or tap "praying".
+      allow update: if hasProfile() && (
+        resource.data.authorID == request.auth.uid ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'prayingIDs'])
+      );
+      allow delete: if (signedIn() && resource.data.authorID == request.auth.uid) || isAdmin();
+    }
+
+    // Moderation queue
+    match /reports/{id} {
+      allow create: if signedIn() && request.resource.data.reporterID == request.auth.uid;
+      allow read, update, delete: if isAdmin();
+    }
+
+    // Retreat basecamps
+    match /retreats/{rid} {
+      // Joining requires the code stored in retreatSecrets/{rid}.
+      match /members/{uid} {
+        allow read: if isMe(uid) || isMember(rid) || isAdmin();
+        allow create: if isMe(uid)
+          && request.resource.data.code == get(/databases/$(database)/documents/retreatSecrets/$(rid)).data.code;
+        allow delete: if isMe(uid) || isAdmin();
+      }
+
+      match /{section}/{docId} {
+        allow read: if section in ['photos', 'highlights', 'messages'] && (isMember(rid) || isAdmin());
+        allow create: if section in ['photos', 'highlights', 'messages']
+          && isMember(rid) && hasProfile()
+          && request.resource.data.authorID == request.auth.uid;
+        allow delete: if section in ['photos', 'highlights', 'messages']
+          && ((isMember(rid) && resource.data.authorID == request.auth.uid) || isAdmin());
+      }
+    }
+
+    // Retreat access codes – never readable from the app; only used by the rule above.
+    match /retreatSecrets/{rid} {
+      allow read, write: if false;
+    }
+
+    match /admins/{uid} {
+      allow read: if isMe(uid);
+      allow write: if false;
+    }
+  }
+}

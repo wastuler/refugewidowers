@@ -1,0 +1,118 @@
+# Refuge Widowers – iOS App
+
+A SwiftUI app for a Christian brotherhood of widowed men, built around the Refuge Widowers ministry (refugewidowers.com). It has a rugged outdoors look: pine and moss greens, timber, canvas and campfire orange, topographic map line backgrounds, mountain ridgeline headers, and heavy condensed trail-sign type.
+
+**Requirements:** Xcode 16 or later, iOS 17 or later, iPhone. Bundle ID: `com.renewedjoystudios.refugewidowers`.
+
+## Getting started
+
+1. Unzip the folder and open `RefugeWidowers.xcodeproj`.
+2. Under **Signing & Capabilities**, pick your team.
+3. Run the app on a simulator or on your iPhone.
+
+The project uses Xcode 16 synchronized folders, so any Swift file you add under `RefugeWidowers/` is part of the target automatically.
+
+## What's in the app
+
+| Tab / Area | What it does |
+|---|---|
+| **Basecamp** (home) | Hero header, countdown to the next retreat, a grid of links to every section, a verse of the day (KJV), the latest community posts, and the founder's quote |
+| **Events** | Upcoming and past events with filters (Retreat, Conference, Gathering, Outdoors, Prayer, Online). Each event has a detail page with RSVP, directions and share |
+| **Retreats** | Fall 2026 and Spring 2027 retreats on Lake Lanier, what to expect, Apply and Sponsor links |
+| **Retreat Basecamp** (private) | One private space per retreat, opened with an access code. It has **Photos** (multi-photo upload, full-screen viewer, share, delete your own), **Highlights** (stories from the weekend) and **Messages** (a group chat) |
+| **National Conference** | July 30–31, 2027: countdown, what to expect, "I'm interested" sign-up, contact link |
+| **Community** | Message board with categories (Encouragement, Prayer Request, Fatherhood, Question, Testimony, Get Outside), replies, an "I'm praying" button, and report, block and delete |
+| **Field Notes** (blog) | Devotional posts, each with a KJV scripture card |
+| **Local Groups** | Satellite map with group pins, search by city or ZIP, "use my location," groups sorted by distance, detail sheet with directions and "Ask to join" |
+| **Profile** | Create or edit a profile (photo, name, city/state, optional year widowed, kids at home, bio). You need a profile to post, reply, pray, or add to a retreat basecamp. The Profile tab also has ministry info and links |
+| **Pack List** | Partner ministries and recommended books for men and for kids, from the ministry's Resources page |
+
+### Test access codes for retreat basecamps
+
+| Retreat | Code |
+|---|---|
+| Fall 2026 | `LANIER-FALL26` |
+| Spring 2027 | `LANIER-SPR27` |
+
+In offline mode the codes are set in `Data/SeedData.swift`. In online mode they're stored in Firestore under `retreatSecrets`; see Firebase setup.
+
+## Content: real vs. placeholder
+
+- **From refugewidowers.com:** retreat dates and location (Lake Lanier, North Georgia), who the retreats are for, sponsored guest spots, retreat focus areas, conference dates, founder story and quote, resources list, and links (Apply, Sponsor, Guides, Contact).
+- **Placeholders written for this build** (replace them before release):
+  - The blog posts. The site has no blog.
+  - Events marked **SAMPLE**.
+  - All local groups. The site lists no chapters.
+  - The conference "what to expect" pillars.
+
+All content lives in `Data/SeedData.swift`.
+
+## Architecture
+
+```
+RefugeWidowers/
+  App/            App entry + tab bar
+  Theme/          Colors, fonts, UIKit appearance, reusable components
+  Models/         Content models + member-generated models (Codable)
+  Data/           SeedData (ministry content), CommunityStore (state + persistence)
+  Views/          Home, Events (events/retreats/conference), Community, Blog,
+                  Groups, Profile, RetreatSpace
+```
+
+`CommunityStore` (an `@Observable` class injected with `.environment`) holds all member data and runs in one of two modes:
+
+- **Online (Firebase):** turns on automatically when `GoogleService-Info.plist` is in the app. Board posts, replies, "praying," retreat photos, highlights and messages sync live between members through Firestore listeners. Photos and profile pictures are stored in Firebase Storage.
+- **Offline:** used when there's no config file. Everything is saved on the device only, so the app still runs with no setup.
+
+The Profile tab shows which mode the app is in, plus a Retry button if the connection fails.
+
+## Firebase setup (one time)
+
+1. **Create the project.** In the [Firebase console](https://console.firebase.google.com), create a project and add an **iOS app** with bundle ID `com.renewedjoystudios.refugewidowers`.
+2. **Add the config file.** Download `GoogleService-Info.plist` and drag it into the `RefugeWidowers/` folder in Xcode, next to `App/`. Xcode 16 picks it up automatically.
+3. **Turn on the services:**
+   - **Authentication** → Sign-in method → enable **Anonymous**.
+   - **Firestore Database** → create a database in production mode.
+   - **Storage** → create the default bucket.
+4. **Deploy the security rules** from the `firebase/` folder:
+   ```
+   npm install -g firebase-tools
+   firebase login
+   cd firebase
+   firebase use --add          # pick your project
+   firebase deploy --only firestore:rules,storage
+   ```
+   If you don't want to use the command line, paste `firestore.rules` and `storage.rules` into the Rules tabs in the console instead.
+5. **Set the retreat access codes.** In Firestore, create a collection called `retreatSecrets` with one document per retreat:
+   | Document ID | Field |
+   |---|---|
+   | `fall-2026` | `code` = `LANIER-FALL26` |
+   | `spring-2027` | `code` = `LANIER-SPR27` |
+
+   Codes must be **uppercase**. The app can never read these documents. The security rules check the code a member types, so a wrong code is rejected by the server.
+6. **Add moderators.** Create `admins/{uid}` with any field, such as `name: "Wayne"`. Admins can read `reports` and delete any post or retreat item. You can find a user's uid under Authentication → Users.
+7. **Post a welcome message.** In online mode the board starts empty. Create the first post from the app with a moderator account.
+
+Firebase is added as a Swift Package (`firebase-ios-sdk`, version 13.x, with Auth, Firestore and Storage). Xcode downloads it the first time you open the project.
+
+### Firestore layout
+```
+profiles/{uid}
+posts/{postId}                         replies + prayingIDs stored on the post
+reports/{id}
+retreats/{retreatId}/members/{uid}     created only with the correct code
+retreats/{retreatId}/photos|highlights|messages/{id}
+retreatSecrets/{retreatId}             code (never readable by the app)
+admins/{uid}
+Storage: avatars/{uid}, retreats/{retreatId}/photos/{id}.jpg
+```
+
+## Still to do before the App Store
+
+1. **Sign in with Apple.** Right now each install signs in anonymously. That means a member who deletes the app or switches phones loses his account. Link Sign in with Apple to the anonymous user so accounts carry over.
+2. **User-generated content requirements (App Store Guideline 1.2).** Report, block and the moderation queue already exist. Still needed:
+   - a terms (EULA) screen that members accept before posting
+   - a contact link for moderators
+3. **Protect replies.** Replies are stored on the post itself, and the rules allow any member to change the `replies` field. That's fine for a small, trusted group. If the community grows, move replies into a subcollection with per-author rules.
+4. **Content management.** Move events, blog posts and groups into Firestore so the ministry can edit them without an app update.
+5. **Permission from the ministry.** Get Refuge Widowers' approval to use their name, content and founder quote.

@@ -1,0 +1,276 @@
+import SwiftUI
+import PhotosUI
+
+struct ProfileView: View {
+    @Environment(CommunityStore.self) private var store
+    @State private var showEditor = false
+
+    private var myPostCount: Int {
+        guard let id = store.profile?.id else { return 0 }
+        return store.posts.filter { $0.authorID == id }.count
+    }
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                if let profile = store.profile {
+                    profileCard(profile)
+                } else {
+                    createPrompt
+                }
+
+                if !store.unlockedRetreats.isEmpty {
+                    SectionHeader("My Retreats")
+                    ForEach(SeedData.retreats.filter { store.isUnlocked($0) }) { retreat in
+                        NavigationLink { RetreatSpaceView(retreat: retreat) } label: { RetreatCard(retreat: retreat) }
+                            .buttonStyle(.plain)
+                    }
+                }
+
+                syncStatus
+
+                SectionHeader("The Ministry")
+                aboutCard
+
+                VStack(spacing: 10) {
+                    NavigationLink { ResourcesView() } label: { linkRow("Pack List: Resources", icon: "backpack.fill") }
+                    Link(destination: SeedData.Links.guides) { linkRow("Meet Our Guides", icon: "person.2.fill", external: true) }
+                    Link(destination: SeedData.Links.apply) { linkRow("Apply for a Retreat", icon: "tent.fill", external: true) }
+                    Link(destination: SeedData.Links.sponsor) { linkRow("Sponsor / Donate", icon: "heart.fill", external: true) }
+                    Link(destination: SeedData.Links.contact) { linkRow("Contact Refuge", icon: "envelope.fill", external: true) }
+                }
+                .buttonStyle(.plain)
+            }
+            .padding()
+        }
+        .refugeScreen()
+        .navigationTitle("Profile")
+        .toolbar {
+            if store.hasProfile {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Edit") { showEditor = true }
+                }
+            }
+        }
+        .sheet(isPresented: $showEditor) { ProfileEditorView() }
+    }
+
+    private func profileCard(_ profile: UserProfile) -> some View {
+        VStack(spacing: 14) {
+            AvatarView(name: profile.displayName, imageData: profile.avatarData, size: 104)
+            VStack(spacing: 4) {
+                Text(profile.displayName.uppercased()).font(Theme.heading(28))
+                if !profile.locationText.isEmpty {
+                    Label(profile.locationText, systemImage: "mappin.and.ellipse")
+                        .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                }
+            }
+            HStack(spacing: 10) {
+                stat(value: profile.yearWidowed.map { String($0) } ?? "—", label: "Widowed")
+                stat(value: "\(profile.childrenAtHome)", label: "Kids at home")
+                stat(value: "\(myPostCount)", label: "Posts")
+            }
+            if !profile.bio.isEmpty {
+                Text(profile.bio)
+                    .font(Theme.reading)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            Text("Member since \(profile.joined.formatted(.dateTime.month(.wide).year()))")
+                .font(.caption).foregroundStyle(Theme.stone)
+        }
+        .frame(maxWidth: .infinity)
+        .ruggedCard()
+    }
+
+    private func stat(value: String, label: String) -> some View {
+        VStack(spacing: 2) {
+            Text(value).font(Theme.heading(24)).foregroundStyle(Theme.ember)
+            Text(label.uppercased()).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 10)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.pineDeep.opacity(0.7)))
+    }
+
+    private var createPrompt: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 40)).foregroundStyle(Theme.ember)
+            Text("JOIN THE BROTHERHOOD").font(Theme.heading(24))
+            Text("Create a profile so you can post on the community board, reply to brothers, and share in your retreat's private basecamp.")
+                .font(.subheadline).foregroundStyle(Theme.canvasDim)
+            Button("Create Profile") { showEditor = true }
+                .buttonStyle(PrimaryButtonStyle())
+        }
+        .ruggedCard(fill: Theme.timber.opacity(0.5))
+    }
+
+    private var syncStatus: some View {
+        HStack(spacing: 12) {
+            Image(systemName: statusIcon)
+                .font(.title3)
+                .foregroundStyle(store.backendStatus == .online ? Theme.ember : Theme.canvasDim)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(store.backendStatus.title.uppercased()).font(Theme.label(14))
+                Text(store.backendStatus.detail).font(.caption).foregroundStyle(Theme.canvasDim)
+            }
+            Spacer()
+            if case .failed = store.backendStatus {
+                Button("Retry") { Task { await store.connect() } }
+                    .font(Theme.label(13))
+            }
+        }
+        .ruggedCard(padding: 12, fill: Theme.pineDeep)
+    }
+
+    private var statusIcon: String {
+        switch store.backendStatus {
+        case .local: "iphone"
+        case .connecting: "arrow.triangle.2.circlepath"
+        case .online: "checkmark.icloud.fill"
+        case .failed: "exclamationmark.icloud.fill"
+        }
+    }
+
+    private var aboutCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Refuge Widowers is a faith-based 501(c)(3) ministry walking with widowed men through grief in Gospel-centered community.")
+                .font(Theme.reading)
+            Text("Founder Daniel Brooker lost his wife Lyndsie to cancer at 30, leaving him with two small kids. When he went looking for a faith-based ministry for widowers and couldn't find one, he gathered widowers, mentors, pastors and friends and held the first Refuge retreat in fall 2020.")
+                .font(.subheadline)
+                .foregroundStyle(Theme.canvasDim)
+        }
+        .ruggedCard()
+    }
+
+    private func linkRow(_ title: String, icon: String, external: Bool = false) -> some View {
+        HStack {
+            Image(systemName: icon).foregroundStyle(Theme.ember).frame(width: 24)
+            Text(title).font(.headline).foregroundStyle(Theme.canvas)
+            Spacer()
+            Image(systemName: external ? "arrow.up.right" : "chevron.right")
+                .font(.caption).foregroundStyle(Theme.canvasDim)
+        }
+        .ruggedCard(padding: 14)
+    }
+}
+
+// MARK: - Editor
+
+struct ProfileEditorView: View {
+    @Environment(CommunityStore.self) private var store
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var displayName = ""
+    @State private var city = ""
+    @State private var state = ""
+    @State private var shareYear = false
+    @State private var yearWidowed = Calendar.current.component(.year, from: .now)
+    @State private var children = 0
+    @State private var bio = ""
+    @State private var avatarData: Data?
+    @State private var photoItem: PhotosPickerItem?
+
+    private let currentYear = Calendar.current.component(.year, from: .now)
+    private var isNew: Bool { store.profile == nil }
+    private var canSave: Bool { !displayName.trimmingCharacters(in: .whitespaces).isEmpty }
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                Section {
+                    HStack {
+                        Spacer()
+                        PhotosPicker(selection: $photoItem, matching: .images) {
+                            VStack(spacing: 8) {
+                                AvatarView(name: displayName, imageData: avatarData, size: 96)
+                                Text(avatarData == nil ? "ADD PHOTO" : "CHANGE PHOTO")
+                                    .font(Theme.label(13))
+                                    .foregroundStyle(Theme.ember)
+                            }
+                        }
+                        .buttonStyle(.plain)
+                        Spacer()
+                    }
+                }
+                .listRowBackground(Color.clear)
+
+                Section("About You") {
+                    TextField("First name or display name", text: $displayName)
+                        .textContentType(.givenName)
+                    TextField("City", text: $city)
+                        .textContentType(.addressCity)
+                    TextField("State", text: $state)
+                        .textContentType(.addressState)
+                }
+                .listRowBackground(Theme.moss)
+
+                Section("Your Story") {
+                    Toggle("Share year widowed", isOn: $shareYear)
+                    if shareYear {
+                        Picker("Year widowed", selection: $yearWidowed) {
+                            ForEach(Array((1970...currentYear).reversed()), id: \.self) { year in
+                                Text(String(year)).tag(year)
+                            }
+                        }
+                    }
+                    Stepper("Children at home: \(children)", value: $children, in: 0...15)
+                    TextField("A few words about you and your family", text: $bio, axis: .vertical)
+                        .lineLimit(3...8)
+                }
+                .listRowBackground(Theme.moss)
+
+                Section {
+                    Text("Your name, city, photo and story are visible to other members on the community board and in retreat basecamps you join.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.canvasDim)
+                }
+                .listRowBackground(Color.clear)
+            }
+            .refugeScreen()
+            .navigationTitle(isNew ? "Create Profile" : "Edit Profile")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") { save() }
+                        .bold()
+                        .disabled(!canSave)
+                }
+            }
+            .onAppear(perform: loadExisting)
+            .onChange(of: photoItem) { _, item in
+                guard let item else { return }
+                Task {
+                    if let data = try? await item.loadTransferable(type: Data.self) {
+                        avatarData = CommunityStore.jpegData(from: data, maxDimension: 400, quality: 0.75)
+                    }
+                }
+            }
+        }
+    }
+
+    private func loadExisting() {
+        guard let p = store.profile else { return }
+        displayName = p.displayName
+        city = p.city
+        state = p.state
+        if let y = p.yearWidowed { shareYear = true; yearWidowed = y }
+        children = p.childrenAtHome
+        bio = p.bio
+        avatarData = p.avatarData
+    }
+
+    private func save() {
+        var profile = store.profile ?? UserProfile(displayName: "", city: "", state: "",
+                                                   yearWidowed: nil, childrenAtHome: 0, bio: "")
+        profile.displayName = displayName.trimmingCharacters(in: .whitespaces)
+        profile.city = city.trimmingCharacters(in: .whitespaces)
+        profile.state = state.trimmingCharacters(in: .whitespaces)
+        profile.yearWidowed = shareYear ? yearWidowed : nil
+        profile.childrenAtHome = children
+        profile.bio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
+        profile.avatarData = avatarData
+        store.saveProfile(profile)
+        dismiss()
+    }
+}
