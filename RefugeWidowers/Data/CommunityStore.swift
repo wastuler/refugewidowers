@@ -57,6 +57,10 @@ final class CommunityStore {
     var backendStatus: BackendStatus = .local
     /// True when admins/{uid} exists in Firestore (or admin test mode is on offline).
     var isAdmin = false
+    /// uid → leadership tags (Admin, Staff, Guide) for every member who has one.
+    var memberRoles: [String: Set<MemberRole>] = [:]
+    /// Offline only: tags assigned on this device for testing.
+    var localRoles: [String: Set<MemberRole>] = [:] { didSet { save() } }
     /// Downloaded retreat photos keyed by Storage path.
     var remoteImages: [String: UIImage] = [:]
     /// Downloaded member avatars keyed by uid.
@@ -127,6 +131,10 @@ final class CommunityStore {
 
             await syncApplication(remote: remote, uid: uid)
             isAdmin = await remote.isAdmin(uid: uid)
+
+            remote.listenToRoles { [weak self] roles in
+                self?.memberRoles = roles
+            }
 
             remote.listenToMessages(uid: uid) { [weak self] messages in
                 self?.inbox = messages
@@ -204,6 +212,27 @@ final class CommunityStore {
             } catch {
                 fail(error)
             }
+        }
+    }
+
+    // MARK: Roles
+
+    /// Tags to show for a member, in order Admin, Staff, Guide.
+    func roles(for uid: String) -> [MemberRole] {
+        var set = remote == nil ? localRoles[uid] ?? [] : memberRoles[uid] ?? []
+        if remote == nil, isAdmin, uid == profile?.id { set.insert(.admin) }
+        return set.sorted()
+    }
+
+    /// Admins: set Staff / Guide on a member. (Admin itself is granted in Members → Make Admin.)
+    func setRoleTags(staff: Bool, guide: Bool, for uid: String) async throws {
+        if let remote {
+            try await remote.setRoleTags(staff: staff, guide: guide, uid: uid)
+        } else {
+            var set = localRoles[uid] ?? []
+            if staff { set.insert(.staff) } else { set.remove(.staff) }
+            if guide { set.insert(.guide) } else { set.remove(.guide) }
+            localRoles[uid] = set.isEmpty ? nil : set
         }
     }
 
@@ -579,6 +608,7 @@ final class CommunityStore {
         var application: RetreatApplication?
         var inbox: [AdminMessage]?
         var readMessageIDs: Set<UUID>?
+        var localRoles: [String: Set<MemberRole>]?
     }
 
     private static var documents: URL {
@@ -652,6 +682,7 @@ final class CommunityStore {
         application = snap.application
         inbox = snap.inbox ?? []
         readMessageIDs = snap.readMessageIDs ?? []
+        localRoles = snap.localRoles ?? [:]
     }
 
     private func save() {
@@ -660,7 +691,8 @@ final class CommunityStore {
                             unlockedRetreats: unlockedRetreats, rsvps: rsvps,
                             blockedAuthors: blockedAuthors, hiddenPostIDs: hiddenPostIDs,
                             application: application,
-                            inbox: inbox, readMessageIDs: readMessageIDs)
+                            inbox: inbox, readMessageIDs: readMessageIDs,
+                            localRoles: localRoles)
         do {
             let data = try JSONEncoder().encode(snap)
             try data.write(to: Self.storeURL, options: [.atomic, .completeFileProtection])

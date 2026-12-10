@@ -88,11 +88,12 @@ struct ProfileView: View {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
                 }
-                if profile.retreatSeason != nil || profile.isMilitaryOrFirstResponder || store.isAdmin {
+                if !store.roles(for: profile.id).isEmpty {
+                    RoleTags(roles: store.roles(for: profile.id), compact: false)
+                        .padding(.top, 4)
+                }
+                if profile.retreatSeason != nil || profile.isMilitaryOrFirstResponder {
                     HStack(spacing: 6) {
-                        if store.isAdmin {
-                            PatchBadge(text: "Admin", icon: "shield.lefthalf.filled")
-                        }
                         if let season = profile.retreatSeason {
                             PatchBadge(text: RetreatSeason.label(season), icon: "tent.fill")
                         }

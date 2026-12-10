@@ -378,6 +378,48 @@ final class FirebaseService {
         return snap.documents.compactMap { try? $0.data(as: AdminMessage.self) }
     }
 
+    // MARK: Roles (admins/{uid} grants admin powers; roles/{uid} holds staff / guide)
+
+    /// Live map of uid → roles for everyone who has one. Small collections, read by all members.
+    func listenToRoles(_ handler: @escaping ([String: Set<MemberRole>]) -> Void) {
+        var admins = Set<String>()
+        var labels: [String: Set<MemberRole>] = [:]
+        let emit = {
+            var all = labels
+            for uid in admins { all[uid, default: []].insert(.admin) }
+            handler(all)
+        }
+        listeners["roles/admins"]?.remove()
+        listeners["roles/admins"] = db.collection("admins").addSnapshotListener { snap, _ in
+            guard let snap else { return }
+            admins = Set(snap.documents.map(\.documentID))
+            emit()
+        }
+        listeners["roles/labels"]?.remove()
+        listeners["roles/labels"] = db.collection("roles").addSnapshotListener { snap, _ in
+            guard let snap else { return }
+            var map: [String: Set<MemberRole>] = [:]
+            for doc in snap.documents {
+                var set = Set<MemberRole>()
+                if doc.data()["staff"] as? Bool == true { set.insert(.staff) }
+                if doc.data()["guide"] as? Bool == true { set.insert(.guide) }
+                if !set.isEmpty { map[doc.documentID] = set }
+            }
+            labels = map
+            emit()
+        }
+    }
+
+    /// Sets the Staff / Guide tags for a member (admins only).
+    func setRoleTags(staff: Bool, guide: Bool, uid: String) async throws {
+        let doc = db.collection("roles").document(uid)
+        if staff || guide {
+            try await doc.setData(["staff": staff, "guide": guide])
+        } else {
+            try await doc.delete()
+        }
+    }
+
     // MARK: Listeners
 
     private func listen<T: Decodable>(_ key: String, _ query: Query, _ handler: @escaping ([T]) -> Void) {

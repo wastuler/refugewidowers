@@ -100,9 +100,15 @@ service cloud.firestore {
 
     // The first admin is created in the Firebase console; admins can then add others.
     match /admins/{uid} {
-      allow read: if isMe(uid) || isAdmin();
+      allow read: if signedIn();   // everyone can see who the admins are (Admin tag)
       allow create, update: if isAdmin();
       allow delete: if isAdmin() && !isMe(uid);
+    }
+
+    // Staff / Guide tags: visible to all members, set only by admins.
+    match /roles/{uid} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
     }
 
     // Removed members: blocked from creating a profile, posting or joining.

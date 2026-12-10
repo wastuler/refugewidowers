@@ -88,6 +88,7 @@ struct PostCard: View {
                 VStack(alignment: .leading, spacing: 1) {
                     HStack(spacing: 6) {
                         Text(post.authorName).font(.subheadline.weight(.semibold))
+                        RoleTags(roles: store.roles(for: post.authorID))
                         if let season = post.authorSeason { SeasonTag(season: season) }
                     }
                     Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
@@ -151,6 +152,7 @@ struct PostDetailView: View {
                     VStack(alignment: .leading, spacing: 2) {
                         HStack(spacing: 6) {
                             Text(post.authorName).font(.headline)
+                            RoleTags(roles: store.roles(for: post.authorID))
                             if let season = post.authorSeason { SeasonTag(season: season) }
                         }
                         Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
@@ -186,6 +188,7 @@ struct PostDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 Text(reply.authorName).font(.subheadline.weight(.semibold))
+                                RoleTags(roles: store.roles(for: reply.authorID))
                                 Spacer()
                                 Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.canvasDim)
                             }

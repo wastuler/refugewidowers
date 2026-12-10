@@ -378,3 +378,27 @@ struct AdminMessage: Codable, Identifiable, Equatable {
     /// Human description of who it went to, e.g. "Everyone", "Season 6 alumni", "3 members".
     var audienceLabel: String
 }
+
+/// Leadership tags shown on profiles, posts and messages. Only admins can assign them.
+/// Admin also grants the Admin Console; Staff and Guide are labels only.
+enum MemberRole: String, Codable, CaseIterable, Identifiable, Comparable {
+    case admin, staff, guide
+
+    var id: String { rawValue }
+    var title: String {
+        switch self {
+        case .admin: "Admin"
+        case .staff: "Staff"
+        case .guide: "Guide"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .admin: "shield.lefthalf.filled"
+        case .staff: "person.badge.key.fill"
+        case .guide: "figure.hiking"
+        }
+    }
+    private var order: Int { MemberRole.allCases.firstIndex(of: self) ?? 0 }
+    static func < (a: MemberRole, b: MemberRole) -> Bool { a.order < b.order }
+}

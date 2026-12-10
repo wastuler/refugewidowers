@@ -368,3 +368,40 @@ extension String {
     /// Uppercased in the Refuge look, unchanged in the System look.
     var themedCase: String { Theme.sheet.uppercaseHeadings ? uppercased() : self }
 }
+
+// MARK: - Role tags
+
+extension MemberRole {
+    var color: Color {
+        switch self {
+        case .admin: Theme.rust
+        case .staff: Theme.ember
+        case .guide: Theme.isSystem ? Color(.systemGreen) : Color(hex: 0x6E9B5B)
+        }
+    }
+}
+
+/// Filled tags for Admin / Staff / Guide. `compact` is for name lines on posts and messages.
+struct RoleTags: View {
+    let roles: [MemberRole]
+    var compact = true
+
+    var body: some View {
+        if !roles.isEmpty {
+            HStack(spacing: 4) {
+                ForEach(roles) { role in
+                    HStack(spacing: 3) {
+                        if !compact { Image(systemName: role.icon) }
+                        Text(compact ? role.title : role.title.themedCase)
+                    }
+                    .font(Theme.label(compact ? 10 : 11))
+                    .padding(.horizontal, compact ? 6 : 8)
+                    .padding(.vertical, compact ? 2 : 4)
+                    .foregroundStyle(.white)
+                    .background(Capsule().fill(role.color))
+                    .accessibilityLabel(role.title)
+                }
+            }
+        }
+    }
+}

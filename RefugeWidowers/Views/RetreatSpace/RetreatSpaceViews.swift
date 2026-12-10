@@ -400,7 +400,8 @@ struct RetreatMessagesView: View {
                     }
                     ForEach(messages) { message in
                         MessageBubble(message: message, isMine: store.isMine(message.authorID),
-                                      avatar: store.avatarData(for: message.authorID))
+                                      avatar: store.avatarData(for: message.authorID),
+                                      roles: store.roles(for: message.authorID))
                             .id(message.id)
                             .contextMenu {
                                 if store.canModerate(message.authorID) {
@@ -464,6 +465,7 @@ struct MessageBubble: View {
     let message: RetreatMessage
     let isMine: Bool
     var avatar: Data? = nil
+    var roles: [MemberRole] = []
 
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
@@ -472,9 +474,12 @@ struct MessageBubble: View {
             }
             VStack(alignment: isMine ? .trailing : .leading, spacing: 3) {
                 if !isMine {
-                    Text(message.authorName.themedCase)
+                    HStack(spacing: 4) {
+                        Text(message.authorName.themedCase)
                         .font(Theme.label(11))
                         .foregroundStyle(Theme.ember)
+                        RoleTags(roles: roles)
+                    }
                 }
                 Text(message.body)
                     .padding(.horizontal, 12)

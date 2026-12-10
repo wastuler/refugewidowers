@@ -202,7 +202,7 @@ struct MemberRow: View {
                     .font(.caption).foregroundStyle(Theme.canvasDim)
             }
             Spacer()
-            if isAdmin { PatchBadge(text: "Admin", icon: "shield.lefthalf.filled") }
+            RoleTags(roles: store.roles(for: member.id))
             if isBanned { PatchBadge(text: "Removed", color: Theme.rust) }
         }
     }
@@ -229,6 +229,17 @@ struct MemberAdminDetailView: View {
     }
 
     private var isSelf: Bool { store.isMine(member.id) }
+    private var isStaff: Bool { store.roles(for: member.id).contains(.staff) }
+    private var isGuide: Bool { store.roles(for: member.id).contains(.guide) }
+
+    private func setTags(staff: Bool, guide: Bool) async {
+        working = true
+        do {
+            try await store.setRoleTags(staff: staff, guide: guide, for: member.id)
+            message = "Tags updated."
+        } catch { message = error.localizedDescription }
+        working = false
+    }
 
     var body: some View {
         ScrollView {
@@ -239,9 +250,9 @@ struct MemberAdminDetailView: View {
                     HStack(spacing: 6) {
                         if let s = member.retreatSeason { PatchBadge(text: RetreatSeason.label(s), icon: "tent.fill") }
                         if member.isMilitaryOrFirstResponder { PatchBadge(text: "Military / First Responder", icon: "star.fill") }
-                        if isAdmin { PatchBadge(text: "Admin", icon: "shield.lefthalf.filled") }
                         if isBanned { PatchBadge(text: "Removed", color: Theme.rust) }
                     }
+                    RoleTags(roles: store.roles(for: member.id), compact: false)
                 }
                 .frame(maxWidth: .infinity)
                 .ruggedCard()
@@ -270,6 +281,20 @@ struct MemberAdminDetailView: View {
                     }
                     .buttonStyle(SecondaryButtonStyle())
                 }
+
+                SectionHeader("Leadership Tags")
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(isOn: Binding(get: { isStaff }, set: { v in Task { await setTags(staff: v, guide: isGuide) } })) {
+                        Label("Staff", systemImage: MemberRole.staff.icon)
+                    }
+                    Toggle(isOn: Binding(get: { isGuide }, set: { v in Task { await setTags(staff: isStaff, guide: v) } })) {
+                        Label("Guide", systemImage: MemberRole.guide.icon)
+                    }
+                    Text("Tags show next to his name on his profile, posts, replies and retreat messages. Admin is granted below.")
+                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                }
+                .disabled(working)
+                .ruggedCard()
 
                 SectionHeader("Admin Actions")
                 Button {
