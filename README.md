@@ -1,6 +1,6 @@
 # Refuge Widowers – iOS App
 
-A SwiftUI app for a Christian brotherhood of widowed men, built around the Refuge Widowers ministry (refugewidowers.com). It has a rugged outdoors look: pine and moss greens, timber, canvas and campfire orange, topographic map line backgrounds, mountain ridgeline headers, and heavy condensed trail-sign type.
+A SwiftUI app for a Christian brotherhood of widowed men, built around the Refuge Widowers ministry (refugewidowers.com). Its default **Refuge** style is a rugged outdoors look: pine and moss greens, timber, canvas and campfire orange, topographic map line backgrounds, mountain ridgeline headers, and heavy condensed trail-sign type.
 
 **Requirements:** Xcode 16 or later, iOS 17 or later, iPhone. Bundle ID: `com.renewedjoystudios.refugewidowers`.
 
@@ -63,7 +63,7 @@ Don't type version numbers into the target's General tab. That saves them in the
 
 The app ships with two style sheets, defined in `Theme/Theme.swift`. Members switch between them in **Profile → Appearance**, and the choice is saved on the device.
 
-| | **Outdoors** (default) | **System** |
+| | **Refuge** (default) | **System** |
 |---|---|---|
 | Colors | Pine, moss, timber, canvas, campfire orange | Apple semantic colors (`label`, `systemGroupedBackground`, `systemBlue` …) |
 | Light/Dark | Always dark | Follows the device setting |

@@ -365,6 +365,6 @@ struct ScriptureCard: View {
 }
 
 extension String {
-    /// Uppercased in the Outdoors look, unchanged in the System look.
+    /// Uppercased in the Refuge look, unchanged in the System look.
     var themedCase: String { Theme.sheet.uppercaseHeadings ? uppercased() : self }
 }

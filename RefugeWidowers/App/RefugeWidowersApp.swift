@@ -3,11 +3,11 @@ import SwiftUI
 @main
 struct RefugeWidowersApp: App {
     @State private var store = CommunityStore()
-    @AppStorage(AppStyle.storageKey) private var styleRaw = AppStyle.outdoors.rawValue
+    @AppStorage(AppStyle.storageKey) private var styleRaw = AppStyle.refuge.rawValue
 
     var body: some Scene {
         WindowGroup {
-            ThemedRoot(style: AppStyle(rawValue: styleRaw) ?? .outdoors)
+            ThemedRoot(style: AppStyle(rawValue: styleRaw) ?? .refuge)
                 .environment(store)
         }
     }

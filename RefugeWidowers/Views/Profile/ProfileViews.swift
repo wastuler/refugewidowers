@@ -4,7 +4,7 @@ import PhotosUI
 struct ProfileView: View {
     @Environment(CommunityStore.self) private var store
     @State private var showEditor = false
-    @AppStorage(AppStyle.storageKey) private var styleRaw = AppStyle.outdoors.rawValue
+    @AppStorage(AppStyle.storageKey) private var styleRaw = AppStyle.refuge.rawValue
 
     private var myPostCount: Int {
         guard let id = store.profile?.id else { return 0 }
@@ -200,7 +200,7 @@ struct ProfileView: View {
                 }
             }
             .pickerStyle(.segmented)
-            Text((AppStyle(rawValue: styleRaw) ?? .outdoors).subtitle)
+            Text((AppStyle(rawValue: styleRaw) ?? .refuge).subtitle)
                 .font(.caption)
                 .foregroundStyle(Theme.canvasDim)
         }

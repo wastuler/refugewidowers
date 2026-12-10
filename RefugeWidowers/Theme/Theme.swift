@@ -3,13 +3,13 @@ import UIKit
 
 /// The two looks the app can wear. Chosen in Profile → Appearance.
 enum AppStyle: String, CaseIterable, Identifiable {
-    case outdoors
+    case refuge
     case system
 
     var id: String { rawValue }
-    var title: String { self == .outdoors ? "Outdoors" : "System" }
+    var title: String { self == .refuge ? "Refuge" : "System" }
     var subtitle: String {
-        self == .outdoors
+        self == .refuge
             ? "Dark pine and campfire look with trail-sign type."
             : "Standard iOS look. Follows Light and Dark Mode."
     }
@@ -43,8 +43,8 @@ struct StyleSheet {
     let decorativeBackgrounds: Bool   // topo lines + ridgeline headers
     let colorScheme: ColorScheme?     // nil = follow the device
 
-    /// Outdoors: pine forest, moss, timber, canvas tent and campfire ember.
-    static let outdoors = StyleSheet(
+    /// Refuge: pine forest, moss, timber, canvas tent and campfire ember.
+    static let refuge = StyleSheet(
         pineDeep:  Color(hex: 0x111914),
         pine:      Color(hex: 0x18231C),
         moss:      Color(hex: 0x26372B),
@@ -90,8 +90,8 @@ struct StyleSheet {
 /// Global access to the active style sheet. `RefugeWidowersApp` sets it from the saved
 /// preference and rebuilds the view tree when it changes.
 enum Theme {
-    private(set) static var style: AppStyle = .outdoors
-    static var sheet: StyleSheet { style == .outdoors ? .outdoors : .system }
+    private(set) static var style: AppStyle = .refuge
+    static var sheet: StyleSheet { style == .refuge ? .refuge : .system }
     static var isSystem: Bool { style == .system }
 
     static var pineDeep: Color  { sheet.pineDeep }
@@ -106,7 +106,7 @@ enum Theme {
     static var onAccent: Color  { sheet.onAccent }
     static var rust: Color      { sheet.rust }
 
-    /// Display headings. Outdoors: heavy condensed trail-sign type. System: SF bold.
+    /// Display headings. Refuge: heavy condensed trail-sign type. System: SF bold.
     static func heading(_ size: CGFloat) -> Font {
         let font = Font.system(size: size * sheet.headingScale, weight: sheet.headingWeight)
         return sheet.condensed ? font.width(.condensed) : font
@@ -125,7 +125,7 @@ enum Theme {
     /// Letter spacing for labels; none in the system look.
     static func tracking(_ value: CGFloat) -> CGFloat { sheet.uppercaseHeadings ? value : 0 }
 
-    /// Uppercase for Outdoors, normal case for System.
+    /// Uppercase for Refuge, normal case for System.
     static var textCase: Text.Case? { sheet.uppercaseHeadings ? .uppercase : nil }
 
     static func apply(_ newStyle: AppStyle) {
@@ -143,7 +143,7 @@ enum Theme {
         if isSystem {
             configureSystemAppearance()
         } else {
-            configureOutdoorsAppearance()
+            configureRefugeAppearance()
         }
     }
 
@@ -170,7 +170,7 @@ enum Theme {
         seg.setTitleTextAttributes(nil, for: .normal)
     }
 
-    private static func configureOutdoorsAppearance() {
+    private static func configureRefugeAppearance() {
         let canvasUI = UIColor(canvas)
         let emberUI = UIColor(ember)
 
