@@ -242,6 +242,37 @@ enum SeedData {
               note: "For ages 4–8, with a memory book kids fill in.")
     ]
 
+    // MARK: FAQ (starter answers drawn from the ministry's site – have the team review)
+
+    struct FAQ: Identifiable, Hashable {
+        var id: String { question }
+        let question: String
+        let answer: String
+    }
+
+    static let faqs: [FAQ] = [
+        FAQ(question: "Who are the retreats for?",
+            answer: "Refuge retreats are for Christian widowers who still have children living at home – men walking through the loss of their wife while raising kids who are grieving too."),
+        FAQ(question: "What does a retreat cost?",
+            answer: "Every guest spot is sponsored by ministry partners, so there's no cost to the men who attend."),
+        FAQ(question: "Where are the retreats held?",
+            answer: "On the shores of Lake Lanier in North Georgia. Upcoming dates are listed under Retreats in the Events tab."),
+        FAQ(question: "What happens at a retreat?",
+            answer: "A few days of brotherhood with men who understand your loss: encouragement and comfort from Scripture, prayer over each man and his children, resources for leading your kids through grief, and real rest."),
+        FAQ(question: "How do I apply?",
+            answer: "Create your profile, then open Apply for a Retreat on the Refuge tab or Retreat Application on your Profile. Save a draft any time and submit when it's complete. The Refuge team reviews every application and will reach out."),
+        FAQ(question: "Is what I share kept private?",
+            answer: "Yes. Your retreat application – your story, your wife's passing, your contact details and emergency contact – is held in the strictest confidence and seen only by the Refuge team. Your public profile shows only what you choose to put there."),
+        FAQ(question: "What does \"Season\" mean?",
+            answer: "Each Refuge retreat is a Season. If you've attended, add your Season in Edit Profile so it shows on your profile and posts and you can connect with the brothers from your retreat."),
+        FAQ(question: "What if there's no local group near me?",
+            answer: "Many groups start with one man willing to host. Open Local Groups on the Community tab and tap Start a Group, or contact Refuge and we'll help you get one going."),
+        FAQ(question: "How can I support Refuge?",
+            answer: "You can sponsor a widower's retreat spot or give to the ministry through Sponsor / Donate on the Refuge tab. Praying for the men and their families matters just as much."),
+        FAQ(question: "How do I reach the Refuge team?",
+            answer: "Use Contact Refuge on the Refuge tab. Messages from the team arrive in your Inbox – the tray icon at the top of the Refuge tab.")
+    ]
+
     // MARK: Verses (KJV, public domain)
 
     static let verses: [(text: String, ref: String)] = [

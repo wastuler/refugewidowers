@@ -284,6 +284,9 @@ struct WhoWeAreView: View {
                 }
                 .ruggedCard(fill: Theme.pineDeep)
 
+                SectionHeader("Frequently Asked Questions")
+                FAQList()
+
                 HStack(spacing: 12) {
                     Link(destination: SeedData.Links.about) { Label("Learn More", systemImage: "arrow.up.right.square") }
                         .buttonStyle(SecondaryButtonStyle())
@@ -296,5 +299,49 @@ struct WhoWeAreView: View {
         .refugeScreen()
         .navigationTitle("Who We Are")
         .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+/// Expandable FAQ list (one open at a time).
+struct FAQList: View {
+    @State private var expanded: String?
+
+    var body: some View {
+        VStack(spacing: 8) {
+            ForEach(SeedData.faqs) { faq in
+                VStack(alignment: .leading, spacing: 10) {
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            expanded = expanded == faq.id ? nil : faq.id
+                        }
+                    } label: {
+                        HStack(alignment: .top, spacing: 10) {
+                            Text(faq.question)
+                                .font(.headline)
+                                .foregroundStyle(Theme.canvas)
+                                .multilineTextAlignment(.leading)
+                            Spacer(minLength: 8)
+                            Image(systemName: "chevron.down")
+                                .font(.caption.weight(.bold))
+                                .foregroundStyle(Theme.ember)
+                                .rotationEffect(.degrees(expanded == faq.id ? 180 : 0))
+                                .padding(.top, 4)
+                        }
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityHint(expanded == faq.id ? "Collapses the answer" : "Shows the answer")
+
+                    if expanded == faq.id {
+                        Text(faq.answer)
+                            .font(Theme.reading)
+                            .foregroundStyle(Theme.canvas.opacity(0.9))
+                            .fixedSize(horizontal: false, vertical: true)
+                            .transition(.opacity)
+                    }
+                }
+                .ruggedCard(padding: 14)
+            }
+        }
     }
 }
