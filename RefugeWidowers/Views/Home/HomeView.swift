@@ -174,6 +174,9 @@ struct MinistrySection: View {
             NavigationLink { ResourcesView() } label: {
                 row("Pack List: Resources", icon: "backpack.fill")
             }
+            NavigationLink { GroupLocatorView() } label: {
+                row("Find a Local Group", icon: "map.fill")
+            }
             Link(destination: SeedData.Links.guides) { row("Meet Our Guides", icon: "person.2.fill", external: true) }
             if store.hasProfile {
                 NavigationLink { RetreatApplicationView() } label: {

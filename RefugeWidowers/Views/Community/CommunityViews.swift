@@ -15,27 +15,6 @@ struct CommunityBoardView: View {
     var body: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 14) {
-                NavigationLink { GroupLocatorView() } label: {
-                    HStack(spacing: 12) {
-                        Image("RefugeMark")
-                            .renderingMode(.template)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 26, height: 26)
-                            .foregroundStyle(Theme.ember)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Local Groups".themedCase).font(Theme.heading(18))
-                            Text("Find brothers who meet near you")
-                                .font(.caption).foregroundStyle(Theme.canvasDim)
-                        }
-                        Spacer()
-                        Image(systemName: "map.fill").foregroundStyle(Theme.canvasDim)
-                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
-                    }
-                    .ruggedCard(padding: 14, fill: Theme.timber.opacity(0.45))
-                }
-                .buttonStyle(.plain)
-
                 if !store.hasProfile {
                     profilePrompt
                 }
