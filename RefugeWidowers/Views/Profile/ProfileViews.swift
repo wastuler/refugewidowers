@@ -42,8 +42,14 @@ struct ProfileView: View {
                     Link(destination: SeedData.Links.apply) { linkRow("Apply for a Retreat", icon: "tent.fill", external: true) }
                     Link(destination: SeedData.Links.sponsor) { linkRow("Sponsor / Donate", icon: "heart.fill", external: true) }
                     Link(destination: SeedData.Links.contact) { linkRow("Contact Refuge", icon: "envelope.fill", external: true) }
+                    NavigationLink { AppInfoView() } label: { linkRow("About This App", icon: "info.circle.fill") }
                 }
                 .buttonStyle(.plain)
+
+                Text("Version \(AppInfo.current.version) (\(AppInfo.current.build))")
+                    .font(.caption)
+                    .foregroundStyle(Theme.stone)
+                    .frame(maxWidth: .infinity)
             }
             .padding()
         }
