@@ -32,10 +32,10 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 
 **Messages from the team.** Admins can message members from **Admin Console → Send a Message**, or with the compose button in the Inbox. A message can go to:
 - **Everyone**, including men who join later
-- **A group:** the attendees of a retreat (anyone who unlocked its basecamp), the alumni of a Season, all retreat alumni, retreat applicants, or admins
+- **A Season:** every man whose profile shows that retreat Season, such as Season 6
 - **Chosen members**, picked from a searchable list
 
-Members read messages in their **Inbox**: the bell on Basecamp, or Profile → Inbox. Unread messages show a banner on Basecamp and a badge on the Basecamp tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A group message goes to the men who were in that group when it was sent. Push notifications for new messages need a Cloud Function and APNs setup, which isn't in place yet.
+Members read messages in their **Inbox**: the bell on Basecamp, or Profile → Inbox. Unread messages show a banner on Basecamp and a badge on the Basecamp tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. Push notifications for new messages need a Cloud Function and APNs setup, which isn't in place yet.
 
 **Making the first admin:**
 1. Sign in to the app and create your profile.

@@ -30,7 +30,7 @@ struct AdminConsoleView: View {
 
                 SectionHeader("Messages")
                 Button { showCompose = true } label: {
-                    row("Send a Message", "paperplane.fill", "To everyone, a group, or chosen members")
+                    row("Send a Message", "paperplane.fill", "To everyone, a Season, or chosen members")
                 }
                 .buttonStyle(.plain)
                 adminLink("Sent Messages", "tray.full.fill", "Everything the team has sent") { SentMessagesView() }

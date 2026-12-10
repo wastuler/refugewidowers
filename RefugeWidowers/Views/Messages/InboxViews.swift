@@ -144,7 +144,7 @@ struct ComposeTeamMessageView: View {
     @Environment(\.dismiss) private var dismiss
 
     enum Mode: String, CaseIterable, Identifiable {
-        case everyone = "Everyone", group = "Group", members = "Members"
+        case everyone = "Everyone", group = "Season", members = "Members"
         var id: String { rawValue }
     }
 
@@ -180,7 +180,7 @@ struct ComposeTeamMessageView: View {
     private var audienceLabel: String {
         switch mode {
         case .everyone: "Everyone"
-        case .group: selectedGroup?.label ?? "Group"
+        case .group: selectedGroup?.label ?? "Season"
         case .members:
             selected.count == 1
                 ? (members.first { selected.contains($0.id) }?.displayName ?? "1 member")
@@ -221,11 +221,11 @@ struct ComposeTeamMessageView: View {
                         if loading {
                             ProgressView()
                         } else if groups.isEmpty {
-                            Text("No groups yet. Groups come from retreat rosters, Season badges, applications and admins.")
+                            Text("No Season groups yet. A man joins his Season's group when he sets his Season in his profile.")
                                 .font(.footnote).foregroundStyle(Theme.canvasDim)
                         } else {
-                            Picker("Group", selection: $groupID) {
-                                Text("Choose a group").tag(String?.none)
+                            Picker("Season", selection: $groupID) {
+                                Text("Choose a Season").tag(String?.none)
                                 ForEach(groups) { g in
                                     Label("\(g.label) (\(g.memberIDs.count))", systemImage: g.icon).tag(String?.some(g.id))
                                 }
@@ -297,46 +297,20 @@ struct ComposeTeamMessageView: View {
         }
     }
 
-    /// Loads members and builds the group list: each retreat's roster, each Season,
-    /// submitted applicants and admins.
+    /// Loads members and builds one group per retreat Season (from members' Season badges).
     private func loadAudiences() async {
         defer { loading = false }
-        guard let admin = store.adminBackend else {
+        if let admin = store.adminBackend {
+            members = (try? await admin.fetchAllProfiles()) ?? []
+        } else {
             // Offline test mode: only this device's member.
             members = store.profile.map { [$0] } ?? []
-            return
         }
-        let profiles = (try? await admin.fetchAllProfiles()) ?? []
-        members = profiles
-
-        var built: [Audience] = []
-        for retreat in SeedData.retreats {
-            let roster = (try? await admin.fetchRoster(retreatID: retreat.id)) ?? []
-            if !roster.isEmpty {
-                built.append(Audience(id: "retreat-\(retreat.id)", label: "\(retreat.season) attendees",
-                                      icon: "tent.fill", memberIDs: roster.map(\.id)))
-            }
+        let seasons = Dictionary(grouping: members.filter { $0.retreatSeason != nil }) { $0.retreatSeason! }
+        groups = seasons.keys.sorted().map { season in
+            Audience(id: "season-\(season)", label: RetreatSeason.label(season),
+                     icon: "tent.fill", memberIDs: seasons[season]!.map(\.id))
         }
-        let seasons = Dictionary(grouping: profiles.filter { $0.retreatSeason != nil }) { $0.retreatSeason! }
-        for season in seasons.keys.sorted() {
-            built.append(Audience(id: "season-\(season)", label: "\(RetreatSeason.label(season)) alumni",
-                                  icon: "flame.fill", memberIDs: seasons[season]!.map(\.id)))
-        }
-        if seasons.count > 1 {
-            built.append(Audience(id: "alumni", label: "All retreat alumni", icon: "person.3.fill",
-                                  memberIDs: seasons.values.flatMap { $0.map(\.id) }))
-        }
-        if let apps = try? await admin.fetchApplications() {
-            let submitted = apps.filter { $0.application.submittedAt != nil }.map { $0.uid }
-            if !submitted.isEmpty {
-                built.append(Audience(id: "applicants", label: "Retreat applicants", icon: "pencil.and.list.clipboard",
-                                      memberIDs: submitted))
-            }
-        }
-        if let admins = try? await admin.fetchIDs(in: "admins"), !admins.isEmpty {
-            built.append(Audience(id: "admins", label: "Admins", icon: "shield.lefthalf.filled", memberIDs: Array(admins)))
-        }
-        groups = built
     }
 }
 
