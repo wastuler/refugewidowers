@@ -130,8 +130,18 @@ struct InboxButton: View {
 
     var body: some View {
         NavigationLink { InboxView() } label: {
-            Image(systemName: store.unreadCount > 0 ? "bell.badge.fill" : "bell")
-                .symbolRenderingMode(.hierarchical)
+            Image(systemName: store.unreadCount > 0 ? "tray.full.fill" : "tray")
+                .overlay(alignment: .topTrailing) {
+                    if store.unreadCount > 0 {
+                        Text(store.unreadCount > 99 ? "99+" : "\(store.unreadCount)")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 5)
+                            .frame(minWidth: 18, minHeight: 18)
+                            .background(Capsule().fill(Color(.systemRed)))
+                            .offset(x: 10, y: -8)
+                    }
+                }
         }
         .accessibilityLabel(store.unreadCount > 0 ? "Inbox, \(store.unreadCount) unread" : "Inbox")
     }

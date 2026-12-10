@@ -14,8 +14,6 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 24) {
                 hero
 
-                inboxCard
-
                 if let retreat = nextRetreat {
                     NavigationLink {
                         RetreatDetailView(retreat: retreat)
@@ -48,43 +46,10 @@ struct HomeView: View {
         }
         .refugeScreen()
         .navigationTitle("Refuge")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { InboxButton() }
         }
-    }
-
-    /// Always-visible Inbox: shows the newest unread message, or the latest one.
-    private var inboxCard: some View {
-        let unread = store.unreadCount
-        let latest = store.inbox.first(where: { !store.isRead($0) }) ?? store.inbox.first
-        return NavigationLink { InboxView() } label: {
-            HStack(spacing: 12) {
-                Image(systemName: unread > 0 ? "tray.full.fill" : "tray.fill")
-                    .foregroundStyle(unread > 0 ? Theme.onAccent : Theme.ember)
-                    .frame(width: 36, height: 36)
-                    .background(Circle().fill(unread > 0 ? Theme.ember : Theme.pineDeep))
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: 6) {
-                        Text("Inbox".themedCase).font(Theme.heading(17))
-                        if unread > 0 {
-                            Text("\(unread) new")
-                                .font(Theme.label(11))
-                                .padding(.horizontal, 7).padding(.vertical, 2)
-                                .foregroundStyle(Theme.onAccent)
-                                .background(Capsule().fill(Theme.ember))
-                        }
-                    }
-                    Text(latest?.title ?? "Messages from the Refuge team show up here")
-                        .font(unread > 0 ? .subheadline.weight(.semibold) : .subheadline)
-                        .foregroundStyle(unread > 0 ? Theme.canvas : Theme.canvasDim)
-                        .lineLimit(1)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Theme.canvasDim)
-            }
-            .ruggedCard(padding: 14)
-        }
-        .buttonStyle(.plain)
     }
 
     private var hero: some View {

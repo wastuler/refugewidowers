@@ -58,7 +58,7 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 - **A Season:** every man whose profile shows that retreat Season, such as Season 6
 - **Chosen members**, picked from a searchable list
 
-Members read messages in the **Inbox** on the Refuge tab (the Inbox card or the bell). Unread messages show a banner on Refuge and a badge on the Refuge tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. New messages also arrive as iOS notifications; see **Push notifications** below.
+Members read messages in the **Inbox**: the tray icon at the top of the Refuge tab, which shows the unread count. Unread messages show a banner on Refuge and a badge on the Refuge tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. New messages also arrive as iOS notifications; see **Push notifications** below.
 
 **Making the first admin:**
 1. Sign in to the app and create your profile.
