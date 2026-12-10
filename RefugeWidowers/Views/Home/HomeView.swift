@@ -23,6 +23,11 @@ struct HomeView: View {
                     .buttonStyle(.plain)
                 }
 
+                if SeedData.conference.end >= Calendar.current.startOfDay(for: .now) {
+                    NavigationLink { ConferenceView() } label: { ConferenceHighlightCard() }
+                        .buttonStyle(.plain)
+                }
+
                 SectionHeader("Trailheads", subtitle: "Find your way around the brotherhood")
                 LazyVGrid(columns: columns, spacing: 12) {
                     TrailheadTile(title: "Events", caption: "Gatherings & dates", icon: "calendar") { EventsListView() }
@@ -199,5 +204,53 @@ struct MinistrySection: View {
                 .font(.caption).foregroundStyle(Theme.canvasDim)
         }
         .ruggedCard(padding: 14)
+    }
+}
+
+/// Featured card for the National Conference with a countdown.
+struct ConferenceHighlightCard: View {
+    @Environment(CommunityStore.self) private var store
+    private let info = SeedData.conference
+
+    private var interested: Bool { store.isGoing(SeedData.conferenceEventID) }
+
+    var body: some View {
+        ZStack(alignment: .bottomLeading) {
+            RidgelineHeader(height: 190)
+            HStack(alignment: .bottom, spacing: 14) {
+                VStack(alignment: .leading, spacing: 4) {
+                    PatchBadge(text: interested ? "You're on the list" : "Save the date",
+                               icon: interested ? "checkmark.circle.fill" : "calendar.badge.plus",
+                               color: Theme.canvas)
+                    Text("National".themedCase)
+                        .font(Theme.heading(16))
+                        .foregroundStyle(Theme.ember)
+                    Text("Conference".themedCase)
+                        .font(Theme.heading(32))
+                    Text(DateText.range(info.start, info.end))
+                        .font(.subheadline.weight(.semibold))
+                    Text("Widowers from across the country, under one roof")
+                        .font(.caption)
+                        .foregroundStyle(Theme.canvas.opacity(0.85))
+                }
+                Spacer(minLength: 0)
+                VStack(spacing: 0) {
+                    Text("\(DateText.daysUntil(info.start))")
+                        .font(Theme.heading(36))
+                        .foregroundStyle(Theme.ember)
+                    Text("Days".themedCase)
+                        .font(Theme.label(11))
+                        .foregroundStyle(Theme.canvasDim)
+                }
+                .padding(10)
+                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.pineDeep.opacity(0.85)))
+            }
+            .foregroundStyle(Theme.canvas)
+            .padding(16)
+        }
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .strokeBorder(Theme.ember.opacity(0.6), lineWidth: 1.5))
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel("National Conference, \(DateText.range(info.start, info.end)), \(DateText.daysUntil(info.start)) days away")
     }
 }
