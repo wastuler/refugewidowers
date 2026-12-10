@@ -66,6 +66,15 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
+    // Media tab: videos and photo-album links. Members read; admins add and remove.
+    match /media/{id} {
+      allow read: if signedIn();
+      allow create, update: if isAdmin()
+        && shortText(request.resource.data.title, 200)
+        && shortText(request.resource.data.url, 2000);
+      allow delete: if isAdmin();
+    }
+
     // Moderation queue
     match /reports/{id} {
       allow create: if signedIn() && request.resource.data.reporterID == request.auth.uid;

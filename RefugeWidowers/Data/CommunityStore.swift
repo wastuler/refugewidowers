@@ -53,6 +53,8 @@ final class CommunityStore {
     /// Messages from the Refuge team addressed to this member.
     var inbox: [AdminMessage] = [] { didSet { save() } }
     var readMessageIDs: Set<UUID> = [] { didSet { save() } }
+    /// Shared videos and photo albums.
+    var media: [MediaItem] = [] { didSet { save() } }
 
     var backendStatus: BackendStatus = .local
     /// True when admins/{uid} exists in Firestore (or admin test mode is on offline).
@@ -131,6 +133,10 @@ final class CommunityStore {
 
             await syncApplication(remote: remote, uid: uid)
             isAdmin = await remote.isAdmin(uid: uid)
+
+            remote.listenToMedia { [weak self] items in
+                self?.media = items
+            }
 
             remote.listenToRoles { [weak self] roles in
                 self?.memberRoles = roles
@@ -213,6 +219,69 @@ final class CommunityStore {
                 fail(error)
             }
         }
+    }
+
+    // MARK: Media
+
+    /// Admins only. `cover` is an optional album cover photo.
+    func addMedia(kind: MediaItem.Kind, title: String, details: String, url: String,
+                  season: Int?, cover: Data?) async {
+        guard isAdmin, let profile else { return }
+        var item = MediaItem(kind: kind,
+                             title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+                             details: details.trimmingCharacters(in: .whitespacesAndNewlines),
+                             url: url.trimmingCharacters(in: .whitespacesAndNewlines),
+                             season: season, addedBy: profile.id, addedByName: profile.displayName)
+        let jpeg = cover.flatMap { Self.jpegData(from: $0, maxDimension: 1200) }
+        if let remote {
+            do {
+                if let jpeg {
+                    let path = FirebaseService.mediaCoverPath(item.id)
+                    try await remote.uploadImage(jpeg, path: path, authorID: profile.id)
+                    remoteImages[path] = UIImage(data: jpeg)
+                    item.coverPath = path
+                }
+                try remote.addMedia(item)
+            } catch { fail(error) }
+        } else {
+            if let jpeg {
+                let name = "media-\(item.id.uuidString).jpg"
+                try? jpeg.write(to: Self.photosDirectory.appendingPathComponent(name), options: .atomic)
+                item.coverPath = "local/\(name)"
+            }
+            media.insert(item, at: 0)
+        }
+    }
+
+    func deleteMedia(_ item: MediaItem) async {
+        if let remote {
+            do { try await remote.deleteMedia(item) } catch { fail(error) }
+        } else {
+            if let path = item.coverPath, path.hasPrefix("local/") {
+                try? FileManager.default.removeItem(
+                    at: Self.photosDirectory.appendingPathComponent(String(path.dropFirst("local/".count))))
+            }
+            media.removeAll { $0.id == item.id }
+        }
+    }
+
+    /// Album cover, downloading it the first time (online).
+    func cover(for item: MediaItem) -> UIImage? {
+        guard let path = item.coverPath else { return nil }
+        if path.hasPrefix("local/") {
+            let name = String(path.dropFirst("local/".count))
+            if let cached = imageCache.object(forKey: name as NSString) { return cached }
+            guard let image = UIImage(contentsOfFile: Self.photosDirectory.appendingPathComponent(name).path) else { return nil }
+            imageCache.setObject(image, forKey: name as NSString)
+            return image
+        }
+        if let image = remoteImages[path] { return image }
+        if let data = Self.readDiskCache(path: path), let image = UIImage(data: data) {
+            imageCache.setObject(image, forKey: path as NSString)
+            return image
+        }
+        requestImage(path)
+        return nil
     }
 
     // MARK: Roles
@@ -615,6 +684,7 @@ final class CommunityStore {
         var inbox: [AdminMessage]?
         var readMessageIDs: Set<UUID>?
         var localRoles: [String: Set<MemberRole>]?
+        var media: [MediaItem]?
     }
 
     private static var documents: URL {
@@ -689,6 +759,7 @@ final class CommunityStore {
         inbox = snap.inbox ?? []
         readMessageIDs = snap.readMessageIDs ?? []
         localRoles = snap.localRoles ?? [:]
+        media = snap.media ?? []
     }
 
     private func save() {
@@ -698,7 +769,7 @@ final class CommunityStore {
                             blockedAuthors: blockedAuthors, hiddenPostIDs: hiddenPostIDs,
                             application: application,
                             inbox: inbox, readMessageIDs: readMessageIDs,
-                            localRoles: localRoles)
+                            localRoles: localRoles, media: media)
         do {
             let data = try JSONEncoder().encode(snap)
             try data.write(to: Self.storeURL, options: [.atomic, .completeFileProtection])

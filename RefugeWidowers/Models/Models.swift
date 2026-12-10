@@ -412,3 +412,58 @@ enum MemberRole: String, Codable, CaseIterable, Identifiable, Comparable {
     private var order: Int { MemberRole.allCases.firstIndex(of: self) ?? 0 }
     static func < (a: MemberRole, b: MemberRole) -> Bool { a.order < b.order }
 }
+
+/// A shared YouTube video or photo-album link in the Media tab. Admins add and remove them.
+struct MediaItem: Codable, Identifiable, Equatable {
+    enum Kind: String, Codable, CaseIterable, Identifiable {
+        case video, album
+        var id: String { rawValue }
+        var title: String { self == .video ? "Video" : "Photo Album" }
+        var icon: String { self == .video ? "play.rectangle.fill" : "photo.on.rectangle.angled" }
+    }
+
+    var id = UUID()
+    var kind: Kind
+    var title: String
+    var details: String = ""
+    var url: String
+    /// Album cover image: a Storage path ("media/{id}.jpg") or "local/{file}" offline.
+    var coverPath: String? = nil
+    /// Optional retreat Season this belongs to.
+    var season: Int? = nil
+    var addedBy: String
+    var addedByName: String
+    var date = Date()
+
+    var link: URL? {
+        let trimmed = url.trimmingCharacters(in: .whitespacesAndNewlines)
+        return URL(string: trimmed.hasPrefix("http") ? trimmed : "https://\(trimmed)")
+    }
+
+    var youTubeID: String? { MediaItem.youTubeID(from: url) }
+
+    var thumbnailURL: URL? {
+        youTubeID.flatMap { URL(string: "https://img.youtube.com/vi/\($0)/hqdefault.jpg") }
+    }
+
+    /// Handles youtube.com/watch?v=, youtu.be/, /shorts/, /embed/ and /live/ links.
+    static func youTubeID(from string: String) -> String? {
+        let trimmed = string.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let comps = URLComponents(string: trimmed.hasPrefix("http") ? trimmed : "https://\(trimmed)"),
+              let host = comps.host?.lowercased() else { return nil }
+        let parts = comps.path.split(separator: "/").map(String.init)
+        var id: String?
+        if host.hasSuffix("youtu.be") {
+            id = parts.first
+        } else if host.contains("youtube.com") || host.contains("youtube-nocookie.com") {
+            if let v = comps.queryItems?.first(where: { $0.name == "v" })?.value {
+                id = v
+            } else if parts.count >= 2, ["shorts", "embed", "live", "v"].contains(parts[0]) {
+                id = parts[1]
+            }
+        }
+        guard let id, id.count >= 6,
+              id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" || $0 == "_" }) else { return nil }
+        return id
+    }
+}

@@ -424,6 +424,23 @@ final class FirebaseService {
         }
     }
 
+    // MARK: Media (media/{id}; album covers in Storage at media/{id}.jpg)
+
+    func listenToMedia(_ handler: @escaping ([MediaItem]) -> Void) {
+        listen("media", db.collection("media").order(by: "date", descending: true).limit(to: 500), handler)
+    }
+
+    func addMedia(_ item: MediaItem) throws {
+        try db.collection("media").document(item.id.uuidString).setData(from: item)
+    }
+
+    func deleteMedia(_ item: MediaItem) async throws {
+        try await db.collection("media").document(item.id.uuidString).delete()
+        if let path = item.coverPath, !path.hasPrefix("local/") { deleteImage(path: path) }
+    }
+
+    static func mediaCoverPath(_ id: UUID) -> String { "media/\(id.uuidString).jpg" }
+
     // MARK: Listeners
 
     private func listen<T: Decodable>(_ key: String, _ query: Query, _ handler: @escaping ([T]) -> Void) {
