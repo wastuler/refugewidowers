@@ -26,7 +26,11 @@ struct RetreatSpaceView: View {
                                     .font(.caption).foregroundStyle(Theme.canvasDim)
                             }
                             Spacer()
-                            PatchBadge(text: "Private", icon: "lock.fill")
+                            if store.isAdmin && !store.unlockedRetreats.contains(retreat.id) {
+                                PatchBadge(text: "Admin view", icon: "shield.lefthalf.filled")
+                            } else {
+                                PatchBadge(text: "Private", icon: "lock.fill")
+                            }
                         }
                         Picker("Section", selection: $tab) {
                             ForEach(Tab.allCases) { Text($0.rawValue).tag($0) }
@@ -48,6 +52,8 @@ struct RetreatSpaceView: View {
         }
         .refugeScreen()
         .navigationTitle("Retreat Basecamp")
+        .onAppear { store.openSpace(retreat) }
+        .onChange(of: store.isUnlocked(retreat)) { _, _ in store.openSpace(retreat) }
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -249,7 +255,7 @@ struct PhotoViewer: View {
                                 .background(Circle().fill(.black.opacity(0.5)))
                         }
                     }
-                    if store.isMine(photo.authorID) {
+                    if store.canModerate(photo.authorID) {
                         Button { confirmDelete = true } label: {
                             Image(systemName: "trash").font(.headline).padding(12)
                                 .background(Circle().fill(.black.opacity(0.5)))
@@ -310,7 +316,7 @@ struct RetreatHighlightsView: View {
                             Image(systemName: "star.fill").foregroundStyle(Theme.ember)
                             Text(h.title.themedCase).font(Theme.heading(18))
                             Spacer()
-                            if store.isMine(h.authorID) {
+                            if store.canModerate(h.authorID) {
                                 Menu {
                                     Button("Delete", systemImage: "trash", role: .destructive) {
                                         store.deleteHighlight(h.id, from: retreat.id)
@@ -396,6 +402,13 @@ struct RetreatMessagesView: View {
                         MessageBubble(message: message, isMine: store.isMine(message.authorID),
                                       avatar: store.avatarData(for: message.authorID))
                             .id(message.id)
+                            .contextMenu {
+                                if store.canModerate(message.authorID) {
+                                    Button("Delete Message", systemImage: "trash", role: .destructive) {
+                                        store.deleteMessage(message.id, from: retreat.id)
+                                    }
+                                }
+                            }
                     }
                 }
                 .padding()

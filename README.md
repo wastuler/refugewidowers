@@ -18,6 +18,30 @@ Profiles include everything from the REFUGE Retreat Application (the monday.com 
 
 The application is under **Profile → Retreat Application**, and the Apply button on each retreat opens it too. A member can save a draft at any time. **Submit** turns on once all 22 required items are filled in. The application is saved to `applications/{uid}` in Firestore, and the family photo to `applications/{uid}/family.jpg` in Storage. The Refuge team reviews applications in the Firebase console, or in an admin tool added later.
 
+## Admin accounts
+
+Admins get an **Admin Console** at the top of the Profile tab, plus delete options throughout the app.
+
+| Area | What admins can do |
+|---|---|
+| **Members** | See every profile (search by name, city or church), open a member's retreat application, make him an admin or remove admin access, **Remove Member** (deletes his profile, photo and posts and blocks him from posting), or allow a removed member back in |
+| **Applications** | Read every submitted application (or drafts), see the family photo, export or share it as text, delete it |
+| **Reported posts** | See each report next to its post, then delete the post or keep it |
+| **Community board** | Delete any post or any reply (long-press a reply); post announcements as **Refuge Team** |
+| **Retreats** | Open any retreat basecamp without a code; delete any photo, highlight or message (long-press a message); set the access code; see the roster and remove someone from a basecamp |
+
+**Making the first admin:**
+1. Sign in to the app and create your profile.
+2. Go to **Profile → About This App → Copy Member ID**.
+3. In the Firestore console, create a collection called `admins` with one document whose ID is that Member ID. Any field works, for example `name: "Wayne"`.
+4. Restart the app. The Admin Console appears.
+
+After that, add other admins from **Admin Console → Members → Make Admin**. Admins can't remove themselves or take away their own admin access, so the app can't end up with no admin.
+
+**Testing without Firebase:** in a Debug build, **About This App** has an *Admin test mode* switch. It turns on the board and basecamp delete tools for the content on that device.
+
+The security rules enforce all of this on the server, so admin access can't be faked from a modified app. Re-deploy them after updating: `firebase deploy --only firestore:rules,storage`.
+
 ## Version and build numbers
 
 The version and build numbers are stored in `Config/Version.xcconfig`, which is part of the repo, and Xcode reads them from there. The About This App screen shows them too.

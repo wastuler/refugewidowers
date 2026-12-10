@@ -52,6 +52,8 @@ final class CommunityStore {
     var familyPhotoData: Data? = nil
 
     var backendStatus: BackendStatus = .local
+    /// True when admins/{uid} exists in Firestore (or admin test mode is on offline).
+    var isAdmin = false
     /// Downloaded retreat photos keyed by Storage path.
     var remoteImages: [String: UIImage] = [:]
     /// Downloaded member avatars keyed by uid.
@@ -62,6 +64,9 @@ final class CommunityStore {
     @ObservationIgnored private let imageCache = NSCache<NSString, UIImage>()
     @ObservationIgnored private var requestedImages = Set<String>()
     @ObservationIgnored private var requestedAvatars = Set<String>()
+    @ObservationIgnored private var listeningSpaces = Set<String>()
+
+    static let adminTestModeKey = "adminTestMode"
 
     var isOnline: Bool { remote != nil }
 
@@ -75,7 +80,24 @@ final class CommunityStore {
         save()
         if remote != nil {
             Task { await connect() }
+        } else {
+            isAdmin = UserDefaults.standard.bool(forKey: Self.adminTestModeKey)
         }
+    }
+
+    /// Offline only: lets you try the admin tools without Firebase (Debug builds).
+    func setAdminTestMode(_ on: Bool) {
+        guard remote == nil else { return }
+        UserDefaults.standard.set(on, forKey: Self.adminTestModeKey)
+        isAdmin = on
+    }
+
+    /// The Firebase service, available to admin screens only when signed in as an admin.
+    var adminBackend: FirebaseService? { isAdmin ? remote : nil }
+
+    func refreshAdminStatus() async {
+        guard let remote, let uid = remote.uid else { return }
+        isAdmin = await remote.isAdmin(uid: uid)
     }
 
     // MARK: Connection
@@ -101,6 +123,7 @@ final class CommunityStore {
             }
 
             await syncApplication(remote: remote, uid: uid)
+            isAdmin = await remote.isAdmin(uid: uid)
 
             remote.listenToPosts { [weak self] posts in
                 self?.posts = posts
@@ -141,6 +164,8 @@ final class CommunityStore {
     }
 
     private func listenToSpace(_ retreatID: String) {
+        guard !listeningSpaces.contains(retreatID) else { return }
+        listeningSpaces.insert(retreatID)
         remote?.listenToSpace(retreatID,
             photos: { [weak self] in self?.spaces[retreatID, default: RetreatSpace()].photos = $0 },
             highlights: { [weak self] in self?.spaces[retreatID, default: RetreatSpace()].highlights = $0 },
@@ -240,11 +265,14 @@ final class CommunityStore {
 
     func post(id: UUID) -> CommunityPost? { posts.first { $0.id == id } }
 
-    func addPost(category: PostCategory, title: String, body: String) {
+    /// `asTeam` (admins only) posts as "Refuge Team" for announcements.
+    func addPost(category: PostCategory, title: String, body: String, asTeam: Bool = false) {
         guard let profile else { return }
-        let post = CommunityPost(authorID: profile.id, authorName: profile.displayName,
-                                 authorLocation: profile.locationText,
-                                 authorSeason: profile.retreatSeason, category: category,
+        let team = asTeam && isAdmin
+        let post = CommunityPost(authorID: team ? SystemAuthor.id : profile.id,
+                                 authorName: team ? SystemAuthor.name : profile.displayName,
+                                 authorLocation: team ? "" : profile.locationText,
+                                 authorSeason: team ? nil : profile.retreatSeason, category: category,
                                  title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                                  body: body.trimmingCharacters(in: .whitespacesAndNewlines))
         if let remote {
@@ -285,6 +313,19 @@ final class CommunityStore {
 
     func isMine(_ authorID: String) -> Bool { profile?.id == authorID }
 
+    /// Authors can remove their own content; admins can remove anyone's.
+    func canModerate(_ authorID: String) -> Bool { isAdmin || isMine(authorID) }
+
+    func deleteReply(_ replyID: UUID, from postID: UUID) {
+        guard let index = posts.firstIndex(where: { $0.id == postID }) else { return }
+        let remaining = posts[index].replies.filter { $0.id != replyID }
+        if let remote {
+            do { try remote.setReplies(remaining, postID: postID) } catch { fail(error) }
+        } else {
+            posts[index].replies = remaining
+        }
+    }
+
     func deletePost(_ postID: UUID) {
         if let remote {
             remote.deletePost(postID)
@@ -316,7 +357,14 @@ final class CommunityStore {
 
     // MARK: Retreat private spaces
 
-    func isUnlocked(_ retreat: Retreat) -> Bool { unlockedRetreats.contains(retreat.id) }
+    /// Admins can open every retreat basecamp without a code.
+    func isUnlocked(_ retreat: Retreat) -> Bool { isAdmin || unlockedRetreats.contains(retreat.id) }
+
+    /// Starts syncing a basecamp the member (or an admin) is viewing.
+    func openSpace(_ retreat: Retreat) {
+        guard remote != nil, isUnlocked(retreat) else { return }
+        listenToSpace(retreat.id)
+    }
 
     /// Online: the server checks the code (see firestore.rules). Offline: checked on device.
     func unlock(_ retreat: Retreat, code: String) async -> Bool {
@@ -448,6 +496,14 @@ final class CommunityStore {
             remote.delete(id: id, section: "highlights", retreatID: retreatID)
         } else {
             spaces[retreatID, default: RetreatSpace()].highlights.removeAll { $0.id == id }
+        }
+    }
+
+    func deleteMessage(_ id: UUID, from retreatID: String) {
+        if let remote {
+            remote.delete(id: id, section: "messages", retreatID: retreatID)
+        } else {
+            spaces[retreatID, default: RetreatSpace()].messages.removeAll { $0.id == id }
         }
     }
 

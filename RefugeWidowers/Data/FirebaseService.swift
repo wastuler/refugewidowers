@@ -71,6 +71,11 @@ final class FirebaseService {
     func fetchProfile(uid: String) async throws -> UserProfile? {
         let snap = try await db.collection("profiles").document(uid).getDocument()
         guard snap.exists else { return nil }
+        return try profile(from: snap)
+    }
+
+    private func profile(from snap: DocumentSnapshot) throws -> UserProfile {
+        let uid = snap.documentID
         let dto = try snap.data(as: ProfileDTO.self)
         return UserProfile(id: uid, displayName: dto.displayName, city: dto.city, state: dto.state,
                            yearWidowed: dto.yearWidowed, childrenAtHome: dto.childrenAtHome,
@@ -209,6 +214,122 @@ final class FirebaseService {
 
     func deleteImage(path: String) {
         storage.reference(withPath: path).delete { _ in }
+    }
+
+    // MARK: Admin (every call here is allowed by the security rules only for admins/{uid})
+
+    func isAdmin(uid: String) async -> Bool {
+        let snap = try? await db.collection("admins").document(uid).getDocument()
+        return snap?.exists ?? false
+    }
+
+    func fetchAllProfiles() async throws -> [UserProfile] {
+        let snap = try await db.collection("profiles").limit(to: 1000).getDocuments()
+        return snap.documents.compactMap { try? profile(from: $0) }
+            .sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+    }
+
+    func fetchIDs(in collection: String) async throws -> Set<String> {
+        let snap = try await db.collection(collection).getDocuments()
+        return Set(snap.documents.map(\.documentID))
+    }
+
+    func setAdmin(_ isAdmin: Bool, uid: String, name: String) async throws {
+        let doc = db.collection("admins").document(uid)
+        if isAdmin {
+            try await doc.setData(["name": name, "grantedAt": Timestamp(date: Date())])
+        } else {
+            try await doc.delete()
+        }
+    }
+
+    func setBanned(_ banned: Bool, uid: String) async throws {
+        let doc = db.collection("banned").document(uid)
+        if banned {
+            try await doc.setData(["bannedAt": Timestamp(date: Date())])
+        } else {
+            try await doc.delete()
+        }
+    }
+
+    /// Deletes a member's profile, profile photo and every post they wrote.
+    func deleteMemberContent(uid: String) async throws {
+        let posts = try await db.collection("posts").whereField("authorID", isEqualTo: uid).getDocuments()
+        let batch = db.batch()
+        posts.documents.forEach { batch.deleteDocument($0.reference) }
+        batch.deleteDocument(db.collection("profiles").document(uid))
+        try await batch.commit()
+        deleteImage(path: Self.avatarPath(uid))
+    }
+
+    func setReplies(_ replies: [Reply], postID: UUID) throws {
+        let encoded = try replies.map { try Firestore.Encoder().encode($0) }
+        db.collection("posts").document(postID.uuidString).updateData(["replies": encoded])
+    }
+
+    struct ReportItem: Identifiable, Hashable {
+        let id: String
+        let postID: UUID?
+        let reporterID: String
+        let date: Date
+    }
+
+    func fetchReports() async throws -> [ReportItem] {
+        let snap = try await db.collection("reports").order(by: "date", descending: true).getDocuments()
+        return snap.documents.map { doc in
+            let data = doc.data()
+            return ReportItem(id: doc.documentID,
+                              postID: (data["postID"] as? String).flatMap(UUID.init(uuidString:)),
+                              reporterID: data["reporterID"] as? String ?? "",
+                              date: (data["date"] as? Timestamp)?.dateValue() ?? .distantPast)
+        }
+    }
+
+    func deleteReport(id: String) async throws {
+        try await db.collection("reports").document(id).delete()
+    }
+
+    func fetchApplications() async throws -> [(uid: String, application: RetreatApplication)] {
+        let snap = try await db.collection("applications").getDocuments()
+        return snap.documents.compactMap { doc in
+            guard let app = try? doc.data(as: RetreatApplication.self) else { return nil }
+            return (uid: doc.documentID, application: app)
+        }
+    }
+
+    func deleteApplication(uid: String) async throws {
+        try await db.collection("applications").document(uid).delete()
+        deleteImage(path: Self.familyPhotoPath(uid))
+    }
+
+    struct RosterEntry: Identifiable, Hashable {
+        let id: String       // uid
+        let displayName: String
+        let joinedAt: Date
+    }
+
+    func fetchRoster(retreatID: String) async throws -> [RosterEntry] {
+        let snap = try await retreatDoc(retreatID).collection("members").getDocuments()
+        return snap.documents.map { doc in
+            let data = doc.data()
+            return RosterEntry(id: doc.documentID,
+                               displayName: data["displayName"] as? String ?? "Member",
+                               joinedAt: (data["joinedAt"] as? Timestamp)?.dateValue() ?? .distantPast)
+        }
+        .sorted { $0.displayName < $1.displayName }
+    }
+
+    func removeFromRetreat(retreatID: String, uid: String) async throws {
+        try await retreatDoc(retreatID).collection("members").document(uid).delete()
+    }
+
+    func fetchRetreatCode(retreatID: String) async throws -> String? {
+        let snap = try await db.collection("retreatSecrets").document(retreatID).getDocument()
+        return snap.data()?["code"] as? String
+    }
+
+    func setRetreatCode(_ code: String, retreatID: String) async throws {
+        try await db.collection("retreatSecrets").document(retreatID).setData(["code": code])
     }
 
     // MARK: Listeners

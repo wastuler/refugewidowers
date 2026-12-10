@@ -14,7 +14,7 @@ service firebase.storage {
       allow read: if request.auth != null;
       allow write: if request.auth != null && request.auth.uid == uid
         && request.resource.size < 2 * 1024 * 1024 && isImage();
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
     }
 
     // Application family photo: applicant + admins only
@@ -22,7 +22,7 @@ service firebase.storage {
       allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
       allow create, update: if request.auth != null && request.auth.uid == uid
         && request.resource.size < 10 * 1024 * 1024 && isImage();
-      allow delete: if request.auth != null && request.auth.uid == uid;
+      allow delete: if request.auth != null && (request.auth.uid == uid || isAdmin());
     }
 
     // Retreat photos: only members of that retreat
@@ -32,7 +32,7 @@ service firebase.storage {
           firestore.exists(/databases/(default)/documents/retreats/$(rid)/members/$(request.auth.uid));
       }
       allow read: if isMember() || isAdmin();
-      allow create: if isMember()
+      allow create: if (isMember() || isAdmin())
         && request.resource.size < 10 * 1024 * 1024 && isImage()
         && request.resource.metadata.authorID == request.auth.uid;
       allow delete: if (isMember() && resource.metadata.authorID == request.auth.uid) || isAdmin();

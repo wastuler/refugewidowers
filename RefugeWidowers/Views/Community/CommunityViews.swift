@@ -193,6 +193,13 @@ struct PostDetailView: View {
                         }
                     }
                     .ruggedCard(padding: 12)
+                    .contextMenu {
+                        if store.canModerate(reply.authorID) {
+                            Button("Delete Reply", systemImage: "trash", role: .destructive) {
+                                store.deleteReply(reply.id, from: post.id)
+                            }
+                        }
+                    }
                 }
             }
             .padding()
@@ -235,12 +242,14 @@ struct PostDetailView: View {
 
     private func moderationMenu(_ post: CommunityPost) -> some View {
         Menu {
-            if store.isMine(post.authorID) {
-                Button("Delete Post", systemImage: "trash", role: .destructive) {
+            if store.canModerate(post.authorID) {
+                Button(store.isMine(post.authorID) ? "Delete Post" : "Delete Post (Admin)",
+                       systemImage: "trash", role: .destructive) {
                     store.deletePost(post.id)
                     dismiss()
                 }
-            } else {
+            }
+            if !store.isMine(post.authorID) {
                 Button("Report Post", systemImage: "flag") {
                     store.report(post.id)
                     dismiss()
@@ -274,6 +283,7 @@ struct NewPostView: View {
     @State private var category: PostCategory = .encouragement
     @State private var title = ""
     @State private var bodyText = ""
+    @State private var postAsTeam = false
 
     private var canPost: Bool {
         !title.trimmingCharacters(in: .whitespaces).isEmpty &&
@@ -299,8 +309,15 @@ struct NewPostView: View {
                 }
                 .listRowBackground(Theme.moss)
 
+                if store.isAdmin {
+                    Section {
+                        Toggle("Post as Refuge Team (announcement)", isOn: $postAsTeam)
+                    }
+                    .listRowBackground(Theme.moss)
+                }
+
                 Section {
-                    Text("Posting as \(store.profile?.displayName ?? "") · Keep it honest, kind and confidential.")
+                    Text("Posting as \(postAsTeam ? SystemAuthor.name : (store.profile?.displayName ?? "")) · Keep it honest, kind and confidential.")
                         .font(.footnote)
                         .foregroundStyle(Theme.canvasDim)
                 }
@@ -313,7 +330,7 @@ struct NewPostView: View {
                 ToolbarItem(placement: .cancellationAction) { Button("Cancel") { dismiss() } }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Post") {
-                        store.addPost(category: category, title: title, body: bodyText)
+                        store.addPost(category: category, title: title, body: bodyText, asTeam: postAsTeam)
                         dismiss()
                     }
                     .bold()

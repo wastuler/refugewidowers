@@ -14,6 +14,25 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if store.isAdmin {
+                    NavigationLink { AdminConsoleView() } label: {
+                        HStack(spacing: 14) {
+                            Image(systemName: "shield.lefthalf.filled")
+                                .font(.title2).foregroundStyle(Theme.onAccent)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Admin Console".themedCase).font(Theme.heading(18))
+                                Text("Members, reports, applications, retreat basecamps")
+                                    .font(.caption)
+                            }
+                            .foregroundStyle(Theme.onAccent)
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.onAccent)
+                        }
+                        .ruggedCard(fill: Theme.ember)
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 if let profile = store.profile {
                     profileCard(profile)
                     applicationCard
@@ -75,8 +94,11 @@ struct ProfileView: View {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
                 }
-                if profile.retreatSeason != nil || profile.isMilitaryOrFirstResponder {
+                if profile.retreatSeason != nil || profile.isMilitaryOrFirstResponder || store.isAdmin {
                     HStack(spacing: 6) {
+                        if store.isAdmin {
+                            PatchBadge(text: "Admin", icon: "shield.lefthalf.filled")
+                        }
                         if let season = profile.retreatSeason {
                             PatchBadge(text: RetreatSeason.label(season), icon: "tent.fill")
                         }

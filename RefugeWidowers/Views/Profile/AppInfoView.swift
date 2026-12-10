@@ -5,6 +5,7 @@ import UIKit
 struct AppInfoView: View {
     @Environment(CommunityStore.self) private var store
     @State private var copied = false
+    @State private var copiedID = false
 
     private let info = AppInfo.current
 
@@ -35,8 +36,35 @@ struct AppInfoView: View {
                     ("Mode", store.isOnline ? "Firebase" : "Offline (on device)"),
                     ("Status", store.backendStatus.title),
                     ("Firebase project", info.firebaseProject ?? "Not configured"),
-                    ("Member ID", store.profile.map { String($0.id.prefix(12)) + "…" } ?? "No profile")
+                    ("Member ID", store.profile?.id ?? "No profile"),
+                    ("Role", store.isAdmin ? "Admin" : "Member")
                 ])
+
+                SectionHeader("Admin Setup")
+                VStack(alignment: .leading, spacing: 10) {
+                    Text("To make this account the first admin, copy the Member ID and create a document with that ID in the Firestore **admins** collection. After that, admins can promote other members from the Admin Console.")
+                        .font(.footnote)
+                        .foregroundStyle(Theme.canvasDim)
+                    if let id = store.profile?.id {
+                        Button {
+                            UIPasteboard.general.string = id
+                            withAnimation { copiedID = true }
+                        } label: {
+                            Label(copiedID ? "Member ID Copied" : "Copy Member ID",
+                                  systemImage: copiedID ? "checkmark" : "person.text.rectangle")
+                        }
+                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                    #if DEBUG
+                    if !store.isOnline {
+                        Toggle("Admin test mode (offline, Debug builds only)", isOn: Binding(
+                            get: { store.isAdmin },
+                            set: { store.setAdminTestMode($0) }))
+                            .font(.subheadline)
+                    }
+                    #endif
+                }
+                .ruggedCard()
 
                 Button {
                     UIPasteboard.general.string = info.summary(store: store)

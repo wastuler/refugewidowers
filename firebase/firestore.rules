@@ -4,8 +4,12 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isMe(uid) { return signedIn() && request.auth.uid == uid; }
+    function isBanned() {
+      return signedIn() && exists(/databases/$(database)/documents/banned/$(request.auth.uid));
+    }
     function hasProfile() {
-      return signedIn() && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
+      return signedIn() && !isBanned()
+        && exists(/databases/$(database)/documents/profiles/$(request.auth.uid));
     }
     function isAdmin() {
       return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
@@ -18,22 +22,24 @@ service cloud.firestore {
     // Member profiles
     match /profiles/{uid} {
       allow read: if signedIn();
-      allow create, update: if isMe(uid) && shortText(request.resource.data.displayName, 40);
+      allow create, update: if isMe(uid) && !isBanned() && shortText(request.resource.data.displayName, 40);
       allow delete: if isMe(uid) || isAdmin();
     }
 
     // Community board
     match /posts/{postId} {
       allow read: if signedIn();
+      // Admins may also post announcements as the "refuge-team" author.
       allow create: if hasProfile()
-        && request.resource.data.authorID == request.auth.uid
+        && (request.resource.data.authorID == request.auth.uid
+            || (isAdmin() && request.resource.data.authorID == 'refuge-team'))
         && shortText(request.resource.data.title, 120)
         && shortText(request.resource.data.body, 5000);
       // The author may edit everything; other members may only add replies or tap "praying".
-      allow update: if hasProfile() && (
+      allow update: if isAdmin() || (hasProfile() && (
         resource.data.authorID == request.auth.uid ||
         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['replies', 'prayingIDs'])
-      );
+      ));
       allow delete: if (signedIn() && resource.data.authorID == request.auth.uid) || isAdmin();
     }
 
@@ -57,7 +63,7 @@ service cloud.firestore {
       // Joining requires the code stored in retreatSecrets/{rid}.
       match /members/{uid} {
         allow read: if isMe(uid) || isMember(rid) || isAdmin();
-        allow create: if isMe(uid)
+        allow create: if isMe(uid) && !isBanned()
           && request.resource.data.code == get(/databases/$(database)/documents/retreatSecrets/$(rid)).data.code;
         allow delete: if isMe(uid) || isAdmin();
       }
@@ -65,21 +71,30 @@ service cloud.firestore {
       match /{section}/{docId} {
         allow read: if section in ['photos', 'highlights', 'messages'] && (isMember(rid) || isAdmin());
         allow create: if section in ['photos', 'highlights', 'messages']
-          && isMember(rid) && hasProfile()
+          && (isMember(rid) || isAdmin()) && hasProfile()
           && request.resource.data.authorID == request.auth.uid;
         allow delete: if section in ['photos', 'highlights', 'messages']
           && ((isMember(rid) && resource.data.authorID == request.auth.uid) || isAdmin());
       }
     }
 
-    // Retreat access codes – never readable from the app; only used by the rule above.
+    // Retreat access codes – checked by the members rule above; only admins can see them.
+    // Admins can read and change them in the Admin Console.
     match /retreatSecrets/{rid} {
-      allow read, write: if false;
+      allow read, write: if isAdmin();
     }
 
+    // The first admin is created in the Firebase console; admins can then add others.
     match /admins/{uid} {
-      allow read: if isMe(uid);
-      allow write: if false;
+      allow read: if isMe(uid) || isAdmin();
+      allow create, update: if isAdmin();
+      allow delete: if isAdmin() && !isMe(uid);
+    }
+
+    // Removed members: blocked from creating a profile, posting or joining.
+    match /banned/{uid} {
+      allow read: if isMe(uid) || isAdmin();
+      allow write: if isAdmin() && !isMe(uid);
     }
   }
 }
