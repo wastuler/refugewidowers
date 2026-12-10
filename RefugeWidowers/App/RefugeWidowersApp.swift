@@ -34,7 +34,7 @@ struct ThemedRoot: View {
 
 struct RootView: View {
     @Environment(CommunityStore.self) private var store
-    enum Tab: String, CaseIterable { case refuge, events, groups, community, profile }
+    enum Tab: String, CaseIterable { case refuge, events, community, profile }
 
     /// Kept in AppStorage so switching styles (which rebuilds the tree) stays on this tab.
     @AppStorage("selectedTab") private var selectedTab = Tab.refuge.rawValue
@@ -51,10 +51,6 @@ struct RootView: View {
             NavigationStack { EventsListView() }
                 .tabItem { Label("Events", systemImage: "calendar") }
                 .tag(Tab.events.rawValue)
-
-            NavigationStack { GroupLocatorView() }
-                .tabItem { Label("Groups", systemImage: "map.fill") }
-                .tag(Tab.groups.rawValue)
 
             NavigationStack { CommunityBoardView() }
                 .tabItem { Label("Community", systemImage: "bubble.left.and.bubble.right.fill") }
