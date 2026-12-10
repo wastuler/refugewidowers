@@ -20,7 +20,7 @@ struct RetreatSpaceView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(retreat.season) · \(retreat.venue)".uppercased())
+                                Text("\(retreat.season) · \(retreat.venue)".themedCase)
                                     .font(Theme.heading(20))
                                 Text(DateText.range(retreat.start, retreat.end))
                                     .font(.caption).foregroundStyle(Theme.canvasDim)
@@ -69,13 +69,13 @@ struct RetreatUnlockView: View {
                     .font(.system(size: 64))
                     .foregroundStyle(Theme.ember)
                     .padding(.top, 30)
-                Text("PRIVATE BASECAMP").font(Theme.heading(28))
+                Text("Private Basecamp".themedCase).font(Theme.heading(28))
                 Text("This space is only for the men who attended the \(retreat.season) retreat. Enter the access code your guide shared at the retreat.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.canvasDim)
                     .multilineTextAlignment(.center)
 
-                TextField("ACCESS CODE", text: $code)
+                TextField("Access code", text: $code)
                     .textInputAutocapitalization(.characters)
                     .autocorrectionDisabled()
                     .font(Theme.heading(22))
@@ -308,7 +308,7 @@ struct RetreatHighlightsView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
                             Image(systemName: "star.fill").foregroundStyle(Theme.ember)
-                            Text(h.title.uppercased()).font(Theme.heading(18))
+                            Text(h.title.themedCase).font(Theme.heading(18))
                             Spacer()
                             if store.isMine(h.authorID) {
                                 Menu {
@@ -424,7 +424,7 @@ struct RetreatMessagesView: View {
                             .font(.headline.weight(.heavy))
                             .padding(11)
                             .background(Circle().fill(Theme.ember))
-                            .foregroundStyle(Theme.pineDeep)
+                            .foregroundStyle(Theme.onAccent)
                     }
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -459,7 +459,7 @@ struct MessageBubble: View {
             }
             VStack(alignment: isMine ? .trailing : .leading, spacing: 3) {
                 if !isMine {
-                    Text(message.authorName.uppercased())
+                    Text(message.authorName.themedCase)
                         .font(Theme.label(11))
                         .foregroundStyle(Theme.ember)
                 }
@@ -468,7 +468,7 @@ struct MessageBubble: View {
                     .padding(.vertical, 9)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(isMine ? Theme.ember : Theme.moss))
-                    .foregroundStyle(isMine ? Theme.pineDeep : Theme.canvas)
+                    .foregroundStyle(isMine ? Theme.onAccent : Theme.canvas)
                 Text(message.date.formatted(date: .omitted, time: .shortened))
                     .font(.caption2)
                     .foregroundStyle(Theme.canvasDim)

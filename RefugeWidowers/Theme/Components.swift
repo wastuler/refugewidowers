@@ -7,6 +7,14 @@ struct TopoBackground: View {
     var lineColor: Color = Theme.canvas.opacity(0.045)
 
     var body: some View {
+        if Theme.sheet.decorativeBackgrounds {
+            topo
+        } else {
+            Theme.pine.ignoresSafeArea()
+        }
+    }
+
+    private var topo: some View {
         Canvas { ctx, size in
             let centers = [
                 CGPoint(x: size.width * 0.12, y: size.height * 0.18),
@@ -43,6 +51,35 @@ struct RidgelineHeader: View {
     var icon: String? = nil
 
     var body: some View {
+        if Theme.sheet.decorativeBackgrounds {
+            ridges
+        } else {
+            systemBanner
+        }
+    }
+
+    /// Plain banner for the system look: soft fill, faint mountain glyph.
+    private var systemBanner: some View {
+        ZStack(alignment: .bottom) {
+            LinearGradient(colors: [Theme.ember.opacity(0.18), Theme.moss],
+                           startPoint: .topTrailing, endPoint: .bottomLeading)
+            Image(systemName: "mountain.2.fill")
+                .font(.system(size: height * 0.55))
+                .foregroundStyle(Theme.ember.opacity(0.12))
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .offset(x: 10, y: height * 0.08)
+            if let icon {
+                Image(systemName: icon)
+                    .font(.system(size: 34, weight: .semibold))
+                    .foregroundStyle(Theme.ember)
+                    .padding(.bottom, 18)
+            }
+        }
+        .frame(height: height)
+        .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
+    private var ridges: some View {
         ZStack(alignment: .bottom) {
             LinearGradient(colors: [Theme.rust.opacity(0.65), Theme.ember.opacity(0.35), Theme.pine],
                            startPoint: .top, endPoint: .bottom)
@@ -131,9 +168,9 @@ struct SectionHeader: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 8) {
                 Rectangle().fill(Theme.ember).frame(width: 18, height: 3)
-                Text(title.uppercased())
+                Text(title.themedCase)
                     .font(Theme.heading(20))
-                    .tracking(1.2)
+                    .tracking(Theme.tracking(1.2))
                     .foregroundStyle(Theme.canvas)
             }
             if let subtitle {
@@ -154,10 +191,10 @@ struct PatchBadge: View {
     var body: some View {
         HStack(spacing: 4) {
             if let icon { Image(systemName: icon) }
-            Text(text.uppercased())
+            Text(text.themedCase)
         }
         .font(Theme.label(11))
-        .tracking(0.8)
+        .tracking(Theme.tracking(0.8))
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .foregroundStyle(color)
@@ -200,11 +237,11 @@ struct AvatarView: View {
             if let imageData, let ui = UIImage(data: imageData) {
                 Image(uiImage: ui).resizable().scaledToFill()
             } else {
-                Circle().fill(LinearGradient(colors: [Theme.timber, Theme.rust],
+                Circle().fill(LinearGradient(colors: Theme.isSystem ? [Color(.systemGray2), Color(.systemGray)] : [Theme.timber, Theme.rust],
                                              startPoint: .topLeading, endPoint: .bottomTrailing))
                 Text(initials)
                     .font(.system(size: size * 0.38, weight: .black).width(.condensed))
-                    .foregroundStyle(Theme.canvas)
+                    .foregroundStyle(Theme.isSystem ? .white : Theme.canvas)
             }
         }
         .frame(width: size, height: size)
@@ -223,12 +260,12 @@ struct Chip: View {
         Button(action: action) {
             HStack(spacing: 5) {
                 if let icon { Image(systemName: icon) }
-                Text(title.uppercased())
+                Text(title.themedCase)
             }
             .font(Theme.label(12))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .foregroundStyle(isOn ? Theme.pineDeep : Theme.canvas)
+            .foregroundStyle(isOn ? Theme.onAccent : Theme.canvas)
             .background(Capsule().fill(isOn ? Theme.ember : Theme.moss))
             .overlay(Capsule().strokeBorder(Theme.canvas.opacity(isOn ? 0 : 0.15)))
         }
@@ -246,7 +283,7 @@ struct EmptyStateView: View {
             Image(systemName: icon)
                 .font(.system(size: 36, weight: .semibold))
                 .foregroundStyle(Theme.ember)
-            Text(title.uppercased())
+            Text(title.themedCase)
                 .font(Theme.heading(18))
             Text(message)
                 .font(.subheadline)
@@ -281,11 +318,11 @@ struct PrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.label(16))
-            .textCase(.uppercase)
-            .tracking(1)
+            .textCase(Theme.textCase)
+            .tracking(Theme.tracking(1))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 14)
-            .foregroundStyle(Theme.pineDeep)
+            .foregroundStyle(Theme.onAccent)
             .background(RoundedRectangle(cornerRadius: 10).fill(Theme.ember))
             .opacity(configuration.isPressed ? 0.8 : 1)
     }
@@ -295,8 +332,8 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(Theme.label(15))
-            .textCase(.uppercase)
-            .tracking(1)
+            .textCase(Theme.textCase)
+            .tracking(Theme.tracking(1))
             .frame(maxWidth: .infinity)
             .padding(.vertical, 13)
             .foregroundStyle(Theme.canvas)
@@ -325,4 +362,9 @@ struct ScriptureCard: View {
         }
         .ruggedCard(fill: Theme.timber.opacity(0.45))
     }
+}
+
+extension String {
+    /// Uppercased in the Outdoors look, unchanged in the System look.
+    var themedCase: String { Theme.sheet.uppercaseHeadings ? uppercased() : self }
 }

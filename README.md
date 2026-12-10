@@ -4,6 +4,21 @@ A SwiftUI app for a Christian brotherhood of widowed men, built around the Refug
 
 **Requirements:** Xcode 16 or later, iOS 17 or later, iPhone. Bundle ID: `com.renewedjoystudios.refugewidowers`.
 
+## Appearance (style sheets)
+
+The app ships with two style sheets, defined in `Theme/Theme.swift`. Members switch between them in **Profile → Appearance**, and the choice is saved on the device.
+
+| | **Outdoors** (default) | **System** |
+|---|---|---|
+| Colors | Pine, moss, timber, canvas, campfire orange | Apple semantic colors (`label`, `systemGroupedBackground`, `systemBlue` …) |
+| Light/Dark | Always dark | Follows the device setting |
+| Headings | Heavy condensed type, all caps | San Francisco bold, normal case |
+| Reading text | Serif | San Francisco |
+| Backgrounds | Topographic lines, mountain-ridge headers | Plain grouped background, simple banners |
+| Nav and tab bars | Custom dark bars | Standard iOS bars |
+
+Each style sheet is a `StyleSheet` value with the same set of colors and type settings. Views only use `Theme.*` (for example `Theme.ember` and `Theme.heading(20)`) and never hard-code a color. To change a color in either look, or to add a third look, edit or add a `StyleSheet`.
+
 ## Getting started
 
 1. Unzip the folder and open `RefugeWidowers.xcodeproj`.

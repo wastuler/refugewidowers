@@ -4,6 +4,7 @@ import PhotosUI
 struct ProfileView: View {
     @Environment(CommunityStore.self) private var store
     @State private var showEditor = false
+    @AppStorage(AppStyle.storageKey) private var styleRaw = AppStyle.outdoors.rawValue
 
     private var myPostCount: Int {
         guard let id = store.profile?.id else { return 0 }
@@ -28,6 +29,9 @@ struct ProfileView: View {
                 }
 
                 syncStatus
+
+                SectionHeader("Appearance")
+                appearancePicker
 
                 SectionHeader("The Ministry")
                 aboutCard
@@ -59,7 +63,7 @@ struct ProfileView: View {
         VStack(spacing: 14) {
             AvatarView(name: profile.displayName, imageData: profile.avatarData, size: 104)
             VStack(spacing: 4) {
-                Text(profile.displayName.uppercased()).font(Theme.heading(28))
+                Text(profile.displayName.themedCase).font(Theme.heading(28))
                 if !profile.locationText.isEmpty {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
@@ -85,7 +89,7 @@ struct ProfileView: View {
     private func stat(value: String, label: String) -> some View {
         VStack(spacing: 2) {
             Text(value).font(Theme.heading(24)).foregroundStyle(Theme.ember)
-            Text(label.uppercased()).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+            Text(label.themedCase).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
@@ -95,7 +99,7 @@ struct ProfileView: View {
     private var createPrompt: some View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 40)).foregroundStyle(Theme.ember)
-            Text("JOIN THE BROTHERHOOD").font(Theme.heading(24))
+            Text("Join the Brotherhood".themedCase).font(Theme.heading(24))
             Text("Create a profile so you can post on the community board, reply to brothers, and share in your retreat's private basecamp.")
                 .font(.subheadline).foregroundStyle(Theme.canvasDim)
             Button("Create Profile") { showEditor = true }
@@ -104,13 +108,28 @@ struct ProfileView: View {
         .ruggedCard(fill: Theme.timber.opacity(0.5))
     }
 
+    private var appearancePicker: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Picker("Appearance", selection: $styleRaw) {
+                ForEach(AppStyle.allCases) { style in
+                    Text(style.title).tag(style.rawValue)
+                }
+            }
+            .pickerStyle(.segmented)
+            Text((AppStyle(rawValue: styleRaw) ?? .outdoors).subtitle)
+                .font(.caption)
+                .foregroundStyle(Theme.canvasDim)
+        }
+        .ruggedCard(padding: 12)
+    }
+
     private var syncStatus: some View {
         HStack(spacing: 12) {
             Image(systemName: statusIcon)
                 .font(.title3)
                 .foregroundStyle(store.backendStatus == .online ? Theme.ember : Theme.canvasDim)
             VStack(alignment: .leading, spacing: 2) {
-                Text(store.backendStatus.title.uppercased()).font(Theme.label(14))
+                Text(store.backendStatus.title.themedCase).font(Theme.label(14))
                 Text(store.backendStatus.detail).font(.caption).foregroundStyle(Theme.canvasDim)
             }
             Spacer()
@@ -183,7 +202,7 @@ struct ProfileEditorView: View {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             VStack(spacing: 8) {
                                 AvatarView(name: displayName, imageData: avatarData, size: 96)
-                                Text(avatarData == nil ? "ADD PHOTO" : "CHANGE PHOTO")
+                                Text((avatarData == nil ? "Add Photo" : "Change Photo").themedCase)
                                     .font(Theme.label(13))
                                     .foregroundStyle(Theme.ember)
                             }

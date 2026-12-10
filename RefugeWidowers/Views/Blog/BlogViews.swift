@@ -27,7 +27,7 @@ struct BlogListView: View {
             RidgelineHeader(height: 150, icon: post.icon)
             VStack(alignment: .leading, spacing: 8) {
                 PatchBadge(text: "Latest · \(post.tag)")
-                Text(post.title.uppercased()).font(Theme.heading(26))
+                Text(post.title.themedCase).font(Theme.heading(26))
                 Text(post.subtitle).font(Theme.reading).foregroundStyle(Theme.canvasDim)
                 Text("\(post.author) · \(post.date.formatted(date: .abbreviated, time: .omitted)) · \(post.readMinutes) min read")
                     .font(.caption).foregroundStyle(Theme.canvasDim)
@@ -49,7 +49,7 @@ struct BlogRow: View {
                 .frame(width: 52, height: 52)
                 .background(RoundedRectangle(cornerRadius: 8).fill(Theme.timber.opacity(0.5)))
             VStack(alignment: .leading, spacing: 4) {
-                Text(post.tag.uppercased()).font(Theme.label(11)).foregroundStyle(Theme.ember)
+                Text(post.tag.themedCase).font(Theme.label(11)).foregroundStyle(Theme.ember)
                 Text(post.title).font(.headline)
                 Text(post.subtitle).font(.subheadline).foregroundStyle(Theme.canvasDim).lineLimit(2)
                 Text("\(post.date.formatted(date: .abbreviated, time: .omitted)) · \(post.readMinutes) min")
@@ -69,7 +69,7 @@ struct BlogPostView: View {
             VStack(alignment: .leading, spacing: 18) {
                 RidgelineHeader(height: 170, icon: post.icon)
                 PatchBadge(text: post.tag)
-                Text(post.title.uppercased()).font(Theme.heading(32))
+                Text(post.title.themedCase).font(Theme.heading(32))
                 Text(post.subtitle).font(.system(.title3, design: .serif)).foregroundStyle(Theme.canvasDim)
                 HStack(spacing: 8) {
                     AvatarView(name: post.author, size: 28)
@@ -114,7 +114,7 @@ struct ResourcesView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title).font(.headline)
                                 if let author = item.author {
-                                    Text(author.uppercased()).font(Theme.label(11)).foregroundStyle(Theme.ember)
+                                    Text(author.themedCase).font(Theme.label(11)).foregroundStyle(Theme.ember)
                                 }
                                 Text(item.note).font(.subheadline).foregroundStyle(Theme.canvasDim)
                             }

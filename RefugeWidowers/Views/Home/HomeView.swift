@@ -43,7 +43,7 @@ struct HomeView: View {
                     HStack {
                         Image(systemName: "backpack.fill").font(.title2).foregroundStyle(Theme.ember)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("PACK LIST").font(Theme.heading(18))
+                            Text("Pack List".themedCase).font(Theme.heading(18))
                             Text("Books & ministries for you and your kids")
                                 .font(.subheadline).foregroundStyle(Theme.canvasDim)
                         }
@@ -66,9 +66,9 @@ struct HomeView: View {
         ZStack(alignment: .bottomLeading) {
             RidgelineHeader(height: 210)
             VStack(alignment: .leading, spacing: 6) {
-                Text("REFUGE WIDOWERS")
+                Text("Refuge Widowers".themedCase)
                     .font(Theme.heading(34))
-                    .tracking(1.5)
+                    .tracking(Theme.tracking(1.5))
                 Text("A brotherhood of men who understand – pointing each other to the hope we have in Jesus.")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.canvas.opacity(0.9))
@@ -98,7 +98,7 @@ struct HomeView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
                 .font(.system(.headline, design: .serif).italic())
-            Text("— DANIEL BROOKER, FOUNDER")
+            Text("— Daniel Brooker, Founder".themedCase)
                 .font(Theme.label(12))
                 .foregroundStyle(Theme.ember)
         }
@@ -115,7 +115,7 @@ struct NextRetreatCard: View {
                 Text("\(DateText.daysUntil(retreat.start))")
                     .font(Theme.heading(40))
                     .foregroundStyle(Theme.ember)
-                Text("DAYS OUT")
+                Text("Days out".themedCase)
                     .font(Theme.label(11))
                     .foregroundStyle(Theme.canvasDim)
             }
@@ -123,7 +123,7 @@ struct NextRetreatCard: View {
 
             VStack(alignment: .leading, spacing: 6) {
                 PatchBadge(text: "Next Retreat", icon: "tent.fill")
-                Text("\(retreat.season) · \(retreat.venue)".uppercased())
+                Text("\(retreat.season) · \(retreat.venue)".themedCase)
                     .font(Theme.heading(20))
                 Text(DateText.range(retreat.start, retreat.end))
                     .font(.subheadline)
@@ -152,7 +152,7 @@ struct TrailheadTile<Destination: View>: View {
                     .foregroundStyle(Theme.ember)
                     .frame(height: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title.uppercased())
+                    Text(title.themedCase)
                         .font(Theme.heading(18))
                         .foregroundStyle(Theme.canvas)
                     Text(caption)

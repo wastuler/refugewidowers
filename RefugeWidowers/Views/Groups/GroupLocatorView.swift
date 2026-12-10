@@ -93,7 +93,7 @@ struct GroupLocatorView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("NO GROUP NEARBY?").font(Theme.heading(18))
+                    Text("No Group Nearby?".themedCase).font(Theme.heading(18))
                     Text("Many groups start with one man willing to host. Reach out and we'll help you get one going.")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
                     Link("Start a Group", destination: SeedData.Links.contact)
@@ -153,7 +153,7 @@ struct GroupLocatorView: View {
                     .font(.headline)
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 10).fill(Theme.ember))
-                    .foregroundStyle(Theme.pineDeep)
+                    .foregroundStyle(Theme.onAccent)
             }
             .accessibilityLabel("Use my location")
         }
@@ -237,7 +237,7 @@ struct GroupDetailSheet: View {
                         Text(milesText(group.location.distance(from: reference))).font(Theme.label(14)).foregroundStyle(Theme.ember)
                     }
                 }
-                Text(group.name.uppercased()).font(Theme.heading(28))
+                Text(group.name.themedCase).font(Theme.heading(28))
                 VStack(alignment: .leading, spacing: 10) {
                     InfoRow(icon: "mappin.and.ellipse", text: "\(group.venue) · \(group.city), \(group.state)")
                     InfoRow(icon: "clock.fill", text: group.meets)

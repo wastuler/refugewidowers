@@ -67,7 +67,7 @@ struct FeatureLink<Destination: View>: View {
         } label: {
             HStack {
                 Image(systemName: icon).foregroundStyle(Theme.ember)
-                Text(title.uppercased()).font(Theme.heading(17))
+                Text(title.themedCase).font(Theme.heading(17))
                 Spacer()
                 Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
             }
@@ -126,7 +126,7 @@ struct EventDetailView: View {
                         PatchBadge(text: event.kind.title, icon: event.kind.icon)
                         if event.isSample { PatchBadge(text: "Sample", color: Theme.stone) }
                     }
-                    Text(event.title.uppercased()).font(Theme.heading(30))
+                    Text(event.title.themedCase).font(Theme.heading(30))
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -190,7 +190,7 @@ struct RetreatsListView: View {
             VStack(alignment: .leading, spacing: 18) {
                 ZStack(alignment: .bottomLeading) {
                     RidgelineHeader(height: 170)
-                    Text("SIGNATURE RETREATS")
+                    Text("Signature Retreats".themedCase)
                         .font(Theme.heading(28))
                         .padding(16)
                 }
@@ -233,7 +233,7 @@ struct RetreatCard: View {
         HStack(spacing: 14) {
             DateStamp(date: retreat.start)
             VStack(alignment: .leading, spacing: 5) {
-                Text("\(retreat.title) · \(retreat.season)".uppercased()).font(Theme.heading(18))
+                Text("\(retreat.title) · \(retreat.season)".themedCase).font(Theme.heading(18))
                 Text(DateText.range(retreat.start, retreat.end)).font(.subheadline).foregroundStyle(Theme.canvasDim)
                 HStack(spacing: 6) {
                     Label("\(retreat.venue), \(retreat.region)", systemImage: "mappin.and.ellipse")
@@ -262,8 +262,8 @@ struct RetreatDetailView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         PatchBadge(text: retreat.isPast ? "Completed" : "\(DateText.daysUntil(retreat.start)) days out",
                                    icon: "tent.fill", color: Theme.canvas)
-                        Text("\(retreat.title)".uppercased()).font(Theme.heading(34))
-                        Text(retreat.season.uppercased()).font(Theme.label(14)).foregroundStyle(Theme.ember)
+                        Text("\(retreat.title)".themedCase).font(Theme.heading(34))
+                        Text(retreat.season.themedCase).font(Theme.label(14)).foregroundStyle(Theme.ember)
                     }
                     .padding(16)
                 }
@@ -298,7 +298,7 @@ struct RetreatDetailView: View {
                             .font(.title2)
                             .foregroundStyle(Theme.ember)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("RETREAT BASECAMP").font(Theme.heading(19))
+                            Text("Retreat Basecamp".themedCase).font(Theme.heading(19))
                             Text("Private photos, highlights & messages for attendees")
                                 .font(.caption).foregroundStyle(Theme.canvasDim)
                         }
@@ -335,9 +335,9 @@ struct ConferenceView: View {
                 ZStack(alignment: .bottomLeading) {
                     RidgelineHeader(height: 220)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("NATIONAL").font(Theme.heading(20)).foregroundStyle(Theme.ember)
-                        Text("CONFERENCE").font(Theme.heading(40))
-                        Text(DateText.range(info.start, info.end).uppercased()).font(Theme.label(15))
+                        Text("National".themedCase).font(Theme.heading(20)).foregroundStyle(Theme.ember)
+                        Text("Conference".themedCase).font(Theme.heading(40))
+                        Text(DateText.range(info.start, info.end).themedCase).font(Theme.label(15))
                     }
                     .padding(16)
                 }
@@ -354,7 +354,7 @@ struct ConferenceView: View {
                     ForEach(info.pillars) { pillar in
                         VStack(alignment: .leading, spacing: 8) {
                             Image(systemName: pillar.icon).font(.title2).foregroundStyle(Theme.ember)
-                            Text(pillar.title.uppercased()).font(Theme.heading(17))
+                            Text(pillar.title.themedCase).font(Theme.heading(17))
                             Text(pillar.detail).font(.caption).foregroundStyle(Theme.canvasDim)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -386,7 +386,7 @@ struct ConferenceView: View {
     private func countdownBlock(value: Int, label: String) -> some View {
         VStack(spacing: 2) {
             Text("\(value)").font(Theme.heading(30)).foregroundStyle(Theme.ember)
-            Text(label.uppercased()).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+            Text(label.themedCase).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)

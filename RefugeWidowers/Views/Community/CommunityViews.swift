@@ -62,7 +62,7 @@ struct CommunityBoardView: View {
 
     private var profilePrompt: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("PULL UP A CHAIR").font(Theme.heading(20))
+            Text("Pull Up a Chair".themedCase).font(Theme.heading(20))
             Text("Create a profile to post, reply and pray with your brothers. Reading is open to everyone.")
                 .font(.subheadline).foregroundStyle(Theme.canvasDim)
             Button("Create Profile") { showProfileEditor = true }
@@ -156,7 +156,7 @@ struct PostDetailView: View {
                 }
 
                 PatchBadge(text: post.category.title, icon: post.category.icon)
-                Text(post.title.uppercased()).font(Theme.heading(26))
+                Text(post.title.themedCase).font(Theme.heading(26))
                 Text(post.body).font(Theme.reading)
 
                 Button {
@@ -213,7 +213,7 @@ struct PostDetailView: View {
                             .font(.title3)
                             .padding(10)
                             .background(Circle().fill(Theme.ember))
-                            .foregroundStyle(Theme.pineDeep)
+                            .foregroundStyle(Theme.onAccent)
                     }
                     .disabled(replyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
