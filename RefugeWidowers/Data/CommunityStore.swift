@@ -224,14 +224,20 @@ final class CommunityStore {
         return set.sorted()
     }
 
-    /// Admins: set Staff / Guide on a member. (Admin itself is granted in Members → Make Admin.)
-    func setRoleTags(staff: Bool, guide: Bool, for uid: String) async throws {
+    /// The member's status tag (Attendee, Invited or Prospect), if any.
+    func status(for uid: String) -> MemberRole? { roles(for: uid).first { $0.isStatus } }
+
+    /// Admins: set Staff / Guide and status on a member. (Admin is granted in Members → Make Admin.)
+    func setRoleTags(staff: Bool, guide: Bool, status: MemberRole?, for uid: String) async throws {
+        let status = status?.isStatus == true ? status : nil
         if let remote {
-            try await remote.setRoleTags(staff: staff, guide: guide, uid: uid)
+            try await remote.setRoleTags(staff: staff, guide: guide, status: status, uid: uid)
         } else {
             var set = localRoles[uid] ?? []
             if staff { set.insert(.staff) } else { set.remove(.staff) }
             if guide { set.insert(.guide) } else { set.remove(.guide) }
+            MemberRole.statuses.forEach { set.remove($0) }
+            if let status { set.insert(status) }
             localRoles[uid] = set.isEmpty ? nil : set
         }
     }

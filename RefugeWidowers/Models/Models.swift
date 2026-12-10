@@ -379,10 +379,14 @@ struct AdminMessage: Codable, Identifiable, Equatable {
     var audienceLabel: String
 }
 
-/// Leadership tags shown on profiles, posts and messages. Only admins can assign them.
-/// Admin also grants the Admin Console; Staff and Guide are labels only.
+/// Tags shown on profiles, posts and messages. Only admins can assign them.
+/// Leadership: Admin (also grants the Admin Console), Staff, Guide — any combination.
+/// Member status: Attendee, Invited or Prospect — at most one per member.
 enum MemberRole: String, Codable, CaseIterable, Identifiable, Comparable {
-    case admin, staff, guide
+    case admin, staff, guide, attendee, invited, prospect
+
+    static let statuses: [MemberRole] = [.attendee, .invited, .prospect]
+    var isStatus: Bool { MemberRole.statuses.contains(self) }
 
     var id: String { rawValue }
     var title: String {
@@ -390,6 +394,9 @@ enum MemberRole: String, Codable, CaseIterable, Identifiable, Comparable {
         case .admin: "Admin"
         case .staff: "Staff"
         case .guide: "Guide"
+        case .attendee: "Attendee"
+        case .invited: "Invited"
+        case .prospect: "Prospect"
         }
     }
     var icon: String {
@@ -397,6 +404,9 @@ enum MemberRole: String, Codable, CaseIterable, Identifiable, Comparable {
         case .admin: "shield.lefthalf.filled"
         case .staff: "person.badge.key.fill"
         case .guide: "figure.hiking"
+        case .attendee: "tent.fill"
+        case .invited: "envelope.open.fill"
+        case .prospect: "binoculars.fill"
         }
     }
     private var order: Int { MemberRole.allCases.firstIndex(of: self) ?? 0 }

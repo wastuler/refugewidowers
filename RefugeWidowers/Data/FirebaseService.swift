@@ -403,6 +403,8 @@ final class FirebaseService {
                 var set = Set<MemberRole>()
                 if doc.data()["staff"] as? Bool == true { set.insert(.staff) }
                 if doc.data()["guide"] as? Bool == true { set.insert(.guide) }
+                if let raw = doc.data()["status"] as? String,
+                   let status = MemberRole(rawValue: raw), status.isStatus { set.insert(status) }
                 if !set.isEmpty { map[doc.documentID] = set }
             }
             labels = map
@@ -410,11 +412,13 @@ final class FirebaseService {
         }
     }
 
-    /// Sets the Staff / Guide tags for a member (admins only).
-    func setRoleTags(staff: Bool, guide: Bool, uid: String) async throws {
+    /// Sets the Staff / Guide tags and member status for a member (admins only).
+    func setRoleTags(staff: Bool, guide: Bool, status: MemberRole?, uid: String) async throws {
         let doc = db.collection("roles").document(uid)
-        if staff || guide {
-            try await doc.setData(["staff": staff, "guide": guide])
+        if staff || guide || status != nil {
+            var data: [String: Any] = ["staff": staff, "guide": guide]
+            if let status { data["status"] = status.rawValue }
+            try await doc.setData(data)
         } else {
             try await doc.delete()
         }

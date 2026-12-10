@@ -231,11 +231,12 @@ struct MemberAdminDetailView: View {
     private var isSelf: Bool { store.isMine(member.id) }
     private var isStaff: Bool { store.roles(for: member.id).contains(.staff) }
     private var isGuide: Bool { store.roles(for: member.id).contains(.guide) }
+    private var status: MemberRole? { store.status(for: member.id) }
 
-    private func setTags(staff: Bool, guide: Bool) async {
+    private func setTags(staff: Bool, guide: Bool, status: MemberRole?) async {
         working = true
         do {
-            try await store.setRoleTags(staff: staff, guide: guide, for: member.id)
+            try await store.setRoleTags(staff: staff, guide: guide, status: status, for: member.id)
             message = "Tags updated."
         } catch { message = error.localizedDescription }
         working = false
@@ -284,13 +285,28 @@ struct MemberAdminDetailView: View {
 
                 SectionHeader("Leadership Tags")
                 VStack(alignment: .leading, spacing: 8) {
-                    Toggle(isOn: Binding(get: { isStaff }, set: { v in Task { await setTags(staff: v, guide: isGuide) } })) {
+                    Toggle(isOn: Binding(get: { isStaff }, set: { v in Task { await setTags(staff: v, guide: isGuide, status: status) } })) {
                         Label("Staff", systemImage: MemberRole.staff.icon)
                     }
-                    Toggle(isOn: Binding(get: { isGuide }, set: { v in Task { await setTags(staff: isStaff, guide: v) } })) {
+                    Toggle(isOn: Binding(get: { isGuide }, set: { v in Task { await setTags(staff: isStaff, guide: v, status: status) } })) {
                         Label("Guide", systemImage: MemberRole.guide.icon)
                     }
-                    Text("Tags show next to his name on his profile, posts, replies and retreat messages. Admin is granted below.")
+                    Text("Admin is granted under Admin Actions below.")
+                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                }
+                .disabled(working)
+                .ruggedCard()
+
+                SectionHeader("Member Status")
+                VStack(alignment: .leading, spacing: 8) {
+                    Picker("Status", selection: Binding(get: { status }, set: { v in Task { await setTags(staff: isStaff, guide: isGuide, status: v) } })) {
+                        Text("None").tag(MemberRole?.none)
+                        ForEach(MemberRole.statuses) { s in
+                            Label(s.title, systemImage: s.icon).tag(MemberRole?.some(s))
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    Text("Prospect: interested or applying. Invited: invited to a retreat. Attendee: has attended a retreat. Tags show next to his name across the app.")
                         .font(.caption).foregroundStyle(Theme.canvasDim)
                 }
                 .disabled(working)

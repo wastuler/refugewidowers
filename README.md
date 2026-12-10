@@ -30,7 +30,7 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 | **Community board** | Delete any post or any reply (long-press a reply); post announcements as **Refuge Team** |
 | **Retreats** | Open any retreat basecamp without a code; delete any photo, highlight or message (long-press a message); set the access code; see the roster and remove someone from a basecamp |
 
-**Leadership tags.** Admin, Staff and Guide tags appear next to a man's name on his profile, his posts and replies, and in retreat messages. Admins set Staff and Guide in **Admin Console → Members → (member) → Leadership Tags**. The Admin tag comes from **Make Admin**. Tags live in `roles/{uid}`, and admins in `admins/{uid}`. Members can read both but can't change them.
+**Leadership tags.** Admin, Staff and Guide tags appear next to a man's name on his profile, his posts and replies, and in retreat messages. Admins set Staff and Guide in **Admin Console → Members → (member) → Leadership Tags**. The Admin tag comes from **Make Admin**. Each member can also have one **status** tag: **Prospect** (interested or applying), **Invited** (invited to a retreat) or **Attendee** (has attended). Admins set it under **Member Status** on the same screen. Tags live in `roles/{uid}` (`staff`, `guide`, `status`), and admins in `admins/{uid}`. Members can read both but can't change them.
 
 **Messages from the team.** Admins can message members from **Admin Console → Send a Message**, or with the compose button in the Inbox. A message can go to:
 - **Everyone**, including men who join later

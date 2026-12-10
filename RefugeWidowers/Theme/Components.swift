@@ -377,6 +377,9 @@ extension MemberRole {
         case .admin: Theme.rust
         case .staff: Theme.ember
         case .guide: Theme.isSystem ? Color(.systemGreen) : Color(hex: 0x6E9B5B)
+        case .attendee: Theme.isSystem ? Color(.systemIndigo) : Color(hex: 0x4F7CAC)
+        case .invited: Color(hex: 0xA97C1E)
+        case .prospect: Theme.isSystem ? Color(.systemGray) : Color(hex: 0x6F766E)
         }
     }
 }
