@@ -68,7 +68,7 @@ struct GroupLocatorView: View {
 
                 Map(position: $position, selection: $selectedID) {
                     ForEach(SeedData.groups) { group in
-                        Marker(group.name, systemImage: "flame.fill", coordinate: group.coordinate)
+                        Marker(group.name, image: "RefugeMark", coordinate: group.coordinate)
                             .tint(Theme.ember)
                             .tag(group.id)
                     }
@@ -192,8 +192,11 @@ struct GroupRow: View {
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "flame.fill")
-                .font(.title3)
+            Image("RefugeMark")
+                .renderingMode(.template)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 30, height: 30)
                 .foregroundStyle(Theme.ember)
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Theme.timber.opacity(0.5)))
