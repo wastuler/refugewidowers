@@ -441,6 +441,15 @@ final class FirebaseService {
 
     static func mediaCoverPath(_ id: UUID) -> String { "media/\(id.uuidString).jpg" }
 
+    // MARK: Push tokens (fcmTokens/{uid}.tokens; read by the notifyTeamMessage Cloud Function)
+
+    func saveFCMToken(_ token: String, uid: String) {
+        db.collection("fcmTokens").document(uid).setData([
+            "tokens": FieldValue.arrayUnion([token]),
+            "updatedAt": Timestamp(date: Date())
+        ], merge: true)
+    }
+
     // MARK: Listeners
 
     private func listen<T: Decodable>(_ key: String, _ query: Query, _ handler: @escaping ([T]) -> Void) {

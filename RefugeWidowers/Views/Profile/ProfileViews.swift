@@ -49,6 +49,7 @@ struct ProfileView: View {
                 }
 
                 syncStatus
+                notificationsRow
 
                 SectionHeader("Appearance")
                 appearancePicker
@@ -187,6 +188,39 @@ struct ProfileView: View {
                 .buttonStyle(PrimaryButtonStyle())
         }
         .ruggedCard(fill: Theme.timber.opacity(0.5))
+    }
+
+    @ViewBuilder
+    private var notificationsRow: some View {
+        let push = PushManager.shared
+        if push.isAvailable {
+            HStack(spacing: 12) {
+                Image(systemName: push.isEnabled ? "bell.badge.fill" : "bell.slash")
+                    .font(.title3)
+                    .foregroundStyle(push.isEnabled ? Theme.ember : Theme.canvasDim)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text((push.isEnabled ? "Notifications On" : "Notifications Off").themedCase).font(Theme.label(14))
+                    Text(push.isEnabled ? "You'll get an alert when the Refuge team sends you a message."
+                                        : "Turn on to get an alert when the Refuge team sends you a message.")
+                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                }
+                Spacer()
+                if !push.isEnabled {
+                    Button("Turn On") {
+                        if push.authorization == .denied {
+                            if let url = URL(string: UIApplication.openNotificationSettingsURLString) {
+                                UIApplication.shared.open(url)
+                            }
+                        } else {
+                            Task { await push.requestPermission() }
+                        }
+                    }
+                    .font(Theme.label(13))
+                }
+            }
+            .ruggedCard(padding: 12, fill: Theme.pineDeep)
+            .task { await push.refreshStatus() }
+        }
     }
 
     private var appearancePicker: some View {
@@ -426,7 +460,12 @@ struct ProfileEditorView: View {
         profile.isRemarried = isRemarried
         profile.remarriedYear = isRemarried ? remarriedYear : nil
         profile.spouseName = isRemarried ? spouseName.trimmingCharacters(in: .whitespaces) : ""
+        let wasNew = store.profile == nil
         store.saveProfile(profile)
         dismiss()
+        // First profile: offer notifications so team messages reach him.
+        if wasNew, PushManager.shared.isAvailable, PushManager.shared.authorization == .notDetermined {
+            Task { await PushManager.shared.requestPermission() }
+        }
     }
 }

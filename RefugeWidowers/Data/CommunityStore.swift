@@ -134,6 +134,11 @@ final class CommunityStore {
             await syncApplication(remote: remote, uid: uid)
             isAdmin = await remote.isAdmin(uid: uid)
 
+            // Save this device's push token so Season / direct messages reach it.
+            PushManager.shared.onToken = { [weak remote] token in
+                remote?.saveFCMToken(token, uid: uid)
+            }
+
             remote.listenToMedia { [weak self] items in
                 self?.media = items
             }

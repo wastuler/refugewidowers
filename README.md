@@ -18,6 +18,27 @@ Profiles include everything from the REFUGE Retreat Application (the monday.com 
 
 The application is under **Profile → Retreat Application**, and the Apply button on each retreat opens it too. A member can save a draft at any time. **Submit** turns on once all 22 required items are filled in. The application is saved to `applications/{uid}` in Firestore, and the family photo to `applications/{uid}/family.jpg` in Storage. The Refuge team reviews applications in the Firebase console, or in an admin tool added later.
 
+## Push notifications
+
+Team messages arrive as iOS notifications. Tapping one opens the Inbox, and the app icon's badge shows the number of unread messages.
+
+**How it works.** Each device registers with Firebase Cloud Messaging and saves its token to `fcmTokens/{uid}`, and every device subscribes to the `all` topic. When an admin sends a message (`announcements/{id}`), the Cloud Function `notifyTeamMessage` in `firebase/functions/index.js` runs:
+- **Everyone** messages go to the `all` topic.
+- **Season** and **chosen-member** messages go only to those men's devices, and dead tokens are removed.
+
+The app asks for notification permission after a member creates his profile. Members can also turn it on in **Profile → Notifications**.
+
+**One-time setup:**
+1. **Apple Developer → Certificates, IDs & Profiles → Keys → +.** Name the key "Refuge Push", check **Apple Push Notifications service (APNs)**, then create it and download the `.p8` file. Note the **Key ID** and your **Team ID**.
+2. **Firebase console → Project settings → Cloud Messaging → Apple app configuration → APNs Authentication Key → Upload.** Upload the `.p8` with its Key ID and Team ID.
+3. **Xcode:** the project already includes the Push Notifications entitlement (`Config/RefugeWidowers.entitlements`) and the remote-notification background mode. With automatic signing, Xcode adds push to the App ID the first time you build.
+4. **Deploy the function and rules.** Cloud Functions require the Blaze plan:
+   ```
+   cd firebase/functions && npm install && cd ..
+   firebase deploy --only functions,firestore:rules
+   ```
+5. Test on a **real iPhone**, not the simulator. Allow notifications, send yourself a message from the Admin Console, and lock the phone.
+
 ## Admin accounts
 
 Admins get an **Admin Console** at the top of the Profile tab, plus delete options throughout the app.
@@ -37,7 +58,7 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 - **A Season:** every man whose profile shows that retreat Season, such as Season 6
 - **Chosen members**, picked from a searchable list
 
-Members read messages in their **Inbox**: the bell on Refuge, or Profile → Inbox. Unread messages show a banner on Refuge and a badge on the Refuge tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. Push notifications for new messages need a Cloud Function and APNs setup, which isn't in place yet.
+Members read messages in their **Inbox**: the bell on Refuge, or Profile → Inbox. Unread messages show a banner on Refuge and a badge on the Refuge tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. New messages also arrive as iOS notifications; see **Push notifications** below.
 
 **Making the first admin:**
 1. Sign in to the app and create your profile.

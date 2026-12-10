@@ -9,3 +9,4 @@ GoogleService-Info.plist
 firebase/.firebaserc
 firebase/.firebase/
 .DS_Store
+firebase/functions/node_modules/
