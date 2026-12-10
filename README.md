@@ -4,6 +4,23 @@ A SwiftUI app for a Christian brotherhood of widowed men, built around the Refug
 
 **Requirements:** Xcode 16 or later, iOS 17 or later, iPhone. Bundle ID: `com.renewedjoystudios.refugewidowers`.
 
+## Version and build numbers
+
+The version and build numbers are stored in `Config/Version.xcconfig`, which is part of the repo, and Xcode reads them from there. The About This App screen shows them too.
+
+```
+MARKETING_VERSION = 1.0          // the version users see
+CURRENT_PROJECT_VERSION = 1      // build number; must go up for every upload
+```
+
+```
+./scripts/bump-build.sh                 # add 1 to the build number
+./scripts/bump-build.sh --git           # set the build number to the git commit count
+./scripts/bump-build.sh --version 1.1   # set a new version and add 1 to the build
+```
+
+Don't type version numbers into the target's General tab. That saves them in the project file, and those values override the xcconfig.
+
 ## Appearance (style sheets)
 
 The app ships with two style sheets, defined in `Theme/Theme.swift`. Members switch between them in **Profile → Appearance**, and the choice is saved on the device.
