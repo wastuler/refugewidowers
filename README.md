@@ -102,8 +102,8 @@ The project uses Xcode 16 synchronized folders, so any Swift file you add under 
 | **National Conference** | July 30–31, 2027: countdown, what to expect, "I'm interested" sign-up, contact link |
 | **Community** | Message board with categories (Encouragement, Prayer Request, Fatherhood, Question, Testimony, Get Outside), replies, an "I'm praying" button, and report, block and delete |
 | **Field Notes** (blog) | Devotional posts, each with a KJV scripture card |
-| **Media** (tab) | YouTube videos and photo-album links shared by the team. Filter by type or by retreat Season. Videos play inside the app with thumbnails; albums open their link (Google Photos, iCloud shared album and so on) and can have a cover photo. Admins add items with **+**, and the title fills itself in from YouTube. To remove an item, long-press it |
-| **Local Groups** (from Refuge or Events) | Satellite map with group pins, search by city or ZIP, "use my location," groups sorted by distance, detail sheet with directions and "Ask to join" |
+| **Media** (button on the Refuge tab) | YouTube videos and photo-album links shared by the team. Filter by type or by retreat Season. Videos play inside the app with thumbnails; albums open their link (Google Photos, iCloud shared album and so on) and can have a cover photo. Admins add items with **+**, and the title fills itself in from YouTube. To remove an item, long-press it |
+| **Groups** (tab) | Satellite map with group pins, search by city or ZIP, "use my location," groups sorted by distance, detail sheet with directions and "Ask to join" |
 | **Profile** | Create or edit a profile (photo, name, city/state, optional year widowed, kids at home, bio). You need a profile to post, reply, pray, or add to a retreat Refuge. The Profile tab also has ministry info and links |
 | **Pack List** | Partner ministries and recommended books for men and for kids, from the ministry's Resources page |
 

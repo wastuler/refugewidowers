@@ -20,7 +20,6 @@ struct EventsListView: View {
                     FeatureLink(title: "Retreats", icon: "tent.fill") { RetreatsListView() }
                     FeatureLink(title: "Conference", icon: "person.3.fill") { ConferenceView() }
                 }
-                FeatureLink(title: "Find a Local Group", icon: "map.fill") { GroupLocatorView() }
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 8) {

@@ -107,7 +107,7 @@ struct GroupLocatorView: View {
             .padding()
         }
         .refugeScreen()
-        .navigationTitle("Local Groups")
+        .navigationTitle("Groups")
         .onChange(of: selectedID) { _, newValue in
             guard let newValue else { return }
             detailGroup = SeedData.groups.first { $0.id == newValue }

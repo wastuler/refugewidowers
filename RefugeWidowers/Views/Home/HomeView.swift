@@ -50,7 +50,7 @@ struct HomeView: View {
                     TrailheadTile(title: "Conference", caption: "July 30–31, 2027", icon: "person.3.fill") { ConferenceView() }
                     TrailheadTile(title: "Community", caption: "Message board", icon: "bubble.left.and.bubble.right.fill") { CommunityBoardView() }
                     TrailheadTile(title: "Field Notes", caption: "Blog & devotions", icon: "book.closed.fill") { BlogListView() }
-                    TrailheadTile(title: "Local Groups", caption: "Find brothers near you", icon: "map.fill") { GroupLocatorView() }
+                    TrailheadTile(title: "Media", caption: "Videos & photo albums", icon: "play.rectangle.on.rectangle.fill") { MediaView() }
                 }
 
                 ScriptureCard(text: SeedData.verseOfTheDay.text, reference: SeedData.verseOfTheDay.ref)
