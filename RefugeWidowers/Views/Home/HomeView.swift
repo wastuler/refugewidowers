@@ -59,7 +59,7 @@ struct HomeView: View {
 
     private var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            RidgelineHeader(height: 210)
+            RidgelineHeader(height: 210, showsLogo: true)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Refuge Widowers".themedCase)
                     .font(Theme.heading(34))

@@ -49,6 +49,8 @@ struct TopoBackground: View {
 struct RidgelineHeader: View {
     var height: CGFloat = 190
     var icon: String? = nil
+    /// Shows the Refuge logo in the sky instead of the sun.
+    var showsLogo = false
 
     var body: some View {
         if Theme.sheet.decorativeBackgrounds {
@@ -63,11 +65,24 @@ struct RidgelineHeader: View {
         ZStack(alignment: .bottom) {
             LinearGradient(colors: [Theme.ember.opacity(0.18), Theme.moss],
                            startPoint: .topTrailing, endPoint: .bottomLeading)
-            Image(systemName: "mountain.2.fill")
-                .font(.system(size: height * 0.55))
-                .foregroundStyle(Theme.ember.opacity(0.12))
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .offset(x: 10, y: height * 0.08)
+            Group {
+                if showsLogo {
+                    Image("RefugeMark")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: height * 0.6, height: height * 0.6)
+                        .foregroundStyle(Theme.ember.opacity(0.18))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
+                        .padding(16)
+                } else {
+                    Image(systemName: "mountain.2.fill")
+                        .font(.system(size: height * 0.55))
+                        .foregroundStyle(Theme.ember.opacity(0.12))
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .offset(x: 10, y: height * 0.08)
+                }
+            }
             if let icon {
                 Image(systemName: icon)
                     .font(.system(size: 34, weight: .semibold))
@@ -83,10 +98,21 @@ struct RidgelineHeader: View {
         ZStack(alignment: .bottom) {
             LinearGradient(colors: [Theme.rust.opacity(0.65), Theme.ember.opacity(0.35), Theme.pine],
                            startPoint: .top, endPoint: .bottom)
-            Circle()
-                .fill(Theme.ember.opacity(0.9))
-                .frame(width: 64, height: 64)
-                .offset(x: 70, y: -height * 0.42)
+            Group {
+                if showsLogo {
+                    Image("RefugeMark")
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 72, height: 72)
+                        .foregroundStyle(Theme.ember.opacity(0.95))
+                } else {
+                    Circle()
+                        .fill(Theme.ember.opacity(0.9))
+                        .frame(width: 64, height: 64)
+                }
+            }
+            .offset(x: 70, y: -height * 0.42)
             Ridge(seed: 1, peak: 0.62).fill(Theme.mossLight.opacity(0.75))
             Ridge(seed: 2.4, peak: 0.46).fill(Theme.moss)
             Ridge(seed: 4.1, peak: 0.28).fill(Theme.pineDeep)
