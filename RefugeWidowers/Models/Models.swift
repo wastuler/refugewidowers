@@ -141,6 +141,18 @@ struct UserProfile: Codable, Identifiable, Equatable {
     var isMilitaryOrFirstResponder: Bool = false
     /// Refuge retreat season he attended ("Season 6"), if any. Self-reported.
     var retreatSeason: Int? = nil
+    /// Remarriage: shown on the profile when he chooses to share it.
+    var isRemarried: Bool = false
+    var remarriedYear: Int? = nil
+    var spouseName: String = ""
+
+    var remarriageText: String? {
+        guard isRemarried else { return nil }
+        var text = "Remarried"
+        if let remarriedYear { text += " in \(remarriedYear)" }
+        if !spouseName.trimmingCharacters(in: .whitespaces).isEmpty { text += " to \(spouseName)" }
+        return text
+    }
 
     var locationText: String {
         [city, state].filter { !$0.isEmpty }.joined(separator: ", ")
@@ -152,6 +164,7 @@ extension UserProfile {
     enum CodingKeys: String, CodingKey {
         case id, displayName, city, state, yearWidowed, childrenAtHome, bio, avatarData, joined
         case occupation, church, socialMedia, isMilitaryOrFirstResponder, retreatSeason
+        case isRemarried, remarriedYear, spouseName
     }
 
     init(from decoder: Decoder) throws {
@@ -170,6 +183,9 @@ extension UserProfile {
         socialMedia = try c.decodeIfPresent(String.self, forKey: .socialMedia) ?? ""
         isMilitaryOrFirstResponder = try c.decodeIfPresent(Bool.self, forKey: .isMilitaryOrFirstResponder) ?? false
         retreatSeason = try c.decodeIfPresent(Int.self, forKey: .retreatSeason)
+        isRemarried = try c.decodeIfPresent(Bool.self, forKey: .isRemarried) ?? false
+        remarriedYear = try c.decodeIfPresent(Int.self, forKey: .remarriedYear)
+        spouseName = try c.decodeIfPresent(String.self, forKey: .spouseName) ?? ""
     }
 }
 

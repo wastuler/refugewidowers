@@ -99,8 +99,10 @@ struct ProfileView: View {
                     .padding(.top, 4)
                 }
             }
-            if !profile.occupation.isEmpty || !profile.church.isEmpty || !profile.socialMedia.isEmpty {
+            if !profile.occupation.isEmpty || !profile.church.isEmpty || !profile.socialMedia.isEmpty
+                || profile.isRemarried {
                 VStack(alignment: .leading, spacing: 8) {
+                    if let remarried = profile.remarriageText { InfoRow(icon: "heart.fill", text: remarried) }
                     if !profile.occupation.isEmpty { InfoRow(icon: "briefcase.fill", text: profile.occupation) }
                     if !profile.church.isEmpty { InfoRow(icon: "building.columns.fill", text: profile.church) }
                     if !profile.socialMedia.isEmpty {
@@ -257,6 +259,9 @@ struct ProfileEditorView: View {
     @State private var isMilitary = false
     @State private var attendedRetreat = false
     @State private var season = 1
+    @State private var isRemarried = false
+    @State private var remarriedYear = Calendar.current.component(.year, from: .now)
+    @State private var spouseName = ""
 
     private let currentYear = Calendar.current.component(.year, from: .now)
     private var isNew: Bool { store.profile == nil }
@@ -313,6 +318,24 @@ struct ProfileEditorView: View {
                     Text("Retreat Alumni")
                 } footer: {
                     Text("Your season shows as a badge on your profile and your posts so brothers from your retreat can find you.")
+                }
+                .listRowBackground(Theme.moss)
+
+                Section {
+                    Toggle("I've remarried", isOn: $isRemarried)
+                    if isRemarried {
+                        Picker("Year remarried", selection: $remarriedYear) {
+                            ForEach(Array((1970...currentYear).reversed()), id: \.self) { year in
+                                Text(String(year)).tag(year)
+                            }
+                        }
+                        TextField("Wife's name", text: $spouseName)
+                            .textContentType(.name)
+                    }
+                } header: {
+                    Text("Remarriage")
+                } footer: {
+                    Text("Shown on your profile. Also answers \"Have you remarried?\" on your retreat application.")
                 }
                 .listRowBackground(Theme.moss)
 
@@ -375,6 +398,9 @@ struct ProfileEditorView: View {
         socialMedia = p.socialMedia
         isMilitary = p.isMilitaryOrFirstResponder
         if let s = p.retreatSeason { attendedRetreat = true; season = s }
+        isRemarried = p.isRemarried
+        if let y = p.remarriedYear { remarriedYear = y }
+        spouseName = p.spouseName
     }
 
     private func save() {
@@ -392,6 +418,9 @@ struct ProfileEditorView: View {
         profile.socialMedia = socialMedia.trimmingCharacters(in: .whitespaces)
         profile.isMilitaryOrFirstResponder = isMilitary
         profile.retreatSeason = attendedRetreat ? season : nil
+        profile.isRemarried = isRemarried
+        profile.remarriedYear = isRemarried ? remarriedYear : nil
+        profile.spouseName = isRemarried ? spouseName.trimmingCharacters(in: .whitespaces) : ""
         store.saveProfile(profile)
         dismiss()
     }

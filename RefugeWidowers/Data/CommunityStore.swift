@@ -186,6 +186,10 @@ final class CommunityStore {
         if let uid = remote?.uid { updated.id = uid }
         let avatarChanged = updated.avatarData != profile?.avatarData
         profile = updated
+        if var app = application, app.hasRemarried != updated.isRemarried {
+            app.hasRemarried = updated.isRemarried
+            saveApplication(app, familyPhoto: familyPhotoData)
+        }
         guard let remote else { return }
         Task {
             do {

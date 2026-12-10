@@ -321,6 +321,7 @@ struct RetreatApplicationView: View {
         if app.city.isEmpty { app.city = p?.city ?? "" }
         if app.state.isEmpty { app.state = p?.state ?? "" }
         if app.numberOfChildren == nil, let kids = p?.childrenAtHome, kids > 0 { app.numberOfChildren = kids }
+        if app.hasRemarried == nil, p?.isRemarried == true { app.hasRemarried = true }
         occupation = p?.occupation ?? ""
         church = p?.church ?? ""
         socialMedia = p?.socialMedia ?? ""
@@ -336,6 +337,10 @@ struct RetreatApplicationView: View {
             p.socialMedia = socialMedia.trimmingCharacters(in: .whitespaces)
             p.isMilitaryOrFirstResponder = isMilitary
             p.avatarData = portrait
+            if let remarried = app.hasRemarried {
+                p.isRemarried = remarried
+                if !remarried { p.remarriedYear = nil; p.spouseName = "" }
+            }
             store.saveProfile(p)
         }
         store.saveApplication(app, familyPhoto: familyPhoto, submit: submit)

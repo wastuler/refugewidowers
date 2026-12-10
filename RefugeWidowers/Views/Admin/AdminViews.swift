@@ -243,6 +243,7 @@ struct MemberAdminDetailView: View {
                     ("Church", member.church.isEmpty ? "—" : member.church),
                     ("Children", "\(member.childrenAtHome)"),
                     ("Year widowed", member.yearWidowed.map(String.init) ?? "—"),
+                    ("Remarried", member.remarriageText ?? "No"),
                     ("Joined", member.joined.formatted(date: .abbreviated, time: .omitted)),
                     ("Member ID", member.id)
                 ])
@@ -550,7 +551,7 @@ struct ApplicationReviewView: View {
                 InfoTable(rows: [
                     ("Number of children", a.numberOfChildren.map(String.init) ?? "—"),
                     ("Children live with him", yesNo(a.childrenLiveWithMe)),
-                    ("Remarried", yesNo(a.hasRemarried)),
+                    ("Remarried", profile?.remarriageText ?? yesNo(a.hasRemarried)),
                     ("Church", or(profile?.church ?? "")),
                     ("Pastor letter", yesNo(a.willingToProvidePastorLetter))
                 ])
