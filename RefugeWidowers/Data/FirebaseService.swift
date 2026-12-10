@@ -24,7 +24,7 @@ import FirebaseStorage
 final class FirebaseService {
 
     /// Firebase is enabled only when GoogleService-Info.plist is in the app bundle.
-    static var hasConfigFile: Bool {
+    nonisolated static var hasConfigFile: Bool {
         Bundle.main.url(forResource: "GoogleService-Info", withExtension: "plist") != nil
     }
 
@@ -112,11 +112,11 @@ final class FirebaseService {
         try db.collection("profiles").document(p.id).setData(from: dto)
     }
 
-    static func avatarPath(_ uid: String) -> String { "avatars/\(uid)" }
+    nonisolated static func avatarPath(_ uid: String) -> String { "avatars/\(uid)" }
 
     // MARK: Retreat application (private: owner + admins)
 
-    static func familyPhotoPath(_ uid: String) -> String { "applications/\(uid)/family.jpg" }
+    nonisolated static func familyPhotoPath(_ uid: String) -> String { "applications/\(uid)/family.jpg" }
 
     func fetchApplication(uid: String) async throws -> RetreatApplication? {
         let snap = try await db.collection("applications").document(uid).getDocument()
@@ -439,7 +439,7 @@ final class FirebaseService {
         if let path = item.coverPath, !path.hasPrefix("local/") { deleteImage(path: path) }
     }
 
-    static func mediaCoverPath(_ id: UUID) -> String { "media/\(id.uuidString).jpg" }
+    nonisolated static func mediaCoverPath(_ id: UUID) -> String { "media/\(id.uuidString).jpg" }
 
     // MARK: Push tokens (fcmTokens/{uid}.tokens; read by the notifyTeamMessage Cloud Function)
 
