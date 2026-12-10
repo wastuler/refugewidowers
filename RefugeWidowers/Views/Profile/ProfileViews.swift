@@ -75,9 +75,16 @@ struct ProfileView: View {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
                 }
-                if profile.isMilitaryOrFirstResponder {
-                    PatchBadge(text: "Military / First Responder", icon: "star.fill")
-                        .padding(.top, 4)
+                if profile.retreatSeason != nil || profile.isMilitaryOrFirstResponder {
+                    HStack(spacing: 6) {
+                        if let season = profile.retreatSeason {
+                            PatchBadge(text: RetreatSeason.label(season), icon: "tent.fill")
+                        }
+                        if profile.isMilitaryOrFirstResponder {
+                            PatchBadge(text: "Military / First Responder", icon: "star.fill")
+                        }
+                    }
+                    .padding(.top, 4)
                 }
             }
             if !profile.occupation.isEmpty || !profile.church.isEmpty || !profile.socialMedia.isEmpty {
@@ -247,6 +254,8 @@ struct ProfileEditorView: View {
     @State private var church = ""
     @State private var socialMedia = ""
     @State private var isMilitary = false
+    @State private var attendedRetreat = false
+    @State private var season = 1
 
     private let currentYear = Calendar.current.component(.year, from: .now)
     private var isNew: Bool { store.profile == nil }
@@ -287,6 +296,22 @@ struct ProfileEditorView: View {
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
+                }
+                .listRowBackground(Theme.moss)
+
+                Section {
+                    Toggle("I've attended a Refuge retreat", isOn: $attendedRetreat)
+                    if attendedRetreat {
+                        Picker("Season", selection: $season) {
+                            ForEach(Array(RetreatSeason.range), id: \.self) { n in
+                                Text(RetreatSeason.label(n)).tag(n)
+                            }
+                        }
+                    }
+                } header: {
+                    Text("Retreat Alumni")
+                } footer: {
+                    Text("Your season shows as a badge on your profile and your posts so brothers from your retreat can find you.")
                 }
                 .listRowBackground(Theme.moss)
 
@@ -348,6 +373,7 @@ struct ProfileEditorView: View {
         church = p.church
         socialMedia = p.socialMedia
         isMilitary = p.isMilitaryOrFirstResponder
+        if let s = p.retreatSeason { attendedRetreat = true; season = s }
     }
 
     private func save() {
@@ -364,6 +390,7 @@ struct ProfileEditorView: View {
         profile.church = church.trimmingCharacters(in: .whitespaces)
         profile.socialMedia = socialMedia.trimmingCharacters(in: .whitespaces)
         profile.isMilitaryOrFirstResponder = isMilitary
+        profile.retreatSeason = attendedRetreat ? season : nil
         store.saveProfile(profile)
         dismiss()
     }

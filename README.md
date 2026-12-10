@@ -12,7 +12,7 @@ Profiles include everything from the REFUGE Retreat Application (the monday.com 
 |---|---|
 | Display name, city/state, portrait photo | Full name, initials, email, mobile phone, street address and ZIP |
 | Occupation, church | Wife's name, date of her passing, cause of death, testimony (2,000 characters) |
-| Military / first responder badge | Children's names and ages, whether they live with him, remarried? |
+| Military / first responder badge, retreat **Season** badge (e.g. Season 6) | Children's names and ages, whether they live with him, remarried? |
 | Number of children, year widowed (optional), bio | Pastor letter yes/no, how he heard about Refuge |
 | Social media link (optional) | Family photo, hoodie size, dietary restrictions, emergency contact |
 

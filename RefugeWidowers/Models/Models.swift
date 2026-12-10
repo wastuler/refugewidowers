@@ -139,6 +139,8 @@ struct UserProfile: Codable, Identifiable, Equatable {
     var church: String = ""
     var socialMedia: String = ""
     var isMilitaryOrFirstResponder: Bool = false
+    /// Refuge retreat season he attended ("Season 6"), if any. Self-reported.
+    var retreatSeason: Int? = nil
 
     var locationText: String {
         [city, state].filter { !$0.isEmpty }.joined(separator: ", ")
@@ -149,7 +151,7 @@ extension UserProfile {
     // Custom decoding so profiles saved by earlier versions (without the newer fields) still load.
     enum CodingKeys: String, CodingKey {
         case id, displayName, city, state, yearWidowed, childrenAtHome, bio, avatarData, joined
-        case occupation, church, socialMedia, isMilitaryOrFirstResponder
+        case occupation, church, socialMedia, isMilitaryOrFirstResponder, retreatSeason
     }
 
     init(from decoder: Decoder) throws {
@@ -167,6 +169,7 @@ extension UserProfile {
         church = try c.decodeIfPresent(String.self, forKey: .church) ?? ""
         socialMedia = try c.decodeIfPresent(String.self, forKey: .socialMedia) ?? ""
         isMilitaryOrFirstResponder = try c.decodeIfPresent(Bool.self, forKey: .isMilitaryOrFirstResponder) ?? false
+        retreatSeason = try c.decodeIfPresent(Int.self, forKey: .retreatSeason)
     }
 }
 
@@ -287,6 +290,8 @@ struct CommunityPost: Codable, Identifiable, Equatable {
     var authorID: String
     var authorName: String
     var authorLocation: String
+    /// Author's retreat season at the time of posting, shown as a badge.
+    var authorSeason: Int? = nil
     var category: PostCategory
     var title: String
     var body: String
@@ -333,4 +338,10 @@ struct RetreatSpace: Codable, Equatable {
 enum SystemAuthor {
     static let id = "refuge-team"
     static let name = "Refuge Team"
+}
+
+enum RetreatSeason {
+    /// Seasons offered in the picker. Raise when Refuge holds more retreats.
+    static let range = 1...30
+    static func label(_ season: Int) -> String { "Season \(season)" }
 }

@@ -65,6 +65,7 @@ final class FirebaseService {
         var church: String?
         var socialMedia: String?
         var isMilitaryOrFirstResponder: Bool?
+        var retreatSeason: Int?
     }
 
     func fetchProfile(uid: String) async throws -> UserProfile? {
@@ -76,7 +77,8 @@ final class FirebaseService {
                            bio: dto.bio, avatarData: nil, joined: dto.joined,
                            occupation: dto.occupation ?? "", church: dto.church ?? "",
                            socialMedia: dto.socialMedia ?? "",
-                           isMilitaryOrFirstResponder: dto.isMilitaryOrFirstResponder ?? false)
+                           isMilitaryOrFirstResponder: dto.isMilitaryOrFirstResponder ?? false,
+                           retreatSeason: dto.retreatSeason)
     }
 
     func saveProfile(_ p: UserProfile, uploadAvatar: Bool) async throws {
@@ -91,7 +93,8 @@ final class FirebaseService {
                              yearWidowed: p.yearWidowed, childrenAtHome: p.childrenAtHome,
                              bio: p.bio, hasAvatar: p.avatarData != nil, joined: p.joined,
                              occupation: p.occupation, church: p.church, socialMedia: p.socialMedia,
-                             isMilitaryOrFirstResponder: p.isMilitaryOrFirstResponder)
+                             isMilitaryOrFirstResponder: p.isMilitaryOrFirstResponder,
+                             retreatSeason: p.retreatSeason)
         try db.collection("profiles").document(p.id).setData(from: dto)
     }
 

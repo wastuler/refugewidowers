@@ -86,7 +86,10 @@ struct PostCard: View {
                            imageData: store.avatarData(for: post.authorID),
                            size: 36)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(post.authorName).font(.subheadline.weight(.semibold))
+                    HStack(spacing: 6) {
+                        Text(post.authorName).font(.subheadline.weight(.semibold))
+                        if let season = post.authorSeason { SeasonTag(season: season) }
+                    }
                     Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(Theme.canvasDim)
                 }
@@ -146,7 +149,10 @@ struct PostDetailView: View {
                                imageData: store.avatarData(for: post.authorID),
                                size: 48)
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(post.authorName).font(.headline)
+                        HStack(spacing: 6) {
+                            Text(post.authorName).font(.headline)
+                            if let season = post.authorSeason { SeasonTag(season: season) }
+                        }
                         Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
                                 .filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(Theme.canvasDim)
@@ -315,5 +321,20 @@ struct NewPostView: View {
                 }
             }
         }
+    }
+}
+
+/// Small "S6" style tag shown next to a retreat alumnus's name.
+struct SeasonTag: View {
+    let season: Int
+
+    var body: some View {
+        Text(Theme.isSystem ? "Season \(season)" : "S\(season)")
+            .font(Theme.label(10))
+            .padding(.horizontal, 6)
+            .padding(.vertical, 2)
+            .foregroundStyle(Theme.onAccent)
+            .background(Capsule().fill(Theme.ember))
+            .accessibilityLabel(RetreatSeason.label(season))
     }
 }

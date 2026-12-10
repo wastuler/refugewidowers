@@ -243,7 +243,8 @@ final class CommunityStore {
     func addPost(category: PostCategory, title: String, body: String) {
         guard let profile else { return }
         let post = CommunityPost(authorID: profile.id, authorName: profile.displayName,
-                                 authorLocation: profile.locationText, category: category,
+                                 authorLocation: profile.locationText,
+                                 authorSeason: profile.retreatSeason, category: category,
                                  title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                                  body: body.trimmingCharacters(in: .whitespacesAndNewlines))
         if let remote {
