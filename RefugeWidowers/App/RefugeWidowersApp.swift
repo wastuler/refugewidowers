@@ -41,7 +41,7 @@ struct RootView: View {
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack { HomeView() }
-                .tabItem { Label("Basecamp", systemImage: Theme.isSystem ? "house.fill" : "tent.fill") }
+                .tabItem { Label("Basecamp", image: "RefugeMark") }
                 .badge(store.unreadCount)
                 .tag(Tab.basecamp.rawValue)
 
