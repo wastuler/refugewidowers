@@ -43,20 +43,20 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack { HomeView() }
+            NavigationStack { HomeView().navigationBarTitleDisplayMode(.inline) }
                 .tabItem { Label("Refuge", image: "RefugeMark") }
                 .badge(store.unreadCount)
                 .tag(Tab.refuge.rawValue)
 
-            NavigationStack { EventsListView() }
+            NavigationStack { EventsListView().navigationBarTitleDisplayMode(.inline) }
                 .tabItem { Label("Events", systemImage: "calendar") }
                 .tag(Tab.events.rawValue)
 
-            NavigationStack { CommunityBoardView() }
+            NavigationStack { CommunityBoardView().navigationBarTitleDisplayMode(.inline) }
                 .tabItem { Label("Community", systemImage: "bubble.left.and.bubble.right.fill") }
                 .tag(Tab.community.rawValue)
 
-            NavigationStack { ProfileView() }
+            NavigationStack { ProfileView().navigationBarTitleDisplayMode(.inline) }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
                 .tag(Tab.profile.rawValue)
         }
@@ -74,6 +74,7 @@ struct RootView: View {
         .sheet(isPresented: $showInbox) {
             NavigationStack {
                 InboxView()
+                    .navigationBarTitleDisplayMode(.inline)
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) { Button("Done") { showInbox = false } }
                     }
