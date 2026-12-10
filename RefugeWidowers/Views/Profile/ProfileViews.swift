@@ -14,25 +14,6 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                if store.isAdmin {
-                    NavigationLink { AdminConsoleView() } label: {
-                        HStack(spacing: 14) {
-                            Image(systemName: "shield.lefthalf.filled")
-                                .font(.title2).foregroundStyle(Theme.onAccent)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Admin Console".themedCase).font(Theme.heading(18))
-                                Text("Members, reports, applications, retreat Refuges")
-                                    .font(.caption)
-                            }
-                            .foregroundStyle(Theme.onAccent)
-                            Spacer()
-                            Image(systemName: "chevron.right").foregroundStyle(Theme.onAccent)
-                        }
-                        .ruggedCard(fill: Theme.ember)
-                    }
-                    .buttonStyle(.plain)
-                }
-
                 if let profile = store.profile {
                     profileCard(profile)
                     applicationCard
@@ -70,7 +51,17 @@ struct ProfileView: View {
         }
         .refugeScreen()
         .navigationTitle("Profile")
+        .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            if store.isAdmin {
+                ToolbarItem(placement: .topBarLeading) {
+                    NavigationLink { AdminConsoleView() } label: {
+                        Label("Admin", systemImage: "shield.lefthalf.filled")
+                            .labelStyle(.titleAndIcon)
+                    }
+                    .accessibilityLabel("Admin Console")
+                }
+            }
             if store.hasProfile {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Edit") { showEditor = true }
