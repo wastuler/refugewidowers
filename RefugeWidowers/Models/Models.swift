@@ -361,3 +361,20 @@ enum RetreatSeason {
     static let range = 1...30
     static func label(_ season: Int) -> String { "Season \(season)" }
 }
+
+/// A message from the Refuge team to all members, chosen members, or a group.
+/// Recipients are resolved when it's sent, so a group message reaches the men who were
+/// in that group at that moment.
+struct AdminMessage: Codable, Identifiable, Equatable {
+    var id = UUID()
+    var title: String
+    var body: String
+    var senderID: String
+    var senderName: String
+    var date = Date()
+    /// True = every member (now and future). False = only `recipientIDs`.
+    var audienceAll: Bool
+    var recipientIDs: [String] = []
+    /// Human description of who it went to, e.g. "Everyone", "Season 6 alumni", "3 members".
+    var audienceLabel: String
+}

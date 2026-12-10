@@ -341,6 +341,43 @@ final class FirebaseService {
         try await db.collection("retreatSecrets").document(retreatID).setData(["code": code])
     }
 
+    // MARK: Team messages (announcements/{id})
+
+    /// Messages for everyone plus messages addressed to this member, merged.
+    /// Both queries avoid orderBy so no composite index is needed; sorted on device.
+    func listenToMessages(uid: String, _ handler: @escaping ([AdminMessage]) -> Void) {
+        var everyone: [AdminMessage] = []
+        var direct: [AdminMessage] = []
+        let emit = {
+            var seen = Set<UUID>()
+            let merged = (everyone + direct).filter { seen.insert($0.id).inserted }
+            handler(merged.sorted { $0.date > $1.date })
+        }
+        let messages = db.collection("announcements")
+        listen("messages/all", messages.whereField("audienceAll", isEqualTo: true).limit(to: 300)) { (m: [AdminMessage]) in
+            everyone = m
+            emit()
+        }
+        listen("messages/direct", messages.whereField("recipientIDs", arrayContains: uid).limit(to: 300)) { (m: [AdminMessage]) in
+            direct = m
+            emit()
+        }
+    }
+
+    func sendAnnouncement(_ message: AdminMessage) throws {
+        try db.collection("announcements").document(message.id.uuidString).setData(from: message)
+    }
+
+    func deleteAnnouncement(_ id: UUID) async throws {
+        try await db.collection("announcements").document(id.uuidString).delete()
+    }
+
+    /// Admins: every message ever sent.
+    func fetchAllAnnouncements() async throws -> [AdminMessage] {
+        let snap = try await db.collection("announcements").order(by: "date", descending: true).getDocuments()
+        return snap.documents.compactMap { try? $0.data(as: AdminMessage.self) }
+    }
+
     // MARK: Listeners
 
     private func listen<T: Decodable>(_ key: String, _ query: Query, _ handler: @escaping ([T]) -> Void) {

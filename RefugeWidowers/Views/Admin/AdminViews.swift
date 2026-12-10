@@ -8,6 +8,7 @@ import UIKit
 struct AdminConsoleView: View {
     @Environment(CommunityStore.self) private var store
     @State private var showAnnouncement = false
+    @State private var showCompose = false
     @State private var counts = Counts()
 
     struct Counts { var members: Int?; var reports: Int?; var applications: Int? }
@@ -26,6 +27,13 @@ struct AdminConsoleView: View {
                             text: "Offline test mode. You can remove posts, replies and retreat content on this device. Members, reports, applications and access codes need Firebase.")
                         .ruggedCard(fill: Theme.pineDeep)
                 }
+
+                SectionHeader("Messages")
+                Button { showCompose = true } label: {
+                    row("Send a Message", "paperplane.fill", "To everyone, a group, or chosen members")
+                }
+                .buttonStyle(.plain)
+                adminLink("Sent Messages", "tray.full.fill", "Everything the team has sent") { SentMessagesView() }
 
                 SectionHeader("People")
                 adminLink("Members", "person.3.fill", "View every profile, grant admin, remove members") { MembersAdminView() }
@@ -52,6 +60,7 @@ struct AdminConsoleView: View {
         .navigationTitle("Admin Console")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showAnnouncement) { NewPostView() }
+        .sheet(isPresented: $showCompose) { ComposeTeamMessageView() }
         .task { await loadCounts() }
         .refreshable { await loadCounts() }
     }

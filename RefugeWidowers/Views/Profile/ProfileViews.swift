@@ -53,6 +53,10 @@ struct ProfileView: View {
                 SectionHeader("Appearance")
                 appearancePicker
 
+                NavigationLink { InboxView() } label: {
+                    linkRow(store.unreadCount > 0 ? "Inbox (\(store.unreadCount) new)" : "Inbox", icon: "tray.fill")
+                }
+                .buttonStyle(.plain)
                 NavigationLink { AppInfoView() } label: { linkRow("About This App", icon: "info.circle.fill") }
                     .buttonStyle(.plain)
 

@@ -14,6 +14,26 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 24) {
                 hero
 
+                if let latest = store.inbox.first(where: { !store.isRead($0) }) {
+                    NavigationLink { MessageDetailView(message: latest) } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "megaphone.fill")
+                                .foregroundStyle(Theme.onAccent)
+                                .frame(width: 36, height: 36)
+                                .background(Circle().fill(Theme.ember))
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(store.unreadCount > 1 ? "\(store.unreadCount) new messages from Refuge" : "New message from Refuge")
+                                    .font(.caption.weight(.semibold)).foregroundStyle(Theme.ember)
+                                Text(latest.title).font(.headline).lineLimit(1)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").foregroundStyle(Theme.canvasDim)
+                        }
+                        .ruggedCard(padding: 14)
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 if let retreat = nextRetreat {
                     NavigationLink {
                         RetreatDetailView(retreat: retreat)
@@ -46,6 +66,9 @@ struct HomeView: View {
         }
         .refugeScreen()
         .navigationTitle("Basecamp")
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) { InboxButton() }
+        }
     }
 
     private var hero: some View {

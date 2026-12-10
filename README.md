@@ -30,6 +30,13 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 | **Community board** | Delete any post or any reply (long-press a reply); post announcements as **Refuge Team** |
 | **Retreats** | Open any retreat basecamp without a code; delete any photo, highlight or message (long-press a message); set the access code; see the roster and remove someone from a basecamp |
 
+**Messages from the team.** Admins can message members from **Admin Console → Send a Message**, or with the compose button in the Inbox. A message can go to:
+- **Everyone**, including men who join later
+- **A group:** the attendees of a retreat (anyone who unlocked its basecamp), the alumni of a Season, all retreat alumni, retreat applicants, or admins
+- **Chosen members**, picked from a searchable list
+
+Members read messages in their **Inbox**: the bell on Basecamp, or Profile → Inbox. Unread messages show a banner on Basecamp and a badge on the Basecamp tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A group message goes to the men who were in that group when it was sent. Push notifications for new messages need a Cloud Function and APNs setup, which isn't in place yet.
+
 **Making the first admin:**
 1. Sign in to the app and create your profile.
 2. Go to **Profile → About This App → Copy Member ID**.

@@ -32,6 +32,7 @@ struct ThemedRoot: View {
 }
 
 struct RootView: View {
+    @Environment(CommunityStore.self) private var store
     enum Tab: String { case basecamp, events, community, groups, profile }
 
     /// Kept in AppStorage so switching styles (which rebuilds the tree) stays on this tab.
@@ -41,6 +42,7 @@ struct RootView: View {
         TabView(selection: $selectedTab) {
             NavigationStack { HomeView() }
                 .tabItem { Label("Basecamp", systemImage: Theme.isSystem ? "house.fill" : "tent.fill") }
+                .badge(store.unreadCount)
                 .tag(Tab.basecamp.rawValue)
 
             NavigationStack { EventsListView() }

@@ -50,6 +50,9 @@ final class CommunityStore {
     var application: RetreatApplication? = nil { didSet { save() } }
     /// Family photo for the application; kept as a protected file, not in the JSON store.
     var familyPhotoData: Data? = nil
+    /// Messages from the Refuge team addressed to this member.
+    var inbox: [AdminMessage] = [] { didSet { save() } }
+    var readMessageIDs: Set<UUID> = [] { didSet { save() } }
 
     var backendStatus: BackendStatus = .local
     /// True when admins/{uid} exists in Firestore (or admin test mode is on offline).
@@ -125,6 +128,10 @@ final class CommunityStore {
             await syncApplication(remote: remote, uid: uid)
             isAdmin = await remote.isAdmin(uid: uid)
 
+            remote.listenToMessages(uid: uid) { [weak self] messages in
+                self?.inbox = messages
+            }
+
             remote.listenToPosts { [weak self] posts in
                 self?.posts = posts
             }
@@ -197,6 +204,42 @@ final class CommunityStore {
             } catch {
                 fail(error)
             }
+        }
+    }
+
+    // MARK: Team messages
+
+    var unreadCount: Int { inbox.filter { !readMessageIDs.contains($0.id) }.count }
+
+    func isRead(_ message: AdminMessage) -> Bool { readMessageIDs.contains(message.id) }
+
+    func markRead(_ message: AdminMessage) { readMessageIDs.insert(message.id) }
+
+    func markAllRead() { readMessageIDs.formUnion(inbox.map(\.id)) }
+
+    /// Admins only. `recipientIDs` is ignored when `toEveryone` is true.
+    func sendTeamMessage(title: String, body: String, toEveryone: Bool,
+                         recipientIDs: [String], audienceLabel: String) {
+        guard isAdmin, let profile else { return }
+        let message = AdminMessage(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
+                                   body: body.trimmingCharacters(in: .whitespacesAndNewlines),
+                                   senderID: profile.id, senderName: profile.displayName,
+                                   audienceAll: toEveryone,
+                                   recipientIDs: toEveryone ? [] : Array(Set(recipientIDs)),
+                                   audienceLabel: audienceLabel)
+        if let remote {
+            do { try remote.sendAnnouncement(message) } catch { fail(error) }
+        } else {
+            // Offline test mode: deliver to this device so it can be previewed.
+            inbox.insert(message, at: 0)
+        }
+    }
+
+    func deleteTeamMessage(_ id: UUID) async {
+        if let remote {
+            do { try await remote.deleteAnnouncement(id) } catch { fail(error) }
+        } else {
+            inbox.removeAll { $0.id == id }
         }
     }
 
@@ -534,6 +577,8 @@ final class CommunityStore {
         var blockedAuthors: Set<String>
         var hiddenPostIDs: Set<UUID>
         var application: RetreatApplication?
+        var inbox: [AdminMessage]?
+        var readMessageIDs: Set<UUID>?
     }
 
     private static var documents: URL {
@@ -605,6 +650,8 @@ final class CommunityStore {
         blockedAuthors = snap.blockedAuthors
         hiddenPostIDs = snap.hiddenPostIDs
         application = snap.application
+        inbox = snap.inbox ?? []
+        readMessageIDs = snap.readMessageIDs ?? []
     }
 
     private func save() {
@@ -612,7 +659,8 @@ final class CommunityStore {
         let snap = Snapshot(profile: profile, posts: posts, spaces: spaces,
                             unlockedRetreats: unlockedRetreats, rsvps: rsvps,
                             blockedAuthors: blockedAuthors, hiddenPostIDs: hiddenPostIDs,
-                            application: application)
+                            application: application,
+                            inbox: inbox, readMessageIDs: readMessageIDs)
         do {
             let data = try JSONEncoder().encode(snap)
             try data.write(to: Self.storeURL, options: [.atomic, .completeFileProtection])
