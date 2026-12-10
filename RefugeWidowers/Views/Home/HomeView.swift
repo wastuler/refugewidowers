@@ -168,15 +168,9 @@ struct MinistrySection: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            VStack(alignment: .leading, spacing: 10) {
-                Text("Refuge Widowers is a faith-based 501(c)(3) ministry walking with widowed men through grief in Gospel-centered community.")
-                    .font(Theme.reading)
-                Text("Founder Daniel Brooker lost his wife Lyndsie to cancer at 30, leaving him with two small kids. When he went looking for a faith-based ministry for widowers and couldn't find one, he gathered widowers, mentors, pastors and friends and held the first Refuge retreat in fall 2020.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.canvasDim)
+            NavigationLink { WhoWeAreView() } label: {
+                row("Who We Are", icon: "info.circle.fill")
             }
-            .ruggedCard()
-
             NavigationLink { ResourcesView() } label: {
                 row("Pack List: Resources", icon: "backpack.fill")
             }
@@ -252,5 +246,55 @@ struct ConferenceHighlightCard: View {
             .strokeBorder(Theme.ember.opacity(0.6), lineWidth: 1.5))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("National Conference, \(DateText.range(info.start, info.end)), \(DateText.daysUntil(info.start)) days away")
+    }
+}
+
+/// About the ministry: mission and founder story. Opened from "Who We Are" on the Refuge tab.
+struct WhoWeAreView: View {
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 18) {
+                ZStack(alignment: .bottomLeading) {
+                    RidgelineHeader(height: 190, showsLogo: true)
+                    Text("Who We Are".themedCase)
+                        .font(Theme.heading(32))
+                        .foregroundStyle(Theme.canvas)
+                        .padding(16)
+                }
+
+                Text("Refuge Widowers is a faith-based 501(c)(3) ministry walking with widowed men through grief in Gospel-centered community.")
+                    .font(.system(.title3, design: Theme.sheet.readingDesign))
+
+                SectionHeader("Our Story")
+                Text("Founder Daniel Brooker lost his wife Lyndsie to cancer at 30, leaving him with two small kids. When he went looking for a faith-based ministry for widowers and couldn't find one, he gathered widowers, mentors, pastors and friends and held the first Refuge retreat in fall 2020.")
+                    .font(Theme.reading)
+                    .lineSpacing(4)
+
+                SectionHeader("Who We Serve")
+                Text("Christian widowers, especially men still raising children at home. Every retreat guest spot is sponsored by ministry partners.")
+                    .font(Theme.reading)
+                    .lineSpacing(4)
+
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
+                        .font(.system(.headline, design: .serif).italic())
+                    Text("— Daniel Brooker, Founder".themedCase)
+                        .font(Theme.label(12))
+                        .foregroundStyle(Theme.ember)
+                }
+                .ruggedCard(fill: Theme.pineDeep)
+
+                HStack(spacing: 12) {
+                    Link(destination: SeedData.Links.about) { Label("Learn More", systemImage: "arrow.up.right.square") }
+                        .buttonStyle(SecondaryButtonStyle())
+                    Link(destination: SeedData.Links.contact) { Label("Contact", systemImage: "envelope.fill") }
+                        .buttonStyle(SecondaryButtonStyle())
+                }
+            }
+            .padding()
+        }
+        .refugeScreen()
+        .navigationTitle("Who We Are")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }
