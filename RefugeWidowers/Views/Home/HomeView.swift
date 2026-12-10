@@ -65,7 +65,7 @@ struct HomeView: View {
             .padding()
         }
         .refugeScreen()
-        .navigationTitle("Basecamp")
+        .navigationTitle("Refuge")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { InboxButton() }
         }

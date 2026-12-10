@@ -508,10 +508,10 @@ final class CommunityStore {
 
     // MARK: Retreat private spaces
 
-    /// Admins can open every retreat basecamp without a code.
+    /// Admins can open every retreat Refuge without a code.
     func isUnlocked(_ retreat: Retreat) -> Bool { isAdmin || unlockedRetreats.contains(retreat.id) }
 
-    /// Starts syncing a basecamp the member (or an admin) is viewing.
+    /// Starts syncing a Refuge the member (or an admin) is viewing.
     func openSpace(_ retreat: Retreat) {
         guard remote != nil, isUnlocked(retreat) else { return }
         listenToSpace(retreat.id)
@@ -540,7 +540,7 @@ final class CommunityStore {
         unlockedRetreats.insert(retreat.id)
         if spaces[retreat.id] == nil {
             spaces[retreat.id] = RetreatSpace(highlights: [
-                RetreatHighlight(title: "Welcome to your retreat basecamp",
+                RetreatHighlight(title: "Welcome to your retreat Refuge",
                                  body: "This space is just for the men who were at \(retreat.season). Post your photos, share what God did this weekend, and keep the conversation going with your brothers.",
                                  authorID: SystemAuthor.id, authorName: SystemAuthor.name)
             ])

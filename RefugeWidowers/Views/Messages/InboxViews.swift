@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Member inbox
 
-/// Messages from the Refuge team. Opened from the bell on Basecamp or from Profile.
+/// Messages from the Refuge team. Opened from the bell on Refuge or from Profile.
 struct InboxView: View {
     @Environment(CommunityStore.self) private var store
     @State private var showCompose = false

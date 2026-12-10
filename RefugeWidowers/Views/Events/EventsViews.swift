@@ -206,7 +206,7 @@ struct RetreatsListView: View {
                 }
 
                 if !past.isEmpty {
-                    SectionHeader("Past Retreats", subtitle: "Attendees: open the private basecamp for photos & messages")
+                    SectionHeader("Past Retreats", subtitle: "Attendees: open the private Refuge for photos & messages")
                     ForEach(past) { retreat in
                         NavigationLink { RetreatDetailView(retreat: retreat) } label: { RetreatCard(retreat: retreat) }
                             .buttonStyle(.plain)
@@ -241,7 +241,7 @@ struct RetreatCard: View {
                         .font(.caption).foregroundStyle(Theme.canvasDim)
                 }
                 if store.isUnlocked(retreat) {
-                    PatchBadge(text: "Basecamp unlocked", icon: "lock.open.fill", color: Theme.canvas)
+                    PatchBadge(text: "Refuge unlocked", icon: "lock.open.fill", color: Theme.canvas)
                 }
             }
             Spacer(minLength: 0)
@@ -299,7 +299,7 @@ struct RetreatDetailView: View {
                             .font(.title2)
                             .foregroundStyle(Theme.ember)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Retreat Basecamp".themedCase).font(Theme.heading(19))
+                            Text("Retreat Refuge".themedCase).font(Theme.heading(19))
                             Text("Private photos, highlights & messages for attendees")
                                 .font(.caption).foregroundStyle(Theme.canvasDim)
                         }

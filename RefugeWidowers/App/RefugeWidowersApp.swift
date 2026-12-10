@@ -33,17 +33,17 @@ struct ThemedRoot: View {
 
 struct RootView: View {
     @Environment(CommunityStore.self) private var store
-    enum Tab: String, CaseIterable { case basecamp, events, media, community, profile }
+    enum Tab: String, CaseIterable { case refuge, events, media, community, profile }
 
     /// Kept in AppStorage so switching styles (which rebuilds the tree) stays on this tab.
-    @AppStorage("selectedTab") private var selectedTab = Tab.basecamp.rawValue
+    @AppStorage("selectedTab") private var selectedTab = Tab.refuge.rawValue
 
     var body: some View {
         TabView(selection: $selectedTab) {
             NavigationStack { HomeView() }
-                .tabItem { Label("Basecamp", image: "RefugeMark") }
+                .tabItem { Label("Refuge", image: "RefugeMark") }
                 .badge(store.unreadCount)
-                .tag(Tab.basecamp.rawValue)
+                .tag(Tab.refuge.rawValue)
 
             NavigationStack { EventsListView() }
                 .tabItem { Label("Events", systemImage: "calendar") }
@@ -62,7 +62,7 @@ struct RootView: View {
                 .tag(Tab.profile.rawValue)
         }
         .onAppear {
-            if Tab(rawValue: selectedTab) == nil { selectedTab = Tab.basecamp.rawValue }
+            if Tab(rawValue: selectedTab) == nil { selectedTab = Tab.refuge.rawValue }
         }
     }
 }

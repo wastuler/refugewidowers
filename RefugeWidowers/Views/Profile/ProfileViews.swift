@@ -21,7 +21,7 @@ struct ProfileView: View {
                                 .font(.title2).foregroundStyle(Theme.onAccent)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text("Admin Console".themedCase).font(Theme.heading(18))
-                                Text("Members, reports, applications, retreat basecamps")
+                                Text("Members, reports, applications, retreat Refuges")
                                     .font(.caption)
                             }
                             .foregroundStyle(Theme.onAccent)
@@ -181,7 +181,7 @@ struct ProfileView: View {
         VStack(alignment: .leading, spacing: 12) {
             Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 40)).foregroundStyle(Theme.ember)
             Text("Join the Brotherhood".themedCase).font(Theme.heading(24))
-            Text("Create a profile so you can post on the community board, reply to brothers, and share in your retreat's private basecamp.")
+            Text("Create a profile so you can post on the community board, reply to brothers, and share in your retreat's private Refuge.")
                 .font(.subheadline).foregroundStyle(Theme.canvasDim)
             Button("Create Profile") { showEditor = true }
                 .buttonStyle(PrimaryButtonStyle())

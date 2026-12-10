@@ -28,7 +28,7 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 | **Applications** | Read every submitted application (or drafts), see the family photo, export or share it as text, delete it |
 | **Reported posts** | See each report next to its post, then delete the post or keep it |
 | **Community board** | Delete any post or any reply (long-press a reply); post announcements as **Refuge Team** |
-| **Retreats** | Open any retreat basecamp without a code; delete any photo, highlight or message (long-press a message); set the access code; see the roster and remove someone from a basecamp |
+| **Retreats** | Open any retreat Refuge without a code; delete any photo, highlight or message (long-press a message); set the access code; see the roster and remove someone from a Refuge |
 
 **Leadership tags.** Admin, Staff and Guide tags appear next to a man's name on his profile, his posts and replies, and in retreat messages. Admins set Staff and Guide in **Admin Console → Members → (member) → Leadership Tags**. The Admin tag comes from **Make Admin**. Each member can also have one **status** tag: **Prospect** (interested or applying), **Invited** (invited to a retreat) or **Attendee** (has attended). Admins set it under **Member Status** on the same screen. Tags live in `roles/{uid}` (`staff`, `guide`, `status`), and admins in `admins/{uid}`. Members can read both but can't change them.
 
@@ -37,7 +37,7 @@ Admins get an **Admin Console** at the top of the Profile tab, plus delete optio
 - **A Season:** every man whose profile shows that retreat Season, such as Season 6
 - **Chosen members**, picked from a searchable list
 
-Members read messages in their **Inbox**: the bell on Basecamp, or Profile → Inbox. Unread messages show a banner on Basecamp and a badge on the Basecamp tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. Push notifications for new messages need a Cloud Function and APNs setup, which isn't in place yet.
+Members read messages in their **Inbox**: the bell on Refuge, or Profile → Inbox. Unread messages show a banner on Refuge and a badge on the Refuge tab. Messages go one way; members reply through Contact Refuge. Messages are stored in `announcements/{id}`. A Season message goes to the men who had that Season on their profile when it was sent. Push notifications for new messages need a Cloud Function and APNs setup, which isn't in place yet.
 
 **Making the first admin:**
 1. Sign in to the app and create your profile.
@@ -47,7 +47,7 @@ Members read messages in their **Inbox**: the bell on Basecamp, or Profile → I
 
 After that, add other admins from **Admin Console → Members → Make Admin**. Admins can't remove themselves or take away their own admin access, so the app can't end up with no admin.
 
-**Testing without Firebase:** in a Debug build, **About This App** has an *Admin test mode* switch. It turns on the board and basecamp delete tools for the content on that device.
+**Testing without Firebase:** in a Debug build, **About This App** has an *Admin test mode* switch. It turns on the board and Refuge delete tools for the content on that device.
 
 The security rules enforce all of this on the server, so admin access can't be faked from a modified app. Re-deploy them after updating: `firebase deploy --only firestore:rules,storage`.
 
@@ -95,19 +95,19 @@ The project uses Xcode 16 synchronized folders, so any Swift file you add under 
 
 | Tab / Area | What it does |
 |---|---|
-| **Basecamp** (home) | Hero header, countdown to the next retreat, a grid of links to every section, a verse of the day (KJV), the latest community posts, and the founder's quote |
+| **Refuge** (home) | Hero header, countdown to the next retreat, a grid of links to every section, a verse of the day (KJV), the latest community posts, and the founder's quote |
 | **Events** | Upcoming and past events with filters (Retreat, Conference, Gathering, Outdoors, Prayer, Online). Each event has a detail page with RSVP, directions and share |
 | **Retreats** | Fall 2026 and Spring 2027 retreats on Lake Lanier, what to expect, Apply and Sponsor links |
-| **Retreat Basecamp** (private) | One private space per retreat, opened with an access code. It has **Photos** (multi-photo upload, full-screen viewer, share, delete your own), **Highlights** (stories from the weekend) and **Messages** (a group chat) |
+| **Retreat Refuge** (private) | One private space per retreat, opened with an access code. It has **Photos** (multi-photo upload, full-screen viewer, share, delete your own), **Highlights** (stories from the weekend) and **Messages** (a group chat) |
 | **National Conference** | July 30–31, 2027: countdown, what to expect, "I'm interested" sign-up, contact link |
 | **Community** | Message board with categories (Encouragement, Prayer Request, Fatherhood, Question, Testimony, Get Outside), replies, an "I'm praying" button, and report, block and delete |
 | **Field Notes** (blog) | Devotional posts, each with a KJV scripture card |
 | **Media** (tab) | YouTube videos and photo-album links shared by the team. Filter by type or by retreat Season. Videos play inside the app with thumbnails; albums open their link (Google Photos, iCloud shared album and so on) and can have a cover photo. Admins add items with **+**, and the title fills itself in from YouTube. To remove an item, long-press it |
-| **Local Groups** (from Basecamp or Events) | Satellite map with group pins, search by city or ZIP, "use my location," groups sorted by distance, detail sheet with directions and "Ask to join" |
-| **Profile** | Create or edit a profile (photo, name, city/state, optional year widowed, kids at home, bio). You need a profile to post, reply, pray, or add to a retreat basecamp. The Profile tab also has ministry info and links |
+| **Local Groups** (from Refuge or Events) | Satellite map with group pins, search by city or ZIP, "use my location," groups sorted by distance, detail sheet with directions and "Ask to join" |
+| **Profile** | Create or edit a profile (photo, name, city/state, optional year widowed, kids at home, bio). You need a profile to post, reply, pray, or add to a retreat Refuge. The Profile tab also has ministry info and links |
 | **Pack List** | Partner ministries and recommended books for men and for kids, from the ministry's Resources page |
 
-### Test access codes for retreat basecamps
+### Test access codes for retreat Refuges
 
 | Retreat | Code |
 |---|---|

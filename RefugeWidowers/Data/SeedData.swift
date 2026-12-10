@@ -71,7 +71,7 @@ enum SeedData {
                       start: .ymd(2026, 11, 9), end: .ymd(2026, 11, 12),
                       venue: "Lake Lanier", city: "North Georgia",
                       summary: "Signature retreat for widowers with children at home.",
-                      details: "Our fall retreat on Lake Lanier. Attendees can visit the private Retreat Basecamp for photos, highlights and messages from the weekend.",
+                      details: "Our fall retreat on Lake Lanier. Attendees can visit the private Retreat Refuge for photos, highlights and messages from the weekend.",
                       linkedRetreatID: "fall-2026"),
         MinistryEvent(id: "e-christmas-call", title: "Christmas Season Check-In", kind: .online,
                       start: .ymd(2026, 12, 17, hour: 20), end: nil,

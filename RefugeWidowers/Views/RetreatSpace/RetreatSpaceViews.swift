@@ -51,7 +51,7 @@ struct RetreatSpaceView: View {
             }
         }
         .refugeScreen()
-        .navigationTitle("Retreat Basecamp")
+        .navigationTitle("Retreat Refuge")
         .onAppear { store.openSpace(retreat) }
         .onChange(of: store.isUnlocked(retreat)) { _, _ in store.openSpace(retreat) }
         .navigationBarTitleDisplayMode(.inline)
@@ -75,7 +75,7 @@ struct RetreatUnlockView: View {
                     .font(.system(size: 64))
                     .foregroundStyle(Theme.ember)
                     .padding(.top, 30)
-                Text("Private Basecamp".themedCase).font(Theme.heading(28))
+                Text("Private Refuge".themedCase).font(Theme.heading(28))
                 Text("This space is only for the men who attended the \(retreat.season) retreat. Enter the access code your guide shared at the retreat.")
                     .font(.subheadline)
                     .foregroundStyle(Theme.canvasDim)
@@ -97,7 +97,7 @@ struct RetreatUnlockView: View {
                         .font(.caption).foregroundStyle(Theme.rust)
                 }
 
-                Button(isChecking ? "Checking…" : "Unlock Basecamp", action: tryUnlock)
+                Button(isChecking ? "Checking…" : "Unlock Refuge", action: tryUnlock)
                     .buttonStyle(PrimaryButtonStyle())
                     .disabled(isChecking || code.trimmingCharacters(in: .whitespaces).isEmpty)
 

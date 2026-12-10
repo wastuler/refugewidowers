@@ -3,7 +3,7 @@ import UIKit
 
 // MARK: - Console
 
-/// Admin console: members, reports, applications, retreat basecamps and announcements.
+/// Admin console: members, reports, applications, retreat Refuges and announcements.
 /// Shown only when `store.isAdmin`. Firebase security rules enforce the same limits.
 struct AdminConsoleView: View {
     @Environment(CommunityStore.self) private var store
@@ -49,7 +49,7 @@ struct AdminConsoleView: View {
 
                 SectionHeader("Retreats")
                 ForEach(SeedData.retreats) { retreat in
-                    adminLink("\(retreat.title) · \(retreat.season)", "tent.fill", "Basecamp, roster and access code") {
+                    adminLink("\(retreat.title) · \(retreat.season)", "tent.fill", "Refuge, roster and access code") {
                         RetreatAdminView(retreat: retreat)
                     }
                 }
@@ -708,14 +708,14 @@ struct RetreatAdminView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 NavigationLink { RetreatSpaceView(retreat: retreat) } label: {
-                    Label("Open Basecamp (photos, highlights, messages)", systemImage: "lock.open.fill")
+                    Label("Open Refuge (photos, highlights, messages)", systemImage: "lock.open.fill")
                 }
                 .buttonStyle(PrimaryButtonStyle())
 
                 if store.adminBackend == nil {
                     NeedsFirebaseView()
                 } else {
-                    SectionHeader("Access Code", subtitle: "Attendees enter this to unlock the basecamp")
+                    SectionHeader("Access Code", subtitle: "Attendees enter this to unlock the Refuge")
                     VStack(alignment: .leading, spacing: 10) {
                         TextField("Access code", text: $code)
                             .textInputAutocapitalization(.characters)
@@ -730,7 +730,7 @@ struct RetreatAdminView: View {
                     }
                     .ruggedCard()
 
-                    SectionHeader("Roster (\(roster.count))", subtitle: "Members who unlocked this basecamp")
+                    SectionHeader("Roster (\(roster.count))", subtitle: "Members who unlocked this Refuge")
                     if roster.isEmpty && !loading {
                         Text("No one has joined yet.").font(.subheadline).foregroundStyle(Theme.canvasDim)
                     }
@@ -746,7 +746,7 @@ struct RetreatAdminView: View {
                             Button(role: .destructive) {
                                 Task { await remove(entry) }
                             } label: { Image(systemName: "person.fill.xmark") }
-                            .accessibilityLabel("Remove \(entry.displayName) from basecamp")
+                            .accessibilityLabel("Remove \(entry.displayName) from Refuge")
                         }
                         .ruggedCard(padding: 12)
                     }
@@ -789,7 +789,7 @@ struct RetreatAdminView: View {
         do {
             try await admin.removeFromRetreat(retreatID: retreat.id, uid: entry.id)
             roster.removeAll { $0.id == entry.id }
-            message = "\(entry.displayName) removed from this basecamp."
+            message = "\(entry.displayName) removed from this Refuge."
         } catch { message = error.localizedDescription }
     }
 }
