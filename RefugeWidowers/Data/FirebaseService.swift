@@ -15,10 +15,11 @@ import FirebaseStorage
 /// retreats/{retreatId}/photos/{id}        RetreatPhoto (image lives in Storage at storagePath)
 /// retreats/{retreatId}/highlights/{id}    RetreatHighlight
 /// retreats/{retreatId}/messages/{id}      RetreatMessage
+/// applications/{uid}                      RetreatApplication (private: owner + admins only)
 /// retreatSecrets/{retreatId}              code   (never readable by the app – checked by security rules)
 /// admins/{uid}                            marks moderators
 /// ```
-/// Storage layout: `avatars/{uid}`, `retreats/{retreatId}/photos/{photoId}.jpg`
+/// Storage layout: `avatars/{uid}`, `applications/{uid}/family.jpg`, `retreats/{retreatId}/photos/{photoId}.jpg`
 @MainActor
 final class FirebaseService {
 
@@ -60,6 +61,10 @@ final class FirebaseService {
         var bio: String
         var hasAvatar: Bool
         var joined: Date
+        var occupation: String?
+        var church: String?
+        var socialMedia: String?
+        var isMilitaryOrFirstResponder: Bool?
     }
 
     func fetchProfile(uid: String) async throws -> UserProfile? {
@@ -68,7 +73,10 @@ final class FirebaseService {
         let dto = try snap.data(as: ProfileDTO.self)
         return UserProfile(id: uid, displayName: dto.displayName, city: dto.city, state: dto.state,
                            yearWidowed: dto.yearWidowed, childrenAtHome: dto.childrenAtHome,
-                           bio: dto.bio, avatarData: nil, joined: dto.joined)
+                           bio: dto.bio, avatarData: nil, joined: dto.joined,
+                           occupation: dto.occupation ?? "", church: dto.church ?? "",
+                           socialMedia: dto.socialMedia ?? "",
+                           isMilitaryOrFirstResponder: dto.isMilitaryOrFirstResponder ?? false)
     }
 
     func saveProfile(_ p: UserProfile, uploadAvatar: Bool) async throws {
@@ -81,11 +89,27 @@ final class FirebaseService {
         }
         let dto = ProfileDTO(displayName: p.displayName, city: p.city, state: p.state,
                              yearWidowed: p.yearWidowed, childrenAtHome: p.childrenAtHome,
-                             bio: p.bio, hasAvatar: p.avatarData != nil, joined: p.joined)
+                             bio: p.bio, hasAvatar: p.avatarData != nil, joined: p.joined,
+                             occupation: p.occupation, church: p.church, socialMedia: p.socialMedia,
+                             isMilitaryOrFirstResponder: p.isMilitaryOrFirstResponder)
         try db.collection("profiles").document(p.id).setData(from: dto)
     }
 
     static func avatarPath(_ uid: String) -> String { "avatars/\(uid)" }
+
+    // MARK: Retreat application (private: owner + admins)
+
+    static func familyPhotoPath(_ uid: String) -> String { "applications/\(uid)/family.jpg" }
+
+    func fetchApplication(uid: String) async throws -> RetreatApplication? {
+        let snap = try await db.collection("applications").document(uid).getDocument()
+        guard snap.exists else { return nil }
+        return try snap.data(as: RetreatApplication.self)
+    }
+
+    func saveApplication(_ application: RetreatApplication, uid: String) throws {
+        try db.collection("applications").document(uid).setData(from: application)
+    }
 
     // MARK: Community board
 

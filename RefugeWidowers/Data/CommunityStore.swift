@@ -46,6 +46,10 @@ final class CommunityStore {
     var rsvps: Set<String> = [] { didSet { save() } }
     var blockedAuthors: Set<String> = [] { didSet { save() } }
     var hiddenPostIDs: Set<UUID> = [] { didSet { save() } }
+    /// Private retreat application (member + Refuge admins only).
+    var application: RetreatApplication? = nil { didSet { save() } }
+    /// Family photo for the application; kept as a protected file, not in the JSON store.
+    var familyPhotoData: Data? = nil
 
     var backendStatus: BackendStatus = .local
     /// Downloaded retreat photos keyed by Storage path.
@@ -64,6 +68,7 @@ final class CommunityStore {
     init() {
         isLoading = true
         load()
+        familyPhotoData = Self.readPrivateFile(Self.familyPhotoFile)
         remote = FirebaseService.makeIfConfigured()
         if remote == nil && posts.isEmpty { posts = Self.welcomePosts }
         isLoading = false
@@ -95,6 +100,8 @@ final class CommunityStore {
                 try await remote.saveProfile(local, uploadAvatar: true)
             }
 
+            await syncApplication(remote: remote, uid: uid)
+
             remote.listenToPosts { [weak self] posts in
                 self?.posts = posts
             }
@@ -109,6 +116,27 @@ final class CommunityStore {
             backendStatus = .online
         } catch {
             backendStatus = .failed(error.localizedDescription)
+        }
+    }
+
+    /// Pulls the member's application from Firestore, or uploads a draft made offline.
+    private func syncApplication(remote: FirebaseService, uid: String) async {
+        if let server = try? await remote.fetchApplication(uid: uid) {
+            application = server
+            if server.hasFamilyPhoto, familyPhotoData == nil,
+               let data = try? await remote.downloadImage(path: FirebaseService.familyPhotoPath(uid)) {
+                familyPhotoData = data
+                Self.writePrivateFile(data, name: Self.familyPhotoFile)
+            }
+        } else if let local = application {
+            do {
+                if let photo = familyPhotoData {
+                    try await remote.uploadImage(photo, path: FirebaseService.familyPhotoPath(uid), authorID: uid)
+                }
+                try remote.saveApplication(local, uid: uid)
+            } catch {
+                fail(error)
+            }
         }
     }
 
@@ -137,6 +165,50 @@ final class CommunityStore {
         Task {
             do {
                 try await remote.saveProfile(updated, uploadAvatar: avatarChanged)
+            } catch {
+                fail(error)
+            }
+        }
+    }
+
+    // MARK: Retreat application
+
+    /// Saves the private application. Shared answers (city, state, number of children,
+    /// year widowed if the member shows it) are copied to the public profile.
+    func saveApplication(_ draft: RetreatApplication, familyPhoto: Data?, submit: Bool = false) {
+        var app = draft
+        app.updatedAt = .now
+        app.hasFamilyPhoto = familyPhoto != nil
+        if submit { app.submittedAt = .now }
+
+        let photoChanged = familyPhoto != familyPhotoData
+        familyPhotoData = familyPhoto
+        if photoChanged { Self.writePrivateFile(familyPhoto, name: Self.familyPhotoFile) }
+        application = app
+
+        if var p = profile {
+            p.city = app.city.isEmpty ? p.city : app.city
+            p.state = app.state.isEmpty ? p.state : app.state
+            if let n = app.numberOfChildren { p.childrenAtHome = n }
+            if p.yearWidowed != nil, let date = app.wifeDateOfPassing {
+                p.yearWidowed = Calendar.current.component(.year, from: date)
+            }
+            if p != profile { saveProfile(p) }
+        }
+
+        guard let remote else { return }
+        Task {
+            do {
+                let uid = try await remote.signIn()
+                let path = FirebaseService.familyPhotoPath(uid)
+                if photoChanged {
+                    if let familyPhoto {
+                        try await remote.uploadImage(familyPhoto, path: path, authorID: uid)
+                    } else {
+                        remote.deleteImage(path: path)
+                    }
+                }
+                try remote.saveApplication(app, uid: uid)
             } catch {
                 fail(error)
             }
@@ -400,6 +472,7 @@ final class CommunityStore {
         var rsvps: Set<String>
         var blockedAuthors: Set<String>
         var hiddenPostIDs: Set<UUID>
+        var application: RetreatApplication?
     }
 
     private static var documents: URL {
@@ -425,6 +498,29 @@ final class CommunityStore {
         return url
     }
 
+    private static let familyPhotoFile = "family-photo.jpg"
+
+    private static var privateDirectory: URL {
+        let url = documents.appendingPathComponent("Private", isDirectory: true)
+        if !FileManager.default.fileExists(atPath: url.path) {
+            try? FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
+        }
+        return url
+    }
+
+    private static func writePrivateFile(_ data: Data?, name: String) {
+        let url = privateDirectory.appendingPathComponent(name)
+        if let data {
+            try? data.write(to: url, options: [.atomic, .completeFileProtection])
+        } else {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+
+    private static func readPrivateFile(_ name: String) -> Data? {
+        try? Data(contentsOf: privateDirectory.appendingPathComponent(name))
+    }
+
     private static func cacheURL(for path: String) -> URL {
         remoteCacheDirectory.appendingPathComponent(path.replacingOccurrences(of: "/", with: "_"))
     }
@@ -447,13 +543,15 @@ final class CommunityStore {
         rsvps = snap.rsvps
         blockedAuthors = snap.blockedAuthors
         hiddenPostIDs = snap.hiddenPostIDs
+        application = snap.application
     }
 
     private func save() {
         guard !isLoading else { return }
         let snap = Snapshot(profile: profile, posts: posts, spaces: spaces,
                             unlockedRetreats: unlockedRetreats, rsvps: rsvps,
-                            blockedAuthors: blockedAuthors, hiddenPostIDs: hiddenPostIDs)
+                            blockedAuthors: blockedAuthors, hiddenPostIDs: hiddenPostIDs,
+                            application: application)
         do {
             let data = try JSONEncoder().encode(snap)
             try data.write(to: Self.storeURL, options: [.atomic, .completeFileProtection])

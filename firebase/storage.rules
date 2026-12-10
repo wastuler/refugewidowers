@@ -17,6 +17,14 @@ service firebase.storage {
       allow delete: if request.auth != null && request.auth.uid == uid;
     }
 
+    // Application family photo: applicant + admins only
+    match /applications/{uid}/{file} {
+      allow read: if request.auth != null && (request.auth.uid == uid || isAdmin());
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.size < 10 * 1024 * 1024 && isImage();
+      allow delete: if request.auth != null && request.auth.uid == uid;
+    }
+
     // Retreat photos: only members of that retreat
     match /retreats/{rid}/photos/{file} {
       function isMember() {

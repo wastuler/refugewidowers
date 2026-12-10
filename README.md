@@ -4,6 +4,20 @@ A SwiftUI app for a Christian brotherhood of widowed men, built around the Refug
 
 **Requirements:** Xcode 16 or later, iOS 17 or later, iPhone. Bundle ID: `com.renewedjoystudios.refugewidowers`.
 
+## Profiles and the retreat application
+
+Profiles include everything from the REFUGE Retreat Application (the monday.com form), split by who can see it:
+
+| Public profile (members can see it) | Private application (only the member and Refuge admins) |
+|---|---|
+| Display name, city/state, portrait photo | Full name, initials, email, mobile phone, street address and ZIP |
+| Occupation, church | Wife's name, date of her passing, cause of death, testimony (2,000 characters) |
+| Military / first responder badge | Children's names and ages, whether they live with him, remarried? |
+| Number of children, year widowed (optional), bio | Pastor letter yes/no, how he heard about Refuge |
+| Social media link (optional) | Family photo, hoodie size, dietary restrictions, emergency contact |
+
+The application is under **Profile → Retreat Application**, and the Apply button on each retreat opens it too. A member can save a draft at any time. **Submit** turns on once all 22 required items are filled in. The application is saved to `applications/{uid}` in Firestore, and the family photo to `applications/{uid}/family.jpg` in Storage. The Refuge team reviews applications in the Firebase console, or in an admin tool added later.
+
 ## Version and build numbers
 
 The version and build numbers are stored in `Config/Version.xcconfig`, which is part of the repo, and Xcode reads them from there. The About This App screen shows them too.
@@ -129,6 +143,7 @@ Firebase is added as a Swift Package (`firebase-ios-sdk`, version 13.x, with Aut
 
 ### Firestore layout
 ```
+applications/{uid}                     retreat application (private: applicant + admins)
 profiles/{uid}
 posts/{postId}                         replies + prayingIDs stored on the post
 reports/{id}
@@ -136,7 +151,7 @@ retreats/{retreatId}/members/{uid}     created only with the correct code
 retreats/{retreatId}/photos|highlights|messages/{id}
 retreatSecrets/{retreatId}             code (never readable by the app)
 admins/{uid}
-Storage: avatars/{uid}, retreats/{retreatId}/photos/{id}.jpg
+Storage: avatars/{uid}, applications/{uid}/family.jpg, retreats/{retreatId}/photos/{id}.jpg
 ```
 
 ## Still to do before the App Store

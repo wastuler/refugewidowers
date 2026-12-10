@@ -134,10 +134,116 @@ struct UserProfile: Codable, Identifiable, Equatable {
     var bio: String
     var avatarData: Data?
     var joined = Date()
+    // Public details (from the retreat application, safe to show other members)
+    var occupation: String = ""
+    var church: String = ""
+    var socialMedia: String = ""
+    var isMilitaryOrFirstResponder: Bool = false
 
     var locationText: String {
         [city, state].filter { !$0.isEmpty }.joined(separator: ", ")
     }
+}
+
+extension UserProfile {
+    // Custom decoding so profiles saved by earlier versions (without the newer fields) still load.
+    enum CodingKeys: String, CodingKey {
+        case id, displayName, city, state, yearWidowed, childrenAtHome, bio, avatarData, joined
+        case occupation, church, socialMedia, isMilitaryOrFirstResponder
+    }
+
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString
+        displayName = try c.decodeIfPresent(String.self, forKey: .displayName) ?? ""
+        city = try c.decodeIfPresent(String.self, forKey: .city) ?? ""
+        state = try c.decodeIfPresent(String.self, forKey: .state) ?? ""
+        yearWidowed = try c.decodeIfPresent(Int.self, forKey: .yearWidowed)
+        childrenAtHome = try c.decodeIfPresent(Int.self, forKey: .childrenAtHome) ?? 0
+        bio = try c.decodeIfPresent(String.self, forKey: .bio) ?? ""
+        avatarData = try c.decodeIfPresent(Data.self, forKey: .avatarData)
+        joined = try c.decodeIfPresent(Date.self, forKey: .joined) ?? Date()
+        occupation = try c.decodeIfPresent(String.self, forKey: .occupation) ?? ""
+        church = try c.decodeIfPresent(String.self, forKey: .church) ?? ""
+        socialMedia = try c.decodeIfPresent(String.self, forKey: .socialMedia) ?? ""
+        isMilitaryOrFirstResponder = try c.decodeIfPresent(Bool.self, forKey: .isMilitaryOrFirstResponder) ?? false
+    }
+}
+
+/// The REFUGE Retreat Application. Private: visible only to the member and Refuge admins.
+/// Occupation, church, military/first-responder, social media and the portrait photo live
+/// on the public `UserProfile`; everything here stays confidential.
+struct RetreatApplication: Codable, Equatable {
+    enum HoodieSize: String, Codable, CaseIterable, Identifiable {
+        case s = "S", m = "M", l = "L", xl = "XL", xxl = "2XL", xxxl = "3XL", xxxxl = "4XL"
+        var id: String { rawValue }
+    }
+
+    // Contact
+    var fullName = ""
+    var initials = ""
+    var email = ""
+    var mobilePhone = ""
+    var street = ""
+    var city = ""
+    var state = ""
+    var postalCode = ""
+    // Your wife
+    var wifeName = ""
+    var wifeDateOfPassing: Date? = nil
+    var causeOfDeath = ""
+    var testimony = ""
+    // Family
+    var numberOfChildren: Int? = nil
+    var childrenLiveWithMe: Bool? = nil
+    var childrenNamesAndAges = ""
+    var hasRemarried: Bool? = nil
+    // Faith
+    var willingToProvidePastorLetter: Bool? = nil
+    var howDidYouHear = ""
+    // Retreat logistics
+    var hasFamilyPhoto = false
+    var hoodieSize: HoodieSize? = nil
+    var dietaryRestrictions = ""
+    var emergencyName = ""
+    var emergencyRelationship = ""
+    var emergencyPhone = ""
+    // Status
+    var submittedAt: Date? = nil
+    var updatedAt: Date? = nil
+
+    static let textLimit = 2000
+
+    /// Required items from the application that are still empty.
+    func missingItems(profile: UserProfile?) -> [String] {
+        func blank(_ s: String) -> Bool { s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty }
+        var missing: [String] = []
+        if blank(fullName) { missing.append("Name") }
+        if blank(profile?.occupation ?? "") { missing.append("Occupation") }
+        if blank(street) || blank(city) || blank(state) || blank(postalCode) { missing.append("Address") }
+        if blank(email) { missing.append("Email") }
+        if blank(mobilePhone) { missing.append("Mobile phone") }
+        if blank(wifeName) { missing.append("Wife's name") }
+        if wifeDateOfPassing == nil { missing.append("Date of wife's passing") }
+        if blank(causeOfDeath) { missing.append("Cause of death") }
+        if blank(testimony) { missing.append("Testimony/story") }
+        if numberOfChildren == nil { missing.append("Number of children") }
+        if childrenLiveWithMe == nil { missing.append("Do your children live with you?") }
+        if blank(childrenNamesAndAges) { missing.append("Children's names and ages") }
+        if hasRemarried == nil { missing.append("Have you remarried?") }
+        if blank(profile?.church ?? "") { missing.append("Church") }
+        if willingToProvidePastorLetter == nil { missing.append("Pastor recommendation letter") }
+        if blank(howDidYouHear) { missing.append("How did you hear about us?") }
+        if profile?.avatarData == nil { missing.append("Portrait photo") }
+        if !hasFamilyPhoto { missing.append("Family photo") }
+        if blank(initials) { missing.append("Initials") }
+        if hoodieSize == nil { missing.append("Hoodie size") }
+        if blank(dietaryRestrictions) { missing.append("Food allergies/dietary restrictions") }
+        if blank(emergencyName) || blank(emergencyRelationship) || blank(emergencyPhone) { missing.append("Emergency contact") }
+        return missing
+    }
+
+    static let requiredCount = 22
 }
 
 enum PostCategory: String, Codable, CaseIterable, Identifiable {

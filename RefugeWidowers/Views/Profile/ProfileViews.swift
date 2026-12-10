@@ -16,6 +16,7 @@ struct ProfileView: View {
             VStack(alignment: .leading, spacing: 18) {
                 if let profile = store.profile {
                     profileCard(profile)
+                    applicationCard
                 } else {
                     createPrompt
                 }
@@ -74,6 +75,22 @@ struct ProfileView: View {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
                 }
+                if profile.isMilitaryOrFirstResponder {
+                    PatchBadge(text: "Military / First Responder", icon: "star.fill")
+                        .padding(.top, 4)
+                }
+            }
+            if !profile.occupation.isEmpty || !profile.church.isEmpty || !profile.socialMedia.isEmpty {
+                VStack(alignment: .leading, spacing: 8) {
+                    if !profile.occupation.isEmpty { InfoRow(icon: "briefcase.fill", text: profile.occupation) }
+                    if !profile.church.isEmpty { InfoRow(icon: "building.columns.fill", text: profile.church) }
+                    if !profile.socialMedia.isEmpty {
+                        if let url = URL(string: profile.socialMedia.hasPrefix("http") ? profile.socialMedia : "https://\(profile.socialMedia)") {
+                            Link(destination: url) { InfoRow(icon: "link", text: profile.socialMedia) }
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: 10) {
                 stat(value: profile.yearWidowed.map { String($0) } ?? "—", label: "Widowed")
@@ -90,6 +107,38 @@ struct ProfileView: View {
         }
         .frame(maxWidth: .infinity)
         .ruggedCard()
+    }
+
+    private var applicationCard: some View {
+        let app = store.application
+        let missing = (app ?? RetreatApplication()).missingItems(profile: store.profile).count
+        let done = RetreatApplication.requiredCount - missing
+        return NavigationLink {
+            RetreatApplicationView()
+        } label: {
+            HStack(spacing: 14) {
+                Image(systemName: app?.submittedAt != nil ? "checkmark.seal.fill" : "pencil.and.list.clipboard")
+                    .font(.title2)
+                    .foregroundStyle(Theme.ember)
+                    .frame(width: 32)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Retreat Application".themedCase).font(Theme.heading(18))
+                    if let submitted = app?.submittedAt {
+                        Text("Submitted \(submitted.formatted(date: .abbreviated, time: .omitted)) · Tap to update")
+                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                    } else {
+                        Text(app == nil ? "Not started · Private, seen only by the Refuge team"
+                                        : "\(done) of \(RetreatApplication.requiredCount) required items done")
+                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                        ProgressView(value: Double(done), total: Double(RetreatApplication.requiredCount))
+                            .tint(Theme.ember)
+                    }
+                }
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+            }
+            .ruggedCard(fill: Theme.timber.opacity(0.45))
+        }
+        .buttonStyle(.plain)
     }
 
     private func stat(value: String, label: String) -> some View {
@@ -194,6 +243,10 @@ struct ProfileEditorView: View {
     @State private var bio = ""
     @State private var avatarData: Data?
     @State private var photoItem: PhotosPickerItem?
+    @State private var occupation = ""
+    @State private var church = ""
+    @State private var socialMedia = ""
+    @State private var isMilitary = false
 
     private let currentYear = Calendar.current.component(.year, from: .now)
     private var isNew: Bool { store.profile == nil }
@@ -226,6 +279,14 @@ struct ProfileEditorView: View {
                         .textContentType(.addressCity)
                     TextField("State", text: $state)
                         .textContentType(.addressState)
+                    TextField("Occupation", text: $occupation)
+                        .textContentType(.jobTitle)
+                    TextField("Church you attend", text: $church)
+                    Toggle("Military or first responder (current or former)", isOn: $isMilitary)
+                    TextField("Social media link (optional)", text: $socialMedia)
+                        .keyboardType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
                 }
                 .listRowBackground(Theme.moss)
 
@@ -245,7 +306,7 @@ struct ProfileEditorView: View {
                 .listRowBackground(Theme.moss)
 
                 Section {
-                    Text("Your name, city, photo and story are visible to other members on the community board and in retreat basecamps you join.")
+                    Text("Everything on this screen is visible to other members. Private details like your address, phone, your wife's story and emergency contact go in the Retreat Application, which only the Refuge team can see.")
                         .font(.footnote)
                         .foregroundStyle(Theme.canvasDim)
                 }
@@ -283,6 +344,10 @@ struct ProfileEditorView: View {
         children = p.childrenAtHome
         bio = p.bio
         avatarData = p.avatarData
+        occupation = p.occupation
+        church = p.church
+        socialMedia = p.socialMedia
+        isMilitary = p.isMilitaryOrFirstResponder
     }
 
     private func save() {
@@ -295,6 +360,10 @@ struct ProfileEditorView: View {
         profile.childrenAtHome = children
         profile.bio = bio.trimmingCharacters(in: .whitespacesAndNewlines)
         profile.avatarData = avatarData
+        profile.occupation = occupation.trimmingCharacters(in: .whitespaces)
+        profile.church = church.trimmingCharacters(in: .whitespaces)
+        profile.socialMedia = socialMedia.trimmingCharacters(in: .whitespaces)
+        profile.isMilitaryOrFirstResponder = isMilitary
         store.saveProfile(profile)
         dismiss()
     }

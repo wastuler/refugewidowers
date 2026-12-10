@@ -310,8 +310,16 @@ struct RetreatDetailView: View {
                 .buttonStyle(.plain)
 
                 if !retreat.isPast {
-                    Link(destination: SeedData.Links.apply) { Label("Apply for This Retreat", systemImage: "pencil.and.list.clipboard") }
+                    if store.hasProfile {
+                        NavigationLink { RetreatApplicationView() } label: {
+                            Label(store.application?.submittedAt == nil ? "Apply for a Retreat" : "View My Application",
+                                  systemImage: "pencil.and.list.clipboard")
+                        }
                         .buttonStyle(PrimaryButtonStyle())
+                    } else {
+                        Link(destination: SeedData.Links.apply) { Label("Apply for This Retreat", systemImage: "pencil.and.list.clipboard") }
+                            .buttonStyle(PrimaryButtonStyle())
+                    }
                 }
                 Link(destination: SeedData.Links.sponsor) { Label("Sponsor a Widower", systemImage: "heart.fill") }
                     .buttonStyle(SecondaryButtonStyle())
