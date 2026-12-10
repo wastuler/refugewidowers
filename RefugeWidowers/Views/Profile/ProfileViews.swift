@@ -53,18 +53,8 @@ struct ProfileView: View {
                 SectionHeader("Appearance")
                 appearancePicker
 
-                SectionHeader("The Ministry")
-                aboutCard
-
-                VStack(spacing: 10) {
-                    NavigationLink { ResourcesView() } label: { linkRow("Pack List: Resources", icon: "backpack.fill") }
-                    Link(destination: SeedData.Links.guides) { linkRow("Meet Our Guides", icon: "person.2.fill", external: true) }
-                    Link(destination: SeedData.Links.apply) { linkRow("Apply for a Retreat", icon: "tent.fill", external: true) }
-                    Link(destination: SeedData.Links.sponsor) { linkRow("Sponsor / Donate", icon: "heart.fill", external: true) }
-                    Link(destination: SeedData.Links.contact) { linkRow("Contact Refuge", icon: "envelope.fill", external: true) }
-                    NavigationLink { AppInfoView() } label: { linkRow("About This App", icon: "info.circle.fill") }
-                }
-                .buttonStyle(.plain)
+                NavigationLink { AppInfoView() } label: { linkRow("About This App", icon: "info.circle.fill") }
+                    .buttonStyle(.plain)
 
                 Text("Version \(AppInfo.current.version) (\(AppInfo.current.build))")
                     .font(.caption)
@@ -232,17 +222,6 @@ struct ProfileView: View {
         case .online: "checkmark.icloud.fill"
         case .failed: "exclamationmark.icloud.fill"
         }
-    }
-
-    private var aboutCard: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("Refuge Widowers is a faith-based 501(c)(3) ministry walking with widowed men through grief in Gospel-centered community.")
-                .font(Theme.reading)
-            Text("Founder Daniel Brooker lost his wife Lyndsie to cancer at 30, leaving him with two small kids. When he went looking for a faith-based ministry for widowers and couldn't find one, he gathered widowers, mentors, pastors and friends and held the first Refuge retreat in fall 2020.")
-                .font(.subheadline)
-                .foregroundStyle(Theme.canvasDim)
-        }
-        .ruggedCard()
     }
 
     private func linkRow(_ title: String, icon: String, external: Bool = false) -> some View {

@@ -37,22 +37,8 @@ struct HomeView: View {
 
                 latestPosts
 
-                NavigationLink {
-                    ResourcesView()
-                } label: {
-                    HStack {
-                        Image(systemName: "backpack.fill").font(.title2).foregroundStyle(Theme.ember)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text("Pack List".themedCase).font(Theme.heading(18))
-                            Text("Books & ministries for you and your kids")
-                                .font(.subheadline).foregroundStyle(Theme.canvasDim)
-                        }
-                        Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.canvasDim)
-                    }
-                    .ruggedCard()
-                }
-                .buttonStyle(.plain)
+                SectionHeader("The Ministry")
+                MinistrySection()
 
                 founderQuote
             }
@@ -164,5 +150,50 @@ struct TrailheadTile<Destination: View>: View {
             .ruggedCard(padding: 14)
         }
         .buttonStyle(.plain)
+    }
+}
+
+/// About Refuge Widowers plus links to resources, guides, applying, giving and contact.
+struct MinistrySection: View {
+    @Environment(CommunityStore.self) private var store
+
+    var body: some View {
+        VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                Text("Refuge Widowers is a faith-based 501(c)(3) ministry walking with widowed men through grief in Gospel-centered community.")
+                    .font(Theme.reading)
+                Text("Founder Daniel Brooker lost his wife Lyndsie to cancer at 30, leaving him with two small kids. When he went looking for a faith-based ministry for widowers and couldn't find one, he gathered widowers, mentors, pastors and friends and held the first Refuge retreat in fall 2020.")
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.canvasDim)
+            }
+            .ruggedCard()
+
+            NavigationLink { ResourcesView() } label: {
+                row("Pack List: Resources", icon: "backpack.fill")
+            }
+            Link(destination: SeedData.Links.guides) { row("Meet Our Guides", icon: "person.2.fill", external: true) }
+            if store.hasProfile {
+                NavigationLink { RetreatApplicationView() } label: {
+                    row(store.application?.submittedAt == nil ? "Apply for a Retreat" : "My Retreat Application",
+                        icon: "tent.fill")
+                }
+            } else {
+                Link(destination: SeedData.Links.apply) { row("Apply for a Retreat", icon: "tent.fill", external: true) }
+            }
+            Link(destination: SeedData.Links.sponsor) { row("Sponsor / Donate", icon: "heart.fill", external: true) }
+            Link(destination: SeedData.Links.contact) { row("Contact Refuge", icon: "envelope.fill", external: true) }
+        }
+        .buttonStyle(.plain)
+    }
+
+    private func row(_ title: String, icon: String, external: Bool = false) -> some View {
+        HStack {
+            Image(systemName: icon).foregroundStyle(Theme.ember).frame(width: 24)
+            Text(title).font(.headline).foregroundStyle(Theme.canvas)
+            Spacer()
+            Image(systemName: external ? "arrow.up.right" : "chevron.right")
+                .font(.caption).foregroundStyle(Theme.canvasDim)
+        }
+        .ruggedCard(padding: 14)
     }
 }
