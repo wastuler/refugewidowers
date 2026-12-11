@@ -236,7 +236,7 @@ final class CommunityStore {
                              title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                              details: details.trimmingCharacters(in: .whitespacesAndNewlines),
                              url: url.trimmingCharacters(in: .whitespacesAndNewlines),
-                             season: season, addedBy: profile.id, addedByName: profile.displayName)
+                             season: season, addedBy: profile.id, addedByName: profile.fullName)
         let jpeg = cover.flatMap { Self.jpegData(from: $0, maxDimension: 1200) }
         if let remote {
             do {
@@ -332,7 +332,7 @@ final class CommunityStore {
         guard isAdmin, let profile else { return }
         let message = AdminMessage(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                                    body: body.trimmingCharacters(in: .whitespacesAndNewlines),
-                                   senderID: profile.id, senderName: profile.displayName,
+                                   senderID: profile.id, senderName: profile.fullName,
                                    audienceAll: toEveryone,
                                    recipientIDs: toEveryone ? [] : Array(Set(recipientIDs)),
                                    audienceLabel: audienceLabel)
@@ -427,7 +427,7 @@ final class CommunityStore {
         guard let profile else { return }
         let team = asTeam && isAdmin
         let post = CommunityPost(authorID: team ? SystemAuthor.id : profile.id,
-                                 authorName: team ? SystemAuthor.name : profile.displayName,
+                                 authorName: team ? SystemAuthor.name : profile.fullName,
                                  authorLocation: team ? "" : profile.locationText,
                                  authorSeason: team ? nil : profile.retreatSeason, category: category,
                                  title: title.trimmingCharacters(in: .whitespacesAndNewlines),
@@ -443,7 +443,7 @@ final class CommunityStore {
         guard let profile else { return }
         let text = body.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return }
-        let reply = Reply(authorID: profile.id, authorName: profile.displayName, body: text)
+        let reply = Reply(authorID: profile.id, authorName: profile.fullName, body: text)
         if let remote {
             remote.addReply(reply, to: postID)
         } else if let index = posts.firstIndex(where: { $0.id == postID }) {
@@ -532,7 +532,7 @@ final class CommunityStore {
             do {
                 let uid = try await remote.signIn()
                 try await remote.join(retreatID: retreat.id, code: cleaned,
-                                      displayName: profile?.displayName ?? "", uid: uid)
+                                      displayName: profile?.fullName ?? "", uid: uid)
                 unlockedRetreats.insert(retreat.id)
                 listenToSpace(retreat.id)
                 return true
@@ -569,7 +569,7 @@ final class CommunityStore {
                     remoteImages[path] = UIImage(data: jpeg)
                     Self.writeDiskCache(jpeg, path: path)
                     let photo = RetreatPhoto(id: id, fileName: "", storagePath: path, caption: caption,
-                                             authorID: profile.id, authorName: profile.displayName)
+                                             authorID: profile.id, authorName: profile.fullName)
                     remote.add(photo, id: id, section: "photos", retreatID: retreatID)
                 } catch {
                     fail(error)
@@ -579,7 +579,7 @@ final class CommunityStore {
                 do {
                     try jpeg.write(to: Self.photosDirectory.appendingPathComponent(name), options: .atomic)
                     let photo = RetreatPhoto(id: id, fileName: name, caption: caption,
-                                             authorID: profile.id, authorName: profile.displayName)
+                                             authorID: profile.id, authorName: profile.fullName)
                     spaces[retreatID, default: RetreatSpace()].photos.insert(photo, at: 0)
                 } catch {
                     print("Photo save failed: \(error)")
@@ -640,7 +640,7 @@ final class CommunityStore {
         guard let profile else { return }
         let h = RetreatHighlight(title: title.trimmingCharacters(in: .whitespacesAndNewlines),
                                  body: body.trimmingCharacters(in: .whitespacesAndNewlines),
-                                 authorID: profile.id, authorName: profile.displayName)
+                                 authorID: profile.id, authorName: profile.fullName)
         if let remote {
             remote.add(h, id: h.id, section: "highlights", retreatID: retreatID)
         } else {
@@ -668,7 +668,7 @@ final class CommunityStore {
         guard let profile else { return }
         let body = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !body.isEmpty else { return }
-        let message = RetreatMessage(authorID: profile.id, authorName: profile.displayName, body: body)
+        let message = RetreatMessage(authorID: profile.id, authorName: profile.fullName, body: body)
         if let remote {
             remote.add(message, id: message.id, section: "messages", retreatID: retreatID)
         } else {

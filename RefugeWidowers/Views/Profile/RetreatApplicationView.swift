@@ -318,6 +318,7 @@ struct RetreatApplicationView: View {
         loaded = true
         let p = store.profile
         app = store.application ?? RetreatApplication()
+        if app.fullName.isEmpty { app.fullName = p?.fullName ?? "" }
         if app.city.isEmpty { app.city = p?.city ?? "" }
         if app.state.isEmpty { app.state = p?.state ?? "" }
         if app.numberOfChildren == nil, let kids = p?.childrenAtHome, kids > 0 { app.numberOfChildren = kids }

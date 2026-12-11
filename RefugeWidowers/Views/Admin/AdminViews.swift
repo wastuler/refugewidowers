@@ -129,7 +129,7 @@ struct MembersAdminView: View {
     private var filtered: [UserProfile] {
         guard !query.isEmpty else { return members }
         return members.filter {
-            $0.displayName.localizedCaseInsensitiveContains(query) ||
+            $0.fullName.localizedCaseInsensitiveContains(query) ||
             $0.locationText.localizedCaseInsensitiveContains(query) ||
             $0.church.localizedCaseInsensitiveContains(query)
         }
@@ -192,10 +192,10 @@ struct MemberRow: View {
 
     var body: some View {
         HStack(spacing: 12) {
-            AvatarView(name: member.displayName, imageData: store.avatarData(for: member.id), size: 40)
+            AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(member.displayName).font(.headline)
+                    Text(member.fullName).font(.headline)
                     if let s = member.retreatSeason { SeasonTag(season: s) }
                 }
                 Text(member.locationText.isEmpty ? "No location" : member.locationText)
@@ -246,8 +246,8 @@ struct MemberAdminDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 10) {
-                    AvatarView(name: member.displayName, imageData: store.avatarData(for: member.id), size: 90)
-                    Text(member.displayName.themedCase).font(Theme.heading(26))
+                    AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 90)
+                    Text(member.fullName.themedCase).font(Theme.heading(26))
                     HStack(spacing: 6) {
                         if let s = member.retreatSeason { PatchBadge(text: RetreatSeason.label(s), icon: RetreatSeason.icon) }
                         if member.isMilitaryOrFirstResponder { PatchBadge(text: "Military / First Responder", icon: "star.fill") }
@@ -354,7 +354,7 @@ struct MemberAdminDetailView: View {
                 application = try? await admin.fetchApplication(uid: member.id)
             }
         }
-        .confirmationDialog("Remove \(member.displayName)?", isPresented: $confirmRemove, titleVisibility: .visible) {
+        .confirmationDialog("Remove \(member.fullName)?", isPresented: $confirmRemove, titleVisibility: .visible) {
             Button("Remove Member and Delete Posts", role: .destructive) {
                 Task { await removeMember() }
             }
@@ -367,9 +367,9 @@ struct MemberAdminDetailView: View {
         guard let admin = store.adminBackend else { return }
         working = true
         do {
-            try await admin.setAdmin(!isAdmin, uid: member.id, name: member.displayName)
+            try await admin.setAdmin(!isAdmin, uid: member.id, name: member.fullName)
             isAdmin.toggle()
-            message = isAdmin ? "\(member.displayName) is now an admin." : "Admin access removed."
+            message = isAdmin ? "\(member.fullName) is now an admin." : "Admin access removed."
             onChange()
         } catch { message = error.localizedDescription }
         working = false
@@ -381,7 +381,7 @@ struct MemberAdminDetailView: View {
         do {
             try await admin.setBanned(banned, uid: member.id)
             isBanned = banned
-            message = banned ? "Member removed." : "\(member.displayName) can post again once he recreates his profile."
+            message = banned ? "Member removed." : "\(member.fullName) can post again once he recreates his profile."
             onChange()
         } catch { message = error.localizedDescription }
         working = false
@@ -516,7 +516,7 @@ struct ApplicationsAdminView: View {
                                                       profile: profiles[item.id])
                             } label: {
                                 VStack(alignment: .leading, spacing: 3) {
-                                    Text(item.application.fullName.isEmpty ? (profiles[item.id]?.displayName ?? "Unnamed") : item.application.fullName)
+                                    Text(item.application.fullName.isEmpty ? (profiles[item.id]?.fullName ?? "Unnamed") : item.application.fullName)
                                         .font(.headline)
                                     Text([item.application.city, item.application.state].filter { !$0.isEmpty }.joined(separator: ", "))
                                         .font(.caption).foregroundStyle(Theme.canvasDim)

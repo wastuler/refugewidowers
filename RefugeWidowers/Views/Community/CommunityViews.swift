@@ -331,7 +331,7 @@ struct NewPostView: View {
                 }
 
                 Section {
-                    Text("Posting as \(postAsTeam ? SystemAuthor.name : (store.profile?.displayName ?? "")) · Keep it honest, kind and confidential.")
+                    Text("Posting as \(postAsTeam ? SystemAuthor.name : (store.profile?.fullName ?? "")) · Keep it honest, kind and confidential.")
                         .font(.footnote)
                         .foregroundStyle(Theme.canvasDim)
                 }

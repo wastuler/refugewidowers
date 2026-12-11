@@ -14,6 +14,24 @@ struct ProfileView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
+                if let profile = store.profile, profile.lastName.trimmingCharacters(in: .whitespaces).isEmpty {
+                    Button { showEditor = true } label: {
+                        HStack(spacing: 12) {
+                            Image(systemName: "person.text.rectangle.fill")
+                                .font(.title3).foregroundStyle(Theme.ember)
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text("Add your last name".themedCase).font(Theme.label(14))
+                                Text("So brothers with the same first name can tell you apart.")
+                                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                            }
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                        }
+                        .ruggedCard(padding: 12, fill: Theme.timber.opacity(0.45))
+                    }
+                    .buttonStyle(.plain)
+                }
+
                 if let profile = store.profile {
                     profileCard(profile)
                     applicationCard
@@ -62,9 +80,9 @@ struct ProfileView: View {
 
     private func profileCard(_ profile: UserProfile) -> some View {
         VStack(spacing: 14) {
-            AvatarView(name: profile.displayName, imageData: profile.avatarData, size: 104)
+            AvatarView(name: profile.fullName, imageData: profile.avatarData, size: 104)
             VStack(spacing: 4) {
-                Text(profile.displayName.themedCase).font(Theme.heading(28))
+                Text(profile.fullName.themedCase).font(Theme.heading(28))
                 if !profile.locationText.isEmpty {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
                         .font(.subheadline).foregroundStyle(Theme.canvasDim)
@@ -264,6 +282,7 @@ struct ProfileEditorView: View {
     @Environment(\.dismiss) private var dismiss
 
     @State private var displayName = ""
+    @State private var lastName = ""
     @State private var city = ""
     @State private var state = ""
     @State private var shareYear = false
@@ -284,7 +303,10 @@ struct ProfileEditorView: View {
 
     private let currentYear = Calendar.current.component(.year, from: .now)
     private var isNew: Bool { store.profile == nil }
-    private var canSave: Bool { !displayName.trimmingCharacters(in: .whitespaces).isEmpty }
+    private var canSave: Bool {
+        !displayName.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !lastName.trimmingCharacters(in: .whitespaces).isEmpty
+    }
 
     var body: some View {
         NavigationStack {
@@ -294,7 +316,7 @@ struct ProfileEditorView: View {
                         Spacer()
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             VStack(spacing: 8) {
-                                AvatarView(name: displayName, imageData: avatarData, size: 96)
+                                AvatarView(name: "\(displayName) \(lastName)", imageData: avatarData, size: 96)
                                 Text((avatarData == nil ? "Add Photo" : "Change Photo").themedCase)
                                     .font(Theme.label(13))
                                     .foregroundStyle(Theme.ember)
@@ -307,8 +329,10 @@ struct ProfileEditorView: View {
                 .listRowBackground(Color.clear)
 
                 Section("About You") {
-                    TextField("First name or display name", text: $displayName)
+                    TextField("First name", text: $displayName)
                         .textContentType(.givenName)
+                    TextField("Last name", text: $lastName)
+                        .textContentType(.familyName)
                     TextField("City", text: $city)
                         .textContentType(.addressCity)
                     TextField("State", text: $state)
@@ -406,6 +430,7 @@ struct ProfileEditorView: View {
     private func loadExisting() {
         guard let p = store.profile else { return }
         displayName = p.displayName
+        lastName = p.lastName
         city = p.city
         state = p.state
         if let y = p.yearWidowed { shareYear = true; yearWidowed = y }
@@ -426,6 +451,7 @@ struct ProfileEditorView: View {
         var profile = store.profile ?? UserProfile(displayName: "", city: "", state: "",
                                                    yearWidowed: nil, childrenAtHome: 0, bio: "")
         profile.displayName = displayName.trimmingCharacters(in: .whitespaces)
+        profile.lastName = lastName.trimmingCharacters(in: .whitespaces)
         profile.city = city.trimmingCharacters(in: .whitespaces)
         profile.state = state.trimmingCharacters(in: .whitespaces)
         profile.yearWidowed = shareYear ? yearWidowed : nil

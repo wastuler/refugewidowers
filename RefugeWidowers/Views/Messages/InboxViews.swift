@@ -199,7 +199,7 @@ struct ComposeTeamMessageView: View {
         case .group: selectedGroup?.label ?? "Season"
         case .members:
             selected.count == 1
-                ? (members.first { selected.contains($0.id) }?.displayName ?? "1 member")
+                ? (members.first { selected.contains($0.id) }?.fullName ?? "1 member")
                 : "\(selected.count) members"
         }
     }
@@ -219,7 +219,7 @@ struct ComposeTeamMessageView: View {
 
     private var filteredMembers: [UserProfile] {
         search.isEmpty ? members : members.filter {
-            $0.displayName.localizedCaseInsensitiveContains(search) ||
+            $0.fullName.localizedCaseInsensitiveContains(search) ||
             $0.locationText.localizedCaseInsensitiveContains(search)
         }
     }
@@ -263,9 +263,9 @@ struct ComposeTeamMessageView: View {
                                 if selected.contains(member.id) { selected.remove(member.id) } else { selected.insert(member.id) }
                             } label: {
                                 HStack(spacing: 10) {
-                                    AvatarView(name: member.displayName, imageData: store.avatarData(for: member.id), size: 30)
+                                    AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 30)
                                     VStack(alignment: .leading) {
-                                        Text(member.displayName).foregroundStyle(Theme.canvas)
+                                        Text(member.fullName).foregroundStyle(Theme.canvas)
                                         if !member.locationText.isEmpty {
                                             Text(member.locationText).font(.caption).foregroundStyle(Theme.canvasDim)
                                         }

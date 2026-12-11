@@ -69,6 +69,7 @@ final class FirebaseService {
         var isRemarried: Bool?
         var remarriedYear: Int?
         var spouseName: String?
+        var lastName: String?
     }
 
     func fetchProfile(uid: String) async throws -> UserProfile? {
@@ -89,7 +90,8 @@ final class FirebaseService {
                            retreatSeason: dto.retreatSeason,
                            isRemarried: dto.isRemarried ?? false,
                            remarriedYear: dto.remarriedYear,
-                           spouseName: dto.spouseName ?? "")
+                           spouseName: dto.spouseName ?? "",
+                           lastName: dto.lastName ?? "")
     }
 
     func saveProfile(_ p: UserProfile, uploadAvatar: Bool) async throws {
@@ -108,7 +110,8 @@ final class FirebaseService {
                              retreatSeason: p.retreatSeason,
                              isRemarried: p.isRemarried,
                              remarriedYear: p.remarriedYear,
-                             spouseName: p.spouseName)
+                             spouseName: p.spouseName,
+                             lastName: p.lastName)
         try db.collection("profiles").document(p.id).setData(from: dto)
     }
 
@@ -235,7 +238,10 @@ final class FirebaseService {
     func fetchAllProfiles() async throws -> [UserProfile] {
         let snap = try await db.collection("profiles").limit(to: 1000).getDocuments()
         return snap.documents.compactMap { try? profile(from: $0) }
-            .sorted { $0.displayName.localizedCaseInsensitiveCompare($1.displayName) == .orderedAscending }
+            .sorted {
+                let a = "\($0.lastName) \($0.displayName)", b = "\($1.lastName) \($1.displayName)"
+                return a.localizedCaseInsensitiveCompare(b) == .orderedAscending
+            }
     }
 
     func fetchIDs(in collection: String) async throws -> Set<String> {

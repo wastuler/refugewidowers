@@ -126,6 +126,7 @@ struct ResourceItem: Identifiable, Hashable {
 struct UserProfile: Codable, Identifiable, Equatable {
     /// Firebase Auth uid when connected; a local UUID string in offline mode.
     var id = UUID().uuidString
+    /// First name (kept as `displayName` for compatibility with saved data).
     var displayName: String
     var city: String
     var state: String
@@ -145,6 +146,13 @@ struct UserProfile: Codable, Identifiable, Equatable {
     var isRemarried: Bool = false
     var remarriedYear: Int? = nil
     var spouseName: String = ""
+    var lastName: String = ""
+
+    /// "First Last" – shown everywhere so members with the same first name can be told apart.
+    var fullName: String {
+        [displayName, lastName].map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }.joined(separator: " ")
+    }
 
     var remarriageText: String? {
         guard isRemarried else { return nil }
@@ -164,7 +172,7 @@ extension UserProfile {
     enum CodingKeys: String, CodingKey {
         case id, displayName, city, state, yearWidowed, childrenAtHome, bio, avatarData, joined
         case occupation, church, socialMedia, isMilitaryOrFirstResponder, retreatSeason
-        case isRemarried, remarriedYear, spouseName
+        case isRemarried, remarriedYear, spouseName, lastName
     }
 
     init(from decoder: Decoder) throws {
@@ -186,6 +194,7 @@ extension UserProfile {
         isRemarried = try c.decodeIfPresent(Bool.self, forKey: .isRemarried) ?? false
         remarriedYear = try c.decodeIfPresent(Int.self, forKey: .remarriedYear)
         spouseName = try c.decodeIfPresent(String.self, forKey: .spouseName) ?? ""
+        lastName = try c.decodeIfPresent(String.self, forKey: .lastName) ?? ""
     }
 }
 
