@@ -398,6 +398,7 @@ final class CommunityStore {
 
     /// Avatar for any member. Downloads from Storage on first request (online mode).
     func avatarData(for uid: String) -> Data? {
+        if uid == SystemAuthor.id { return Self.teamAvatar() }
         if uid == profile?.id { return profile?.avatarData }
         if let data = avatars[uid] { return data }
         if let remote, uid != SystemAuthor.id, !requestedAvatars.contains(uid) {
@@ -784,6 +785,25 @@ final class CommunityStore {
     }
 
     // MARK: Helpers
+
+    private static var teamAvatarCache: [AppStyle: Data] = [:]
+
+    /// The Refuge logo on a dark disc, used as the "Refuge Team" avatar.
+    static func teamAvatar() -> Data? {
+        if let cached = teamAvatarCache[Theme.style] { return cached }
+        guard let mark = UIImage(named: "RefugeMark")?
+                .withTintColor(UIColor(Theme.isSystem ? .white : Theme.ember), renderingMode: .alwaysOriginal)
+        else { return nil }
+        let size = CGSize(width: 120, height: 120)
+        let image = UIGraphicsImageRenderer(size: size).image { ctx in
+            UIColor(Theme.isSystem ? Theme.ember : Theme.pineDeep).setFill()
+            ctx.fill(CGRect(origin: .zero, size: size))
+            mark.draw(in: CGRect(x: 16, y: 16, width: 88, height: 88))
+        }
+        let data = image.pngData()
+        teamAvatarCache[Theme.style] = data
+        return data
+    }
 
     static func jpegData(from data: Data, maxDimension: CGFloat, quality: CGFloat = 0.8) -> Data? {
         guard let image = UIImage(data: data) else { return nil }

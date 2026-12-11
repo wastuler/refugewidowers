@@ -218,7 +218,9 @@ struct PatchBadge: View {
         HStack(spacing: 4) {
             if let icon { Image(systemName: icon) }
             Text(text.themedCase)
+                .lineLimit(1)
         }
+        .fixedSize()
         .font(Theme.label(11))
         .tracking(Theme.tracking(0.8))
         .padding(.horizontal, 8)
@@ -422,7 +424,9 @@ struct RoleTags: View {
                     HStack(spacing: 3) {
                         if !compact { Image(systemName: role.icon) }
                         Text(compact ? role.title : role.title.themedCase)
+                            .lineLimit(1)
                     }
+                    .fixedSize()
                     .font(Theme.label(compact ? 10 : 11))
                     .padding(.horizontal, compact ? 6 : 8)
                     .padding(.vertical, compact ? 2 : 4)

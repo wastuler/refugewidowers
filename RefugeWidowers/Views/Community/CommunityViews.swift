@@ -81,20 +81,21 @@ struct PostCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 10) {
+            HStack(alignment: .top, spacing: 10) {
                 AvatarView(name: post.authorName,
                            imageData: store.avatarData(for: post.authorID),
                            size: 36)
-                VStack(alignment: .leading, spacing: 1) {
-                    HStack(spacing: 6) {
-                        Text(post.authorName).font(.subheadline.weight(.semibold))
-                        RoleTags(roles: store.roles(for: post.authorID))
-                        if let season = post.authorSeason { SeasonTag(season: season) }
-                    }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(post.authorName)
+                        .font(.subheadline.weight(.semibold))
+                        .lineLimit(1)
+                    AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                     Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
                         .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .lineLimit(1)
                 }
-                Spacer()
+                .layoutPriority(1)
+                Spacer(minLength: 4)
                 PatchBadge(text: post.category.title, icon: post.category.icon)
             }
 
@@ -149,16 +150,15 @@ struct PostDetailView: View {
                     AvatarView(name: post.authorName,
                                imageData: store.avatarData(for: post.authorID),
                                size: 48)
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(spacing: 6) {
-                            Text(post.authorName).font(.headline)
-                            RoleTags(roles: store.roles(for: post.authorID))
-                            if let season = post.authorSeason { SeasonTag(season: season) }
-                        }
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(post.authorName).font(.headline).lineLimit(1)
+                        AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                         Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
                                 .filter { !$0.isEmpty }.joined(separator: " · "))
                             .font(.caption).foregroundStyle(Theme.canvasDim)
+                            .lineLimit(1)
                     }
+                    .layoutPriority(1)
                     Spacer()
                     moderationMenu(post)
                 }
@@ -187,7 +187,7 @@ struct PostDetailView: View {
                                    size: 30)
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text(reply.authorName).font(.subheadline.weight(.semibold))
+                                Text(reply.authorName).font(.subheadline.weight(.semibold)).lineLimit(1)
                                 RoleTags(roles: store.roles(for: reply.authorID))
                                 Spacer()
                                 Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.canvasDim)
@@ -350,11 +350,29 @@ struct SeasonTag: View {
 
     var body: some View {
         Text(Theme.isSystem ? "Season \(season)" : "S\(season)")
+            .lineLimit(1)
+            .fixedSize()
             .font(Theme.label(10))
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .foregroundStyle(Theme.onAccent)
             .background(Capsule().fill(Theme.ember))
             .accessibilityLabel(RetreatSeason.label(season))
+    }
+}
+
+/// Role tags plus Season tag on one line under a name. Hidden when there are none.
+struct AuthorTags: View {
+    let roles: [MemberRole]
+    let season: Int?
+
+    var body: some View {
+        if !roles.isEmpty || season != nil {
+            HStack(spacing: 4) {
+                RoleTags(roles: roles)
+                if let season { SeasonTag(season: season) }
+            }
+            .fixedSize()
+        }
     }
 }
