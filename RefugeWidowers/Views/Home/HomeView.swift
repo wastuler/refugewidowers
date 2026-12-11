@@ -38,7 +38,7 @@ struct HomeView: View {
                     TrailheadTile(title: "Media", caption: "Videos & photo albums", icon: "play.rectangle.on.rectangle.fill") { MediaView() }
                 }
 
-                ScriptureCard(text: SeedData.verseOfTheDay.text, reference: SeedData.verseOfTheDay.ref)
+                ScriptureCard(text: "God is our refuge and strength, a very present help in trouble.", reference: "Psalm 46:1")
 
                 latestPosts
 
