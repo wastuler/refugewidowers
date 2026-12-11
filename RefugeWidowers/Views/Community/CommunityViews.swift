@@ -344,12 +344,12 @@ struct NewPostView: View {
     }
 }
 
-/// Small "S6" style tag shown next to a retreat alumnus's name.
+/// Small "S6" style tag shown next to a retreat alumnus's name (both styles).
 struct SeasonTag: View {
     let season: Int
 
     var body: some View {
-        Text(Theme.isSystem ? "Season \(season)" : "S\(season)")
+        Text("S\(season)")
             .lineLimit(1)
             .fixedSize()
             .font(Theme.label(10))
