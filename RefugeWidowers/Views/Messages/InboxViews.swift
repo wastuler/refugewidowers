@@ -67,6 +67,9 @@ struct InboxRow: View {
                     .font(.subheadline)
                     .foregroundStyle(Theme.canvasDim)
                     .lineLimit(2)
+                if let url = LinkDetector.firstURL(in: message.body) {
+                    LinkPreviewCard(url: url, interactive: false, compact: true)
+                }
             }
         }
         .ruggedCard(padding: 14)
@@ -95,9 +98,12 @@ struct MessageDetailView: View {
                     }
                 }
                 Text(message.title.themedCase).font(Theme.heading(26))
-                Text(message.body)
+                Text(LinkDetector.linkified(message.body))
                     .font(Theme.reading)
                     .textSelection(.enabled)
+                ForEach(LinkDetector.urls(in: message.body), id: \.self) { url in
+                    LinkPreviewCard(url: url)
+                }
 
                 if store.isAdmin {
                     InfoRow(icon: "person.2.fill", text: "Sent to: \(message.audienceLabel)")

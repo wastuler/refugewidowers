@@ -326,7 +326,10 @@ struct RetreatHighlightsView: View {
                                 }
                             }
                         }
-                        Text(h.body).font(Theme.reading)
+                        Text(LinkDetector.linkified(h.body)).font(Theme.reading)
+                        ForEach(LinkDetector.urls(in: h.body), id: \.self) { url in
+                            LinkPreviewCard(url: url)
+                        }
                         Text("\(h.authorName) · \(DateText.relative(h.date))")
                             .font(.caption).foregroundStyle(Theme.canvasDim)
                     }
@@ -481,12 +484,16 @@ struct MessageBubble: View {
                         RoleTags(roles: roles)
                     }
                 }
-                Text(message.body)
+                Text(isMine ? AttributedString(message.body) : LinkDetector.linkified(message.body))
                     .padding(.horizontal, 12)
                     .padding(.vertical, 9)
                     .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
                         .fill(isMine ? Theme.ember : Theme.moss))
                     .foregroundStyle(isMine ? Theme.onAccent : Theme.canvas)
+                if let url = LinkDetector.firstURL(in: message.body) {
+                    LinkPreviewCard(url: url, compact: true)
+                        .frame(maxWidth: 280)
+                }
                 Text(message.date.formatted(date: .omitted, time: .shortened))
                     .font(.caption2)
                     .foregroundStyle(Theme.canvasDim)

@@ -104,6 +104,9 @@ struct PostCard: View {
                 .font(.subheadline)
                 .foregroundStyle(Theme.canvas.opacity(0.85))
                 .lineLimit(compact ? 2 : 4)
+            if let url = LinkDetector.firstURL(in: post.body) {
+                LinkPreviewCard(url: url, interactive: false, compact: compact)
+            }
 
             HStack(spacing: 18) {
                 Label("\(post.prayingIDs.count) praying", systemImage: store.isPraying(post) ? "hands.sparkles.fill" : "hands.sparkles")
@@ -165,7 +168,12 @@ struct PostDetailView: View {
 
                 PatchBadge(text: post.category.title, icon: post.category.icon)
                 Text(post.title.themedCase).font(Theme.heading(26))
-                Text(post.body).font(Theme.reading)
+                Text(LinkDetector.linkified(post.body))
+                    .font(Theme.reading)
+                    .textSelection(.enabled)
+                ForEach(LinkDetector.urls(in: post.body), id: \.self) { url in
+                    LinkPreviewCard(url: url)
+                }
 
                 Button {
                     if store.hasProfile { store.togglePraying(post.id) } else { showProfileEditor = true }
@@ -192,7 +200,10 @@ struct PostDetailView: View {
                                 Spacer()
                                 Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.canvasDim)
                             }
-                            Text(reply.body).font(.subheadline)
+                            Text(LinkDetector.linkified(reply.body)).font(.subheadline)
+                            if let url = LinkDetector.firstURL(in: reply.body) {
+                                LinkPreviewCard(url: url, compact: true)
+                            }
                         }
                     }
                     .ruggedCard(padding: 12)
