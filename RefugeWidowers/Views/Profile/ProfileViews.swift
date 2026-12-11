@@ -35,13 +35,6 @@ struct ProfileView: View {
                 SectionHeader("Appearance")
                 appearancePicker
 
-                NavigationLink { AppInfoView() } label: { linkRow("About This App", icon: "info.circle.fill") }
-                    .buttonStyle(.plain)
-
-                Text("Version \(AppInfo.current.version) (\(AppInfo.current.build))")
-                    .font(.caption)
-                    .foregroundStyle(Theme.stone)
-                    .frame(maxWidth: .infinity)
             }
             .padding()
         }

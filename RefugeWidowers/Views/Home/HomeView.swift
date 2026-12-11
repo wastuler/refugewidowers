@@ -46,6 +46,22 @@ struct HomeView: View {
                 MinistrySection()
 
                 founderQuote
+
+                NavigationLink { AppInfoView() } label: {
+                    HStack {
+                        Image(systemName: "info.circle.fill").foregroundStyle(Theme.ember).frame(width: 24)
+                        Text("About This App").font(.headline).foregroundStyle(Theme.canvas)
+                        Spacer()
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                    }
+                    .ruggedCard(padding: 14)
+                }
+                .buttonStyle(.plain)
+
+                Text("Version \(AppInfo.current.version) (\(AppInfo.current.build))")
+                    .font(.caption)
+                    .foregroundStyle(Theme.stone)
+                    .frame(maxWidth: .infinity)
             }
             .padding()
         }
