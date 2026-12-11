@@ -100,10 +100,13 @@ struct PostCard: View {
             }
 
             Text(post.title).font(.headline)
-            Text(post.body)
-                .font(.subheadline)
-                .foregroundStyle(Theme.canvas.opacity(0.85))
-                .lineLimit(compact ? 2 : 4)
+            let shownBody = LinkDetector.removingFirstLink(post.body)
+            if !shownBody.isEmpty {
+                Text(shownBody)
+                    .font(.subheadline)
+                    .foregroundStyle(Theme.canvas.opacity(0.85))
+                    .lineLimit(compact ? 2 : 4)
+            }
             if let url = LinkDetector.firstURL(in: post.body) {
                 LinkPreviewCard(url: url, interactive: false, compact: compact)
             }
@@ -168,9 +171,12 @@ struct PostDetailView: View {
 
                 PatchBadge(text: post.category.title, icon: post.category.icon)
                 Text(post.title.themedCase).font(Theme.heading(26))
-                Text(LinkDetector.linkified(post.body))
-                    .font(Theme.reading)
-                    .textSelection(.enabled)
+                let detailBody = LinkDetector.removingLinks(post.body)
+                if !detailBody.isEmpty {
+                    Text(detailBody)
+                        .font(Theme.reading)
+                        .textSelection(.enabled)
+                }
                 ForEach(LinkDetector.urls(in: post.body), id: \.self) { url in
                     LinkPreviewCard(url: url)
                 }
@@ -200,7 +206,10 @@ struct PostDetailView: View {
                                 Spacer()
                                 Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.canvasDim)
                             }
-                            Text(LinkDetector.linkified(reply.body)).font(.subheadline)
+                            let replyText = LinkDetector.removingFirstLink(reply.body)
+                            if !replyText.isEmpty {
+                                Text(LinkDetector.linkified(replyText)).font(.subheadline)
+                            }
                             if let url = LinkDetector.firstURL(in: reply.body) {
                                 LinkPreviewCard(url: url, compact: true)
                             }

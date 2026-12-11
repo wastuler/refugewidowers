@@ -23,6 +23,31 @@ enum LinkDetector {
 
     static func firstURL(in text: String) -> URL? { urls(in: text).first }
 
+    /// The text with the given links taken out (their preview cards show them instead).
+    /// Leftover blank lines and spaces are tidied up. `nil` removes every link.
+    static func removingLinks(_ text: String, only urls: [URL]? = nil) -> String {
+        guard let detector else { return text }
+        let wanted = urls.map { Set($0.map(\.absoluteString)) }
+        var result = text
+        let matches = detector.matches(in: text, range: NSRange(text.startIndex..., in: text))
+        for match in matches.reversed() {
+            guard let url = match.url, wanted?.contains(url.absoluteString) ?? true,
+                  let range = Range(match.range, in: result) else { continue }
+            result.removeSubrange(range)
+        }
+        let lines = result.components(separatedBy: .newlines)
+            .map { $0.replacingOccurrences(of: "  ", with: " ").trimmingCharacters(in: .whitespaces) }
+        var tidy: [String] = []
+        for line in lines where !(line.isEmpty && (tidy.last?.isEmpty ?? true)) { tidy.append(line) }
+        return tidy.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Text minus its first link, for places that show one preview card.
+    static func removingFirstLink(_ text: String) -> String {
+        guard let first = firstURL(in: text) else { return text }
+        return removingLinks(text, only: [first])
+    }
+
     /// The text with its links made tappable (styled in the accent color).
     static func linkified(_ text: String) -> AttributedString {
         var attributed = AttributedString(text)

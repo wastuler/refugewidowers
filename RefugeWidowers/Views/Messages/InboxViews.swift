@@ -63,10 +63,13 @@ struct InboxRow: View {
                         .font(.caption).foregroundStyle(Theme.canvasDim)
                 }
                 Text(message.title).font(unread ? .headline : .body)
-                Text(message.body)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.canvasDim)
-                    .lineLimit(2)
+                let rowText = LinkDetector.removingFirstLink(message.body)
+                if !rowText.isEmpty {
+                    Text(rowText)
+                        .font(.subheadline)
+                        .foregroundStyle(Theme.canvasDim)
+                        .lineLimit(2)
+                }
                 if let url = LinkDetector.firstURL(in: message.body) {
                     LinkPreviewCard(url: url, interactive: false, compact: true)
                 }
@@ -98,9 +101,12 @@ struct MessageDetailView: View {
                     }
                 }
                 Text(message.title.themedCase).font(Theme.heading(26))
-                Text(LinkDetector.linkified(message.body))
-                    .font(Theme.reading)
-                    .textSelection(.enabled)
+                let messageText = LinkDetector.removingLinks(message.body)
+                if !messageText.isEmpty {
+                    Text(messageText)
+                        .font(Theme.reading)
+                        .textSelection(.enabled)
+                }
                 ForEach(LinkDetector.urls(in: message.body), id: \.self) { url in
                     LinkPreviewCard(url: url)
                 }

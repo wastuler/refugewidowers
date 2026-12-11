@@ -326,7 +326,10 @@ struct RetreatHighlightsView: View {
                                 }
                             }
                         }
-                        Text(LinkDetector.linkified(h.body)).font(Theme.reading)
+                        let highlightText = LinkDetector.removingLinks(h.body)
+                        if !highlightText.isEmpty {
+                            Text(highlightText).font(Theme.reading)
+                        }
                         ForEach(LinkDetector.urls(in: h.body), id: \.self) { url in
                             LinkPreviewCard(url: url)
                         }
@@ -484,12 +487,15 @@ struct MessageBubble: View {
                         RoleTags(roles: roles)
                     }
                 }
-                Text(isMine ? AttributedString(message.body) : LinkDetector.linkified(message.body))
-                    .padding(.horizontal, 12)
-                    .padding(.vertical, 9)
-                    .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                        .fill(isMine ? Theme.ember : Theme.moss))
-                    .foregroundStyle(isMine ? Theme.onAccent : Theme.canvas)
+                let bubbleText = LinkDetector.removingFirstLink(message.body)
+                if !bubbleText.isEmpty {
+                    Text(isMine ? AttributedString(bubbleText) : LinkDetector.linkified(bubbleText))
+                        .padding(.horizontal, 12)
+                        .padding(.vertical, 9)
+                        .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
+                            .fill(isMine ? Theme.ember : Theme.moss))
+                        .foregroundStyle(isMine ? Theme.onAccent : Theme.canvas)
+                }
                 if let url = LinkDetector.firstURL(in: message.body) {
                     LinkPreviewCard(url: url, compact: true)
                         .frame(maxWidth: 280)
