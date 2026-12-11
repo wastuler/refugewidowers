@@ -21,7 +21,7 @@ enum EventKind: String, Codable, CaseIterable, Identifiable {
 
     var icon: String {
         switch self {
-        case .retreat: "tent.fill"
+        case .retreat: RetreatSeason.icon
         case .conference: "person.3.fill"
         case .gathering: "cup.and.saucer.fill"
         case .outdoors: "figure.hiking"
@@ -359,6 +359,8 @@ enum SystemAuthor {
 enum RetreatSeason {
     /// Seasons offered in the picker. Raise when Refuge holds more retreats.
     static let range = 1...30
+    /// Symbol for retreats, Seasons and attendees (a film clapperboard: each retreat is a Season).
+    static let icon = "movieclapper.fill"
     static func label(_ season: Int) -> String { "Season \(season)" }
 }
 
@@ -404,7 +406,7 @@ enum MemberRole: String, Codable, CaseIterable, Identifiable, Comparable {
         case .admin: "shield.lefthalf.filled"
         case .staff: "person.badge.key.fill"
         case .guide: "figure.hiking"
-        case .attendee: "tent.fill"
+        case .attendee: RetreatSeason.icon
         case .invited: "envelope.open.fill"
         case .prospect: "binoculars.fill"
         }

@@ -319,7 +319,7 @@ struct ComposeTeamMessageView: View {
         let seasons = Dictionary(grouping: members.filter { $0.retreatSeason != nil }) { $0.retreatSeason! }
         groups = seasons.keys.sorted().map { season in
             Audience(id: "season-\(season)", label: RetreatSeason.label(season),
-                     icon: "tent.fill", memberIDs: seasons[season]!.map(\.id))
+                     icon: RetreatSeason.icon, memberIDs: seasons[season]!.map(\.id))
         }
     }
 }

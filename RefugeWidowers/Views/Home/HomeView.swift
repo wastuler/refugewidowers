@@ -31,7 +31,7 @@ struct HomeView: View {
                 SectionHeader("Trailheads", subtitle: "Find your way around the brotherhood")
                 LazyVGrid(columns: columns, spacing: 12) {
                     TrailheadTile(title: "Events", caption: "Gatherings & dates", icon: "calendar") { EventsListView() }
-                    TrailheadTile(title: "Retreats", caption: "Lake Lanier, GA", icon: "tent.fill") { RetreatsListView() }
+                    TrailheadTile(title: "Retreats", caption: "Lake Lanier, GA", icon: RetreatSeason.icon) { RetreatsListView() }
                     TrailheadTile(title: "Conference", caption: "July 30–31, 2027", icon: "person.3.fill") { ConferenceView() }
                     TrailheadTile(title: "Community", caption: "Message board", icon: "bubble.left.and.bubble.right.fill") { CommunityBoardView() }
                     TrailheadTile(title: "Field Notes", caption: "Blog & devotions", icon: "book.closed.fill") { BlogListView() }
@@ -117,7 +117,7 @@ struct NextRetreatCard: View {
             .frame(width: 84)
 
             VStack(alignment: .leading, spacing: 6) {
-                PatchBadge(text: "Next Retreat", icon: "tent.fill")
+                PatchBadge(text: "Next Retreat", icon: RetreatSeason.icon)
                 Text("\(retreat.season) · \(retreat.venue)".themedCase)
                     .font(Theme.heading(20))
                 Text(DateText.range(retreat.start, retreat.end))
@@ -181,10 +181,10 @@ struct MinistrySection: View {
             if store.hasProfile {
                 NavigationLink { RetreatApplicationView() } label: {
                     row(store.application?.submittedAt == nil ? "Apply for a Retreat" : "My Retreat Application",
-                        icon: "tent.fill")
+                        icon: RetreatSeason.icon)
                 }
             } else {
-                Link(destination: SeedData.Links.apply) { row("Apply for a Retreat", icon: "tent.fill", external: true) }
+                Link(destination: SeedData.Links.apply) { row("Apply for a Retreat", icon: RetreatSeason.icon, external: true) }
             }
             Link(destination: SeedData.Links.sponsor) { row("Sponsor / Donate", icon: "heart.fill", external: true) }
             Link(destination: SeedData.Links.contact) { row("Contact Refuge", icon: "envelope.fill", external: true) }

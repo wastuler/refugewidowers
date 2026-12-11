@@ -49,7 +49,7 @@ struct AdminConsoleView: View {
 
                 SectionHeader("Retreats")
                 ForEach(SeedData.retreats) { retreat in
-                    adminLink("\(retreat.title) · \(retreat.season)", "tent.fill", "Refuge, roster and access code") {
+                    adminLink("\(retreat.title) · \(retreat.season)", RetreatSeason.icon, "Refuge, roster and access code") {
                         RetreatAdminView(retreat: retreat)
                     }
                 }
@@ -249,7 +249,7 @@ struct MemberAdminDetailView: View {
                     AvatarView(name: member.displayName, imageData: store.avatarData(for: member.id), size: 90)
                     Text(member.displayName.themedCase).font(Theme.heading(26))
                     HStack(spacing: 6) {
-                        if let s = member.retreatSeason { PatchBadge(text: RetreatSeason.label(s), icon: "tent.fill") }
+                        if let s = member.retreatSeason { PatchBadge(text: RetreatSeason.label(s), icon: RetreatSeason.icon) }
                         if member.isMilitaryOrFirstResponder { PatchBadge(text: "Military / First Responder", icon: "star.fill") }
                         if isBanned { PatchBadge(text: "Removed", color: Theme.rust) }
                     }

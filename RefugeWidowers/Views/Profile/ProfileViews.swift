@@ -83,7 +83,7 @@ struct ProfileView: View {
                 if profile.retreatSeason != nil || profile.isMilitaryOrFirstResponder {
                     HStack(spacing: 6) {
                         if let season = profile.retreatSeason {
-                            PatchBadge(text: RetreatSeason.label(season), icon: "tent.fill")
+                            PatchBadge(text: RetreatSeason.label(season), icon: RetreatSeason.icon)
                         }
                         if profile.isMilitaryOrFirstResponder {
                             PatchBadge(text: "Military / First Responder", icon: "star.fill")

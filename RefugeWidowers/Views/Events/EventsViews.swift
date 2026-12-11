@@ -17,7 +17,7 @@ struct EventsListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 HStack(spacing: 12) {
-                    FeatureLink(title: "Retreats", icon: "tent.fill") { RetreatsListView() }
+                    FeatureLink(title: "Retreats", icon: RetreatSeason.icon) { RetreatsListView() }
                     FeatureLink(title: "Conference", icon: "person.3.fill") { ConferenceView() }
                 }
 
@@ -261,7 +261,7 @@ struct RetreatDetailView: View {
                     RidgelineHeader(height: 200)
                     VStack(alignment: .leading, spacing: 4) {
                         PatchBadge(text: retreat.isPast ? "Completed" : "\(DateText.daysUntil(retreat.start)) days out",
-                                   icon: "tent.fill", color: Theme.canvas)
+                                   icon: RetreatSeason.icon, color: Theme.canvas)
                         Text("\(retreat.title)".themedCase).font(Theme.heading(34))
                         Text(retreat.season.themedCase).font(Theme.label(14)).foregroundStyle(Theme.ember)
                     }

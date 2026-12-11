@@ -32,7 +32,7 @@ struct MediaView: View {
                             Chip(title: k == .video ? "Videos" : "Albums", icon: k.icon, isOn: kind == k) { kind = k }
                         }
                         ForEach(seasons, id: \.self) { s in
-                            Chip(title: RetreatSeason.label(s), icon: "tent.fill", isOn: season == s) {
+                            Chip(title: RetreatSeason.label(s), icon: RetreatSeason.icon, isOn: season == s) {
                                 season = (season == s) ? nil : s
                             }
                         }
