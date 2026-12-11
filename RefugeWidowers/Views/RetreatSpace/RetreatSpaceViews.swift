@@ -333,8 +333,13 @@ struct RetreatHighlightsView: View {
                         ForEach(LinkDetector.urls(in: h.body), id: \.self) { url in
                             LinkPreviewCard(url: url)
                         }
-                        Text("\(h.authorName) · \(DateText.relative(h.date))")
-                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                        HStack(spacing: 4) {
+                            MemberLink(uid: h.authorID, name: h.authorName) {
+                                Text(h.authorName).fontWeight(.semibold)
+                            }
+                            Text("· \(DateText.relative(h.date))")
+                        }
+                        .font(.caption).foregroundStyle(Theme.canvasDim)
                     }
                     .ruggedCard(fill: h.authorID == SystemAuthor.id ? Theme.timber.opacity(0.5) : Theme.moss)
                 }
@@ -476,14 +481,18 @@ struct MessageBubble: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: 8) {
             if isMine { Spacer(minLength: 48) } else {
-                AvatarView(name: message.authorName, imageData: avatar, size: 28)
+                MemberLink(uid: message.authorID, name: message.authorName) {
+                    AvatarView(name: message.authorName, imageData: avatar, size: 28)
+                }
             }
             VStack(alignment: isMine ? .trailing : .leading, spacing: 3) {
                 if !isMine {
                     HStack(spacing: 4) {
-                        Text(message.authorName.themedCase)
-                        .font(Theme.label(11))
-                        .foregroundStyle(Theme.ember)
+                        MemberLink(uid: message.authorID, name: message.authorName) {
+                            Text(message.authorName.themedCase)
+                                .font(Theme.label(11))
+                                .foregroundStyle(Theme.ember)
+                        }
                         RoleTags(roles: roles)
                     }
                 }

@@ -43,20 +43,20 @@ struct RootView: View {
 
     var body: some View {
         TabView(selection: $selectedTab) {
-            NavigationStack { HomeView().navigationBarTitleDisplayMode(.inline) }
+            NavigationStack { HomeView().navigationBarTitleDisplayMode(.inline).memberProfileDestination() }
                 .tabItem { Label("Refuge", image: "RefugeMark") }
                 .badge(store.unreadCount)
                 .tag(Tab.refuge.rawValue)
 
-            NavigationStack { EventsListView().navigationBarTitleDisplayMode(.inline) }
+            NavigationStack { EventsListView().navigationBarTitleDisplayMode(.inline).memberProfileDestination() }
                 .tabItem { Label("Events", systemImage: "calendar") }
                 .tag(Tab.events.rawValue)
 
-            NavigationStack { CommunityBoardView().navigationBarTitleDisplayMode(.inline) }
+            NavigationStack { CommunityBoardView().navigationBarTitleDisplayMode(.inline).memberProfileDestination() }
                 .tabItem { Label("Community", systemImage: "bubble.left.and.bubble.right.fill") }
                 .tag(Tab.community.rawValue)
 
-            NavigationStack { ProfileView().navigationBarTitleDisplayMode(.inline) }
+            NavigationStack { ProfileView().navigationBarTitleDisplayMode(.inline).memberProfileDestination() }
                 .tabItem { Label("Profile", systemImage: "person.crop.circle.fill") }
                 .tag(Tab.profile.rawValue)
         }
@@ -86,5 +86,12 @@ struct RootView: View {
         push.openInboxRequested = false
         selectedTab = Tab.refuge.rawValue
         showInbox = true
+    }
+}
+
+extension View {
+    /// Lets any screen in this navigation stack open a member's profile (MemberRoute).
+    func memberProfileDestination() -> some View {
+        navigationDestination(for: MemberRoute.self) { route in MemberProfileView(route: route) }
     }
 }

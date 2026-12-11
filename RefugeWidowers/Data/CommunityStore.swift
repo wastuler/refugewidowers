@@ -289,6 +289,19 @@ final class CommunityStore {
         return nil
     }
 
+    // MARK: Member profiles
+
+    @ObservationIgnored private var memberProfiles: [String: UserProfile] = [:]
+
+    /// Another member's public profile (your own comes from `profile`). Cached per session.
+    func loadMember(_ uid: String) async -> UserProfile? {
+        if uid == profile?.id { return profile }
+        if let cached = memberProfiles[uid] { return cached }
+        guard let remote, let fetched = try? await remote.fetchProfile(uid: uid) else { return nil }
+        memberProfiles[uid] = fetched
+        return fetched
+    }
+
     // MARK: Roles
 
     /// Tags to show for a member, in order Admin, Staff, Guide.

@@ -5,6 +5,7 @@ import SwiftUI
 struct CommunityBoardView: View {
     @Environment(CommunityStore.self) private var store
     @State private var filter: PostCategory? = nil
+    @State private var openPost: UUID?
     @State private var showComposer = false
     @State private var showProfileEditor = false
 
@@ -34,18 +35,18 @@ struct CommunityBoardView: View {
                 }
 
                 ForEach(posts) { post in
-                    NavigationLink {
-                        PostDetailView(postID: post.id)
-                    } label: {
-                        PostCard(post: post)
-                    }
-                    .buttonStyle(.plain)
+                    PostCard(post: post, linksAuthor: true)
+                        .contentShape(Rectangle())
+                        .onTapGesture { openPost = post.id }
+                        .accessibilityAddTraits(.isButton)
+                        .accessibilityAction { openPost = post.id }
                 }
             }
             .padding()
         }
         .refugeScreen()
         .navigationTitle("Community")
+        .navigationDestination(item: $openPost) { id in PostDetailView(postID: id) }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button {
@@ -78,21 +79,27 @@ struct PostCard: View {
     @Environment(CommunityStore.self) private var store
     let post: CommunityPost
     var compact: Bool = false
+    /// Tapping the photo or name opens the author's profile. Off when the whole card is a link.
+    var linksAuthor: Bool = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .top, spacing: 10) {
-                AvatarView(name: post.authorName,
-                           imageData: store.avatarData(for: post.authorID),
-                           size: 36)
-                VStack(alignment: .leading, spacing: 3) {
-                    Text(post.authorName)
-                        .font(.subheadline.weight(.semibold))
-                        .lineLimit(1)
-                    AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
-                    Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
-                        .lineLimit(1)
+                MemberLink(uid: post.authorID, name: post.authorName, enabled: linksAuthor) {
+                    HStack(alignment: .top, spacing: 10) {
+                        AvatarView(name: post.authorName,
+                                   imageData: store.avatarData(for: post.authorID),
+                                   size: 36)
+                        VStack(alignment: .leading, spacing: 3) {
+                            Text(post.authorName)
+                                .font(.subheadline.weight(.semibold))
+                                .lineLimit(1)
+                            AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
+                            Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
+                                .font(.caption).foregroundStyle(Theme.canvasDim)
+                                .lineLimit(1)
+                        }
+                    }
                 }
                 .layoutPriority(1)
                 Spacer(minLength: 4)
@@ -153,16 +160,20 @@ struct PostDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 HStack(spacing: 12) {
-                    AvatarView(name: post.authorName,
-                               imageData: store.avatarData(for: post.authorID),
-                               size: 48)
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(post.authorName).font(.headline).lineLimit(1)
-                        AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
-                        Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
-                                .filter { !$0.isEmpty }.joined(separator: " · "))
-                            .font(.caption).foregroundStyle(Theme.canvasDim)
-                            .lineLimit(1)
+                    MemberLink(uid: post.authorID, name: post.authorName) {
+                        HStack(spacing: 12) {
+                            AvatarView(name: post.authorName,
+                                       imageData: store.avatarData(for: post.authorID),
+                                       size: 48)
+                            VStack(alignment: .leading, spacing: 3) {
+                                Text(post.authorName).font(.headline).lineLimit(1)
+                                AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
+                                Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
+                                        .filter { !$0.isEmpty }.joined(separator: " · "))
+                                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                                    .lineLimit(1)
+                            }
+                        }
                     }
                     .layoutPriority(1)
                     Spacer()
@@ -196,12 +207,16 @@ struct PostDetailView: View {
                 }
                 ForEach(post.replies) { reply in
                     HStack(alignment: .top, spacing: 10) {
-                        AvatarView(name: reply.authorName,
-                                   imageData: store.avatarData(for: reply.authorID),
-                                   size: 30)
+                        MemberLink(uid: reply.authorID, name: reply.authorName) {
+                            AvatarView(name: reply.authorName,
+                                       imageData: store.avatarData(for: reply.authorID),
+                                       size: 30)
+                        }
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
-                                Text(reply.authorName).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                MemberLink(uid: reply.authorID, name: reply.authorName) {
+                                    Text(reply.authorName).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                }
                                 RoleTags(roles: store.roles(for: reply.authorID))
                                 Spacer()
                                 Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.canvasDim)
