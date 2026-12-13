@@ -80,7 +80,7 @@ struct HomeView: View {
                 Text("Refuge Widowers")
                     .font(Theme.heading(34))
                 Text("A brotherhood of men who understand – pointing each other to the hope we have in Jesus.")
-                    .font(.subheadline.weight(.medium))
+                    .font(.subheadline)
                     .foregroundStyle(Theme.text.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -121,10 +121,10 @@ struct HomeView: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
-                        .font(.title3.weight(.medium).italic())
+                        .font(.title3.italic())
                         .fixedSize(horizontal: false, vertical: true)
                     Text("— Daniel Brooker, Founder")
-                        .font(.subheadline.weight(.medium))
+                        .font(.subheadline)
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 .foregroundStyle(.white)
@@ -261,7 +261,7 @@ struct ConferenceHighlightCard: View {
                     Text("Conference")
                         .font(Theme.heading(32))
                     Text(DateText.range(info.start, info.end))
-                        .font(.subheadline.weight(.medium))
+                        .font(.subheadline)
                     Text("Widowers from across the country, under one roof")
                         .font(.caption)
                         .foregroundStyle(Theme.text.opacity(0.85))

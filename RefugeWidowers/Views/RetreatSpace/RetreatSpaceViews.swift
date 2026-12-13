@@ -335,7 +335,7 @@ struct RetreatHighlightsView: View {
                         }
                         HStack(spacing: 4) {
                             MemberLink(uid: h.authorID, name: h.authorName) {
-                                Text(h.authorName).fontWeight(.medium)
+                                Text(h.authorName).fontWeight(.semibold)
                             }
                             Text("· \(DateText.relative(h.date))")
                         }

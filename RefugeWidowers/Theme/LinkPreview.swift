@@ -166,14 +166,14 @@ struct LinkPreviewCard: View {
                         .clipShape(RoundedRectangle(cornerRadius: 4))
                 } else {
                     Image(systemName: "link")
-                        .font(.subheadline.weight(.medium))
+                        .font(.subheadline)
                         .foregroundStyle(Theme.accent)
                         .frame(width: 22, height: 22)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     if let title = preview?.title, !title.isEmpty {
                         Text(title)
-                            .font(.subheadline.weight(.medium))
+                            .font(.subheadline)
                             .foregroundStyle(Theme.text)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)

@@ -28,25 +28,25 @@ enum Theme {
     static let destructive = Color(.systemRed)
 
     // MARK: Type
-    // One type style for every screen: Apple's text styles (they scale with the member's
-    // text-size setting) at medium weight for headings and labels, regular for content.
+    // Apple's standard text styles at their built-in weights (Human Interface Guidelines).
+    // They scale with the member's text-size setting.
 
     /// Headings. `size` picks the nearest text style.
     static func heading(_ size: CGFloat) -> Font {
         switch size {
-        case 36...: .largeTitle.weight(.medium)   // countdown numbers
-        case 32..<36: .title2.weight(.medium)     // banner titles
-        case 24..<32: .title3.weight(.medium)     // names and post titles
-        default: .body.weight(.medium)            // sections, cards, rows
+        case 36...: .largeTitle      // countdown numbers
+        case 32..<36: .title2        // banner titles
+        case 24..<32: .title3        // names and post titles
+        default: .headline           // sections, cards, rows
         }
     }
 
-    /// Labels, badges and button titles.
+    /// Labels and badges.
     static func label(_ size: CGFloat = 12) -> Font {
         switch size {
-        case 15...: .subheadline.weight(.medium)
-        case 12..<15: .caption.weight(.medium)
-        default: .caption2.weight(.medium)
+        case 15...: .subheadline
+        case 12..<15: .caption
+        default: .caption2
         }
     }
 

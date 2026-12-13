@@ -216,27 +216,33 @@ struct InfoRow: View {
 
 // MARK: - Buttons
 
+/// iOS filled button (like `.borderedProminent`, large), full width.
 struct PrimaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Theme.label(16))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
+            .font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 50)
             .foregroundStyle(Theme.onAccent)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(isEnabled ? Theme.accent : Color(.systemGray3)))
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
+/// iOS tinted button (like `.bordered`, large), full width.
 struct SecondaryButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(Theme.label(15))
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 13)
-            .foregroundStyle(Theme.text)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
-            .opacity(configuration.isPressed ? 0.8 : 1)
+            .font(.headline)
+            .frame(maxWidth: .infinity, minHeight: 50)
+            .foregroundStyle(isEnabled ? Theme.accent : Theme.tertiaryText)
+            .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
+                .fill(Theme.accent.opacity(isEnabled ? 0.12 : 0.05)))
+            .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 

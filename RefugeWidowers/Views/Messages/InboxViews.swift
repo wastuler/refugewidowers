@@ -57,7 +57,7 @@ struct InboxRow: View {
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text("Refuge Team").font(.subheadline.weight(.medium))
+                    Text("Refuge Team").font(.subheadline)
                     Spacer()
                     Text(DateText.relative(message.date))
                         .font(.caption).foregroundStyle(Theme.secondaryText)

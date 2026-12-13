@@ -92,7 +92,7 @@ struct PostCard: View {
                                    size: 36)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(post.authorName)
-                                .font(.subheadline.weight(.medium))
+                                .font(.subheadline)
                                 .lineLimit(1)
                             AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                             Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
@@ -122,7 +122,7 @@ struct PostCard: View {
                 Label("\(post.prayingIDs.count) praying", systemImage: store.isPraying(post) ? "hands.sparkles.fill" : "hands.sparkles")
                 Label("\(post.replies.count)", systemImage: "bubble.left")
             }
-            .font(.caption.weight(.medium))
+            .font(.caption)
             .foregroundStyle(Theme.secondaryText)
         }
         .cardStyle(padding: 14)
@@ -215,7 +215,7 @@ struct PostDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 MemberLink(uid: reply.authorID, name: reply.authorName) {
-                                    Text(reply.authorName).font(.subheadline.weight(.medium)).lineLimit(1)
+                                    Text(reply.authorName).font(.subheadline).lineLimit(1)
                                 }
                                 RoleTags(roles: store.roles(for: reply.authorID))
                                 Spacer()
