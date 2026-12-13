@@ -218,7 +218,7 @@ struct RetreatApplicationView: View {
                     Button(showMissing ? "Hide what's left" : "Show what's left") {
                         withAnimation { showMissing.toggle() }
                     }
-                    .font(.caption)
+                    .buttonStyle(SmallButtonStyle())
                     if showMissing {
                         Text(missing.joined(separator: " · "))
                             .font(.caption)

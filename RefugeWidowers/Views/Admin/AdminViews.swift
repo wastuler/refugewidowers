@@ -798,9 +798,10 @@ struct RetreatAdminView: View {
                                     .font(.caption).foregroundStyle(Theme.secondaryText)
                             }
                             Spacer()
-                            Button(role: .destructive) {
+                            Button("Remove", role: .destructive) {
                                 Task { await remove(entry) }
-                            } label: { Image(systemName: "person.fill.xmark") }
+                            }
+                            .buttonStyle(SmallButtonStyle())
                             .accessibilityLabel("Remove \(entry.displayName) from Refuge")
                         }
                         .cardStyle(padding: 12)

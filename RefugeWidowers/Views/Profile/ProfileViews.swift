@@ -209,7 +209,7 @@ struct ProfileView: View {
                             Task { await push.requestPermission() }
                         }
                     }
-                    .font(Theme.label(13))
+                    .buttonStyle(SmallButtonStyle())
                 }
             }
             .cardStyle(padding: 12, fill: Theme.secondaryBackground)
@@ -229,7 +229,7 @@ struct ProfileView: View {
             Spacer()
             if case .failed = store.backendStatus {
                 Button("Retry") { Task { await store.connect() } }
-                    .font(Theme.label(13))
+                    .buttonStyle(SmallButtonStyle())
             }
         }
         .cardStyle(padding: 12, fill: Theme.secondaryBackground)

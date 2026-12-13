@@ -216,7 +216,14 @@ struct InfoRow: View {
 
 // MARK: - Buttons
 
-/// iOS filled button (like `.borderedProminent`, large), full width.
+// One family of buttons for the whole app, modeled on iOS's standard styles.
+// Buttons with `role: .destructive` turn red automatically.
+
+private func buttonTint(_ configuration: ButtonStyleConfiguration) -> Color {
+    configuration.role == .destructive ? Theme.destructive : Theme.accent
+}
+
+/// Main action: iOS filled button (like `.borderedProminent`, large), full width.
 struct PrimaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
@@ -224,24 +231,41 @@ struct PrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(Theme.onAccent)
+            .foregroundStyle(.white)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(isEnabled ? Theme.accent : Color(.systemGray3)))
+                .fill(isEnabled ? buttonTint(configuration) : Color(.systemGray3)))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
 
-/// iOS tinted button (like `.bordered`, large), full width.
+/// Secondary action: iOS tinted button (like `.bordered`, large), full width.
 struct SecondaryButtonStyle: ButtonStyle {
     @Environment(\.isEnabled) private var isEnabled
 
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
+        let tint = buttonTint(configuration)
+        return configuration.label
             .font(.headline)
             .frame(maxWidth: .infinity, minHeight: 50)
-            .foregroundStyle(isEnabled ? Theme.accent : Theme.tertiaryText)
+            .foregroundStyle(isEnabled ? tint : Theme.tertiaryText)
             .background(RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .fill(Theme.accent.opacity(isEnabled ? 0.12 : 0.05)))
+                .fill(tint.opacity(isEnabled ? 0.12 : 0.05)))
+            .opacity(configuration.isPressed ? 0.7 : 1)
+    }
+}
+
+/// Small inline action inside a row or card: iOS tinted button (like `.bordered`, small).
+struct SmallButtonStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var isEnabled
+
+    func makeBody(configuration: Configuration) -> some View {
+        let tint = buttonTint(configuration)
+        return configuration.label
+            .font(.subheadline.weight(.semibold))
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .foregroundStyle(isEnabled ? tint : Theme.tertiaryText)
+            .background(Capsule().fill(tint.opacity(isEnabled ? 0.12 : 0.05)))
             .opacity(configuration.isPressed ? 0.7 : 1)
     }
 }
