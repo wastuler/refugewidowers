@@ -152,7 +152,7 @@ struct AdminConsoleView: View {
         HStack(spacing: 12) {
             Image(systemName: icon).foregroundStyle(Theme.accent).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title).font(.headline)
+                Text(title).font(.body)
                 Text(caption).font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
@@ -250,7 +250,7 @@ struct MemberRow: View {
             AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 40)
             VStack(alignment: .leading, spacing: 3) {
                 HStack(spacing: 6) {
-                    Text(member.fullName).font(.headline)
+                    Text(member.fullName).font(.body)
                     if let s = member.retreatSeason { SeasonTag(season: s) }
                 }
                 Text(member.locationText.isEmpty ? "No location" : member.locationText)
@@ -572,7 +572,7 @@ struct ApplicationsAdminView: View {
                             } label: {
                                 VStack(alignment: .leading, spacing: 3) {
                                     Text(item.application.fullName.isEmpty ? (profiles[item.id]?.fullName ?? "Unnamed") : item.application.fullName)
-                                        .font(.headline)
+                                        .font(.body)
                                     Text([item.application.city, item.application.state].filter { !$0.isEmpty }.joined(separator: ", "))
                                         .font(.caption).foregroundStyle(Theme.secondaryText)
                                     Text(item.application.submittedAt.map { "Submitted \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "Draft")
@@ -793,7 +793,7 @@ struct RetreatAdminView: View {
                         HStack(spacing: 12) {
                             AvatarView(name: entry.displayName, imageData: store.avatarData(for: entry.id), size: 36)
                             VStack(alignment: .leading) {
-                                Text(entry.displayName).font(.headline)
+                                Text(entry.displayName).font(.body)
                                 Text("Joined \(entry.joinedAt.formatted(date: .abbreviated, time: .omitted))")
                                     .font(.caption).foregroundStyle(Theme.secondaryText)
                             }

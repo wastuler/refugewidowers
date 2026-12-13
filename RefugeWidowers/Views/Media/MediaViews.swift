@@ -107,7 +107,7 @@ struct MediaCard: View {
                         Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(Theme.secondaryText)
                     }
                 }
-                Text(item.title).font(.headline)
+                Text(item.title).font(.body)
                 if !item.details.isEmpty {
                     Text(item.details).font(.subheadline).foregroundStyle(Theme.secondaryText).lineLimit(2)
                 }

@@ -244,20 +244,20 @@ struct PhotoViewer: View {
             VStack {
                 HStack {
                     Button { dismiss() } label: {
-                        Image(systemName: "xmark").font(.headline).padding(12)
+                        Image(systemName: "xmark").font(.body).padding(12)
                             .background(Circle().fill(.black.opacity(0.5)))
                     }
                     Spacer()
                     if let image = store.image(for: photo) {
                         ShareLink(item: Image(uiImage: image),
                                   preview: SharePreview("Retreat photo", image: Image(uiImage: image))) {
-                            Image(systemName: "square.and.arrow.up").font(.headline).padding(12)
+                            Image(systemName: "square.and.arrow.up").font(.body).padding(12)
                                 .background(Circle().fill(.black.opacity(0.5)))
                         }
                     }
                     if store.canModerate(photo.authorID) {
                         Button { confirmDelete = true } label: {
-                            Image(systemName: "trash").font(.headline).padding(12)
+                            Image(systemName: "trash").font(.body).padding(12)
                                 .background(Circle().fill(.black.opacity(0.5)))
                         }
                     }
@@ -335,7 +335,7 @@ struct RetreatHighlightsView: View {
                         }
                         HStack(spacing: 4) {
                             MemberLink(uid: h.authorID, name: h.authorName) {
-                                Text(h.authorName).fontWeight(.semibold)
+                                Text(h.authorName).fontWeight(.medium)
                             }
                             Text("· \(DateText.relative(h.date))")
                         }

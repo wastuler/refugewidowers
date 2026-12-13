@@ -28,41 +28,21 @@ enum Theme {
     static let destructive = Color(.systemRed)
 
     // MARK: Type
-    // Apple's standard text styles (as in Settings, Mail, Contacts): they scale with the
-    // member's text-size setting. `size` picks the nearest style.
+    // One type style for every screen: Apple's text styles (they scale with the member's
+    // text-size setting) at medium weight for headings and labels, regular for content.
 
-    /// Headings: Large Title / Title 2 bold for big numbers and banners, Title 3 semibold
-    /// for names and post titles, Headline (17 pt semibold) for sections, cards and rows.
+    /// Headings. `size` picks the nearest text style.
     static func heading(_ size: CGFloat) -> Font {
         switch size {
-        case 36...: .largeTitle.bold()            // countdown numbers
-        case 32..<36: .title2.bold()              // banner titles
-        case 24..<32: .title3.weight(.semibold)   // names and post titles
-        default: .headline                        // sections, cards, rows
+        case 36...: .largeTitle.weight(.medium)   // countdown numbers
+        case 32..<36: .title2.weight(.medium)     // banner titles
+        case 24..<32: .title3.weight(.medium)     // names and post titles
+        default: .body.weight(.medium)            // sections, cards, rows
         }
     }
 
-    /// Labels, badges and button titles: Subheadline / Caption, semibold.
+    /// Labels, badges and button titles.
     static func label(_ size: CGFloat = 12) -> Font {
-        switch size {
-        case 15...: .subheadline.weight(.semibold)
-        case 12..<15: .caption.weight(.semibold)
-        default: .caption2.weight(.semibold)
-        }
-    }
-
-    /// Lighter headings for the Refuge (home) tab: same sizes, medium/regular weights.
-    static func lightHeading(_ size: CGFloat) -> Font {
-        switch size {
-        case 36...: .largeTitle.weight(.medium)
-        case 32..<36: .title2.weight(.medium)
-        case 24..<32: .title3.weight(.medium)
-        default: .body.weight(.medium)
-        }
-    }
-
-    /// Lighter labels for the Refuge (home) tab.
-    static func lightLabel(_ size: CGFloat = 12) -> Font {
         switch size {
         case 15...: .subheadline.weight(.medium)
         case 12..<15: .caption.weight(.medium)

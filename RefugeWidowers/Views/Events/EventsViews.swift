@@ -90,7 +90,7 @@ struct EventRow: View {
                     if event.isSample { PatchBadge(text: "Sample", color: Theme.tertiaryText) }
                     if store.isGoing(event.id) { PatchBadge(text: "Going", icon: "checkmark", color: Theme.text) }
                 }
-                Text(event.title).font(.headline)
+                Text(event.title).font(.body)
                 Text(event.summary)
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryText)

@@ -205,7 +205,7 @@ struct RetreatApplicationView: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
                     Text("\(completed) of \(RetreatApplication.requiredCount) required items")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                     Spacer()
                     if let submitted = store.application?.submittedAt {
                         PatchBadge(text: "Submitted \(submitted.formatted(date: .abbreviated, time: .omitted))",
@@ -218,7 +218,7 @@ struct RetreatApplicationView: View {
                     Button(showMissing ? "Hide what's left" : "Show what's left") {
                         withAnimation { showMissing.toggle() }
                     }
-                    .font(.caption.weight(.semibold))
+                    .font(.caption.weight(.medium))
                     if showMissing {
                         Text(missing.joined(separator: " · "))
                             .font(.caption)

@@ -78,7 +78,7 @@ struct HomeView: View {
             BannerHeader(height: 210, showsLogo: true)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Refuge Widowers")
-                    .font(Theme.lightHeading(34))
+                    .font(Theme.heading(34))
                 Text("A brotherhood of men who understand – pointing each other to the hope we have in Jesus.")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.text.opacity(0.9))
@@ -144,10 +144,10 @@ struct NextRetreatCard: View {
         HStack(spacing: 16) {
             VStack(spacing: 0) {
                 Text("\(DateText.daysUntil(retreat.start))")
-                    .font(Theme.lightHeading(40))
+                    .font(Theme.heading(40))
                     .foregroundStyle(Theme.accent)
                 Text("Days out")
-                    .font(Theme.lightLabel(11))
+                    .font(Theme.label(11))
                     .foregroundStyle(Theme.secondaryText)
             }
             .frame(width: 84)
@@ -155,7 +155,7 @@ struct NextRetreatCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 PatchBadge(text: "Next Retreat", icon: RetreatSeason.icon)
                 Text("\(retreat.season) · \(retreat.venue)")
-                    .font(Theme.lightHeading(20))
+                    .font(Theme.heading(20))
                 Text(DateText.range(retreat.start, retreat.end))
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryText)
@@ -184,7 +184,7 @@ struct TrailheadTile<Destination: View>: View {
                     .frame(height: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(Theme.lightHeading(18))
+                        .font(Theme.heading(18))
                         .foregroundStyle(Theme.text)
                     Text(caption)
                         .font(.caption)
@@ -256,10 +256,10 @@ struct ConferenceHighlightCard: View {
                                icon: interested ? "checkmark.circle.fill" : "calendar.badge.plus",
                                color: Theme.text)
                     Text("National")
-                        .font(Theme.lightHeading(16))
+                        .font(Theme.heading(16))
                         .foregroundStyle(Theme.accent)
                     Text("Conference")
-                        .font(Theme.lightHeading(32))
+                        .font(Theme.heading(32))
                     Text(DateText.range(info.start, info.end))
                         .font(.subheadline.weight(.medium))
                     Text("Widowers from across the country, under one roof")
@@ -269,10 +269,10 @@ struct ConferenceHighlightCard: View {
                 Spacer(minLength: 0)
                 VStack(spacing: 0) {
                     Text("\(DateText.daysUntil(info.start))")
-                        .font(Theme.lightHeading(36))
+                        .font(Theme.heading(36))
                         .foregroundStyle(Theme.accent)
                     Text("Days")
-                        .font(Theme.lightLabel(11))
+                        .font(Theme.label(11))
                         .foregroundStyle(Theme.secondaryText)
                 }
                 .padding(10)
@@ -296,7 +296,7 @@ struct WhoWeAreView: View {
                 ZStack(alignment: .bottomLeading) {
                     BannerHeader(height: 190, showsLogo: true)
                     Text("Who We Are")
-                        .font(Theme.lightHeading(32))
+                        .font(Theme.heading(32))
                         .foregroundStyle(Theme.text)
                         .padding(16)
                 }
@@ -318,7 +318,7 @@ struct WhoWeAreView: View {
                     Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
                         .font(.body.italic())
                     Text("— Daniel Brooker, Founder")
-                        .font(Theme.lightLabel(12))
+                        .font(Theme.label(12))
                         .foregroundStyle(Theme.accent)
                 }
                 .cardStyle(fill: Theme.secondaryBackground)

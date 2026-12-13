@@ -92,7 +92,7 @@ struct PostCard: View {
                                    size: 36)
                         VStack(alignment: .leading, spacing: 3) {
                             Text(post.authorName)
-                                .font(.subheadline.weight(.semibold))
+                                .font(.subheadline.weight(.medium))
                                 .lineLimit(1)
                             AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                             Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
@@ -106,7 +106,7 @@ struct PostCard: View {
                 PatchBadge(text: post.category.title, icon: post.category.icon)
             }
 
-            Text(post.title).font(.headline)
+            Text(post.title).font(.body)
             let shownBody = LinkDetector.removingFirstLink(post.body)
             if !shownBody.isEmpty {
                 Text(shownBody)
@@ -122,7 +122,7 @@ struct PostCard: View {
                 Label("\(post.prayingIDs.count) praying", systemImage: store.isPraying(post) ? "hands.sparkles.fill" : "hands.sparkles")
                 Label("\(post.replies.count)", systemImage: "bubble.left")
             }
-            .font(.caption.weight(.semibold))
+            .font(.caption.weight(.medium))
             .foregroundStyle(Theme.secondaryText)
         }
         .cardStyle(padding: 14)
@@ -166,7 +166,7 @@ struct PostDetailView: View {
                                        imageData: store.avatarData(for: post.authorID),
                                        size: 48)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(post.authorName).font(.headline).lineLimit(1)
+                                Text(post.authorName).font(.body).lineLimit(1)
                                 AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                                 Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
                                         .filter { !$0.isEmpty }.joined(separator: " · "))
@@ -215,7 +215,7 @@ struct PostDetailView: View {
                         VStack(alignment: .leading, spacing: 4) {
                             HStack {
                                 MemberLink(uid: reply.authorID, name: reply.authorName) {
-                                    Text(reply.authorName).font(.subheadline.weight(.semibold)).lineLimit(1)
+                                    Text(reply.authorName).font(.subheadline.weight(.medium)).lineLimit(1)
                                 }
                                 RoleTags(roles: store.roles(for: reply.authorID))
                                 Spacer()

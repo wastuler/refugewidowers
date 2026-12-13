@@ -150,7 +150,7 @@ struct GroupLocatorView: View {
                 if let loc = locator.location { recenter(on: loc.coordinate) }
             } label: {
                 Image(systemName: "location.fill")
-                    .font(.headline)
+                    .font(.body)
                     .padding(12)
                     .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent))
                     .foregroundStyle(Theme.onAccent)
@@ -201,7 +201,7 @@ struct GroupRow: View {
                 .frame(width: 44, height: 44)
                 .background(Circle().fill(Theme.highlight.opacity(0.5)))
             VStack(alignment: .leading, spacing: 3) {
-                Text(group.name).font(.headline)
+                Text(group.name).font(.body)
                 Text("\(group.city), \(group.state)").font(.subheadline).foregroundStyle(Theme.secondaryText)
                 Text(group.meets).font(.caption).foregroundStyle(Theme.secondaryText)
             }

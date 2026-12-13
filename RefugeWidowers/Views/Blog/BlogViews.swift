@@ -50,7 +50,7 @@ struct BlogRow: View {
                 .background(RoundedRectangle(cornerRadius: 8).fill(Theme.highlight.opacity(0.5)))
             VStack(alignment: .leading, spacing: 4) {
                 Text(post.tag).font(Theme.label(11)).foregroundStyle(Theme.accent)
-                Text(post.title).font(.headline)
+                Text(post.title).font(.body)
                 Text(post.subtitle).font(.subheadline).foregroundStyle(Theme.secondaryText).lineLimit(2)
                 Text("\(post.date.formatted(date: .abbreviated, time: .omitted)) · \(post.readMinutes) min")
                     .font(.caption).foregroundStyle(Theme.secondaryText)
@@ -112,7 +112,7 @@ struct ResourcesView: View {
                                 .foregroundStyle(Theme.accent)
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 3) {
-                                Text(item.title).font(.headline)
+                                Text(item.title).font(.body)
                                 if let author = item.author {
                                     Text(author).font(Theme.label(11)).foregroundStyle(Theme.accent)
                                 }

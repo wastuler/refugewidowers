@@ -57,7 +57,7 @@ struct InboxRow: View {
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 4) {
                 HStack {
-                    Text("Refuge Team").font(.subheadline.weight(.semibold))
+                    Text("Refuge Team").font(.subheadline.weight(.medium))
                     Spacer()
                     Text(DateText.relative(message.date))
                         .font(.caption).foregroundStyle(Theme.secondaryText)
@@ -95,7 +95,7 @@ struct MessageDetailView: View {
                         .frame(width: 44, height: 44)
                         .background(Circle().fill(Theme.accent))
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Refuge Team").font(.headline)
+                        Text("Refuge Team").font(.body)
                         Text("from \(message.senderName) · \(message.date.formatted(date: .abbreviated, time: .shortened))")
                             .font(.caption).foregroundStyle(Theme.secondaryText)
                     }
@@ -363,7 +363,7 @@ struct SentMessagesView: View {
                                         Text(message.date.formatted(date: .abbreviated, time: .shortened))
                                             .font(.caption).foregroundStyle(Theme.secondaryText)
                                     }
-                                    Text(message.title).font(.headline)
+                                    Text(message.title).font(.body)
                                     Text(message.body).font(.subheadline).foregroundStyle(Theme.secondaryText).lineLimit(2)
                                     Text("by \(message.senderName)").font(.caption2).foregroundStyle(Theme.tertiaryText)
                                 }
