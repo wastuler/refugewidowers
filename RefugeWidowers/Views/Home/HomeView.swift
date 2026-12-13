@@ -104,15 +104,36 @@ struct HomeView: View {
         }
     }
 
+    /// Founder's quote over a retreat campfire photo.
     private var founderQuote: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
-                .font(.headline.italic())
-            Text("— Daniel Brooker, Founder")
-                .font(Theme.label(12))
-                .foregroundStyle(Theme.accent)
-        }
-        .cardStyle(fill: Theme.secondaryBackground)
+        Color.clear
+            .frame(height: 230)
+            .background {
+                Image("QuoteBackground")
+                    .resizable()
+                    .scaledToFill()
+            }
+            .overlay {
+                // Darken toward the bottom so the white text stays readable.
+                LinearGradient(colors: [.black.opacity(0.15), .black.opacity(0.75)],
+                               startPoint: .top, endPoint: .bottom)
+            }
+            .overlay(alignment: .bottomLeading) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
+                        .font(.title3.weight(.semibold).italic())
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("— Daniel Brooker, Founder")
+                        .font(.subheadline.weight(.semibold))
+                        .foregroundStyle(.white.opacity(0.85))
+                }
+                .foregroundStyle(.white)
+                .shadow(color: .black.opacity(0.5), radius: 4, y: 1)
+                .padding(18)
+            }
+            .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel("Quote from Daniel Brooker, founder: Don't tell them it's going to be ok, stay with them until they can say it.")
     }
 }
 
