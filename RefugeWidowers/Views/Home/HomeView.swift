@@ -49,23 +49,23 @@ struct HomeView: View {
 
                 NavigationLink { AppInfoView() } label: {
                     HStack {
-                        Image(systemName: "info.circle.fill").foregroundStyle(Theme.ember).frame(width: 24)
-                        Text("About This App").font(.headline).foregroundStyle(Theme.canvas)
+                        Image(systemName: "info.circle.fill").foregroundStyle(Theme.accent).frame(width: 24)
+                        Text("About This App").font(.headline).foregroundStyle(Theme.text)
                         Spacer()
-                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                        Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
                     }
-                    .ruggedCard(padding: 14)
+                    .cardStyle(padding: 14)
                 }
                 .buttonStyle(.plain)
 
                 Text("Version \(AppInfo.current.version) (\(AppInfo.current.build))")
                     .font(.caption)
-                    .foregroundStyle(Theme.stone)
+                    .foregroundStyle(Theme.tertiaryText)
                     .frame(maxWidth: .infinity)
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Refuge")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -75,14 +75,13 @@ struct HomeView: View {
 
     private var hero: some View {
         ZStack(alignment: .bottomLeading) {
-            RidgelineHeader(height: 210, showsLogo: true)
+            BannerHeader(height: 210, showsLogo: true)
             VStack(alignment: .leading, spacing: 6) {
-                Text("Refuge Widowers".themedCase)
+                Text("Refuge Widowers")
                     .font(Theme.heading(34))
-                    .tracking(Theme.tracking(1.5))
                 Text("A brotherhood of men who understand – pointing each other to the hope we have in Jesus.")
                     .font(.subheadline.weight(.medium))
-                    .foregroundStyle(Theme.canvas.opacity(0.9))
+                    .foregroundStyle(Theme.text.opacity(0.9))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .padding(18)
@@ -108,12 +107,12 @@ struct HomeView: View {
     private var founderQuote: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
-                .font(.system(.headline, design: .serif).italic())
-            Text("— Daniel Brooker, Founder".themedCase)
+                .font(.headline.italic())
+            Text("— Daniel Brooker, Founder")
                 .font(Theme.label(12))
-                .foregroundStyle(Theme.ember)
+                .foregroundStyle(Theme.accent)
         }
-        .ruggedCard(fill: Theme.pineDeep)
+        .cardStyle(fill: Theme.secondaryBackground)
     }
 }
 
@@ -125,25 +124,25 @@ struct NextRetreatCard: View {
             VStack(spacing: 0) {
                 Text("\(DateText.daysUntil(retreat.start))")
                     .font(Theme.heading(40))
-                    .foregroundStyle(Theme.ember)
-                Text("Days out".themedCase)
+                    .foregroundStyle(Theme.accent)
+                Text("Days out")
                     .font(Theme.label(11))
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .frame(width: 84)
 
             VStack(alignment: .leading, spacing: 6) {
                 PatchBadge(text: "Next Retreat", icon: RetreatSeason.icon)
-                Text("\(retreat.season) · \(retreat.venue)".themedCase)
+                Text("\(retreat.season) · \(retreat.venue)")
                     .font(Theme.heading(20))
                 Text(DateText.range(retreat.start, retreat.end))
                     .font(.subheadline)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").foregroundStyle(Theme.canvasDim)
+            Image(systemName: "chevron.right").foregroundStyle(Theme.secondaryText)
         }
-        .ruggedCard()
+        .cardStyle()
     }
 }
 
@@ -160,19 +159,19 @@ struct TrailheadTile<Destination: View>: View {
             VStack(alignment: .leading, spacing: 10) {
                 Image(systemName: icon)
                     .font(.system(size: 24, weight: .semibold))
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.accent)
                     .frame(height: 28)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title.themedCase)
+                    Text(title)
                         .font(Theme.heading(18))
-                        .foregroundStyle(Theme.canvas)
+                        .foregroundStyle(Theme.text)
                     Text(caption)
                         .font(.caption)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                         .lineLimit(1)
                 }
             }
-            .ruggedCard(padding: 14)
+            .cardStyle(padding: 14)
         }
         .buttonStyle(.plain)
     }
@@ -210,13 +209,13 @@ struct MinistrySection: View {
 
     private func row(_ title: String, icon: String, external: Bool = false) -> some View {
         HStack {
-            Image(systemName: icon).foregroundStyle(Theme.ember).frame(width: 24)
-            Text(title).font(.headline).foregroundStyle(Theme.canvas)
+            Image(systemName: icon).foregroundStyle(Theme.accent).frame(width: 24)
+            Text(title).font(.headline).foregroundStyle(Theme.text)
             Spacer()
             Image(systemName: external ? "arrow.up.right" : "chevron.right")
-                .font(.caption).foregroundStyle(Theme.canvasDim)
+                .font(.caption).foregroundStyle(Theme.secondaryText)
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -229,40 +228,40 @@ struct ConferenceHighlightCard: View {
 
     var body: some View {
         ZStack(alignment: .bottomLeading) {
-            RidgelineHeader(height: 190)
+            BannerHeader(height: 190)
             HStack(alignment: .bottom, spacing: 14) {
                 VStack(alignment: .leading, spacing: 4) {
                     PatchBadge(text: interested ? "You're on the list" : "Save the date",
                                icon: interested ? "checkmark.circle.fill" : "calendar.badge.plus",
-                               color: Theme.canvas)
-                    Text("National".themedCase)
+                               color: Theme.text)
+                    Text("National")
                         .font(Theme.heading(16))
-                        .foregroundStyle(Theme.ember)
-                    Text("Conference".themedCase)
+                        .foregroundStyle(Theme.accent)
+                    Text("Conference")
                         .font(Theme.heading(32))
                     Text(DateText.range(info.start, info.end))
                         .font(.subheadline.weight(.semibold))
                     Text("Widowers from across the country, under one roof")
                         .font(.caption)
-                        .foregroundStyle(Theme.canvas.opacity(0.85))
+                        .foregroundStyle(Theme.text.opacity(0.85))
                 }
                 Spacer(minLength: 0)
                 VStack(spacing: 0) {
                     Text("\(DateText.daysUntil(info.start))")
                         .font(Theme.heading(36))
-                        .foregroundStyle(Theme.ember)
-                    Text("Days".themedCase)
+                        .foregroundStyle(Theme.accent)
+                    Text("Days")
                         .font(Theme.label(11))
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .padding(10)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.pineDeep.opacity(0.85)))
+                .background(RoundedRectangle(cornerRadius: 10).fill(Theme.secondaryBackground.opacity(0.85)))
             }
-            .foregroundStyle(Theme.canvas)
+            .foregroundStyle(Theme.text)
             .padding(16)
         }
         .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous)
-            .strokeBorder(Theme.ember.opacity(0.6), lineWidth: 1.5))
+            .strokeBorder(Theme.accent.opacity(0.6), lineWidth: 1.5))
         .accessibilityElement(children: .combine)
         .accessibilityLabel("National Conference, \(DateText.range(info.start, info.end)), \(DateText.daysUntil(info.start)) days away")
     }
@@ -274,15 +273,15 @@ struct WhoWeAreView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ZStack(alignment: .bottomLeading) {
-                    RidgelineHeader(height: 190, showsLogo: true)
-                    Text("Who We Are".themedCase)
+                    BannerHeader(height: 190, showsLogo: true)
+                    Text("Who We Are")
                         .font(Theme.heading(32))
-                        .foregroundStyle(Theme.canvas)
+                        .foregroundStyle(Theme.text)
                         .padding(16)
                 }
 
                 Text("Refuge Widowers is a faith-based 501(c)(3) ministry walking with widowed men through grief in Gospel-centered community.")
-                    .font(.system(.title3, design: Theme.sheet.readingDesign))
+                    .font(.title3)
 
                 SectionHeader("Our Story")
                 Text("Founder Daniel Brooker lost his wife Lyndsie to cancer at 30, leaving him with two small kids. When he went looking for a faith-based ministry for widowers and couldn't find one, he gathered widowers, mentors, pastors and friends and held the first Refuge retreat in fall 2020.")
@@ -296,12 +295,12 @@ struct WhoWeAreView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
-                        .font(.system(.headline, design: .serif).italic())
-                    Text("— Daniel Brooker, Founder".themedCase)
+                        .font(.headline.italic())
+                    Text("— Daniel Brooker, Founder")
                         .font(Theme.label(12))
-                        .foregroundStyle(Theme.ember)
+                        .foregroundStyle(Theme.accent)
                 }
-                .ruggedCard(fill: Theme.pineDeep)
+                .cardStyle(fill: Theme.secondaryBackground)
 
                 SectionHeader("Frequently Asked Questions")
                 FAQList()
@@ -315,7 +314,7 @@ struct WhoWeAreView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Who We Are")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -337,12 +336,12 @@ struct FAQList: View {
                         HStack(alignment: .top, spacing: 10) {
                             Text(faq.question)
                                 .font(.headline)
-                                .foregroundStyle(Theme.canvas)
+                                .foregroundStyle(Theme.text)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)
                             Image(systemName: "chevron.down")
                                 .font(.caption.weight(.bold))
-                                .foregroundStyle(Theme.ember)
+                                .foregroundStyle(Theme.accent)
                                 .rotationEffect(.degrees(expanded == faq.id ? 180 : 0))
                                 .padding(.top, 4)
                         }
@@ -354,12 +353,12 @@ struct FAQList: View {
                     if expanded == faq.id {
                         Text(faq.answer)
                             .font(Theme.reading)
-                            .foregroundStyle(Theme.canvas.opacity(0.9))
+                            .foregroundStyle(Theme.text.opacity(0.9))
                             .fixedSize(horizontal: false, vertical: true)
                             .transition(.opacity)
                     }
                 }
-                .ruggedCard(padding: 14)
+                .cardStyle(padding: 14)
             }
         }
     }

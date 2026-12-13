@@ -20,10 +20,10 @@ struct RetreatSpaceView: View {
                     VStack(alignment: .leading, spacing: 10) {
                         HStack {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("\(retreat.season) · \(retreat.venue)".themedCase)
+                                Text("\(retreat.season) · \(retreat.venue)")
                                     .font(Theme.heading(20))
                                 Text(DateText.range(retreat.start, retreat.end))
-                                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                                    .font(.caption).foregroundStyle(Theme.secondaryText)
                             }
                             Spacer()
                             if store.isAdmin && !store.unlockedRetreats.contains(retreat.id) {
@@ -38,7 +38,7 @@ struct RetreatSpaceView: View {
                         .pickerStyle(.segmented)
                     }
                     .padding()
-                    .background(Theme.pineDeep)
+                    .background(Theme.secondaryBackground)
 
                     switch tab {
                     case .photos: RetreatPhotosView(retreat: retreat)
@@ -50,7 +50,7 @@ struct RetreatSpaceView: View {
                 RetreatUnlockView(retreat: retreat)
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Retreat Refuge")
         .onAppear { store.openSpace(retreat) }
         .onChange(of: store.isUnlocked(retreat)) { _, _ in store.openSpace(retreat) }
@@ -73,12 +73,12 @@ struct RetreatUnlockView: View {
             VStack(spacing: 20) {
                 Image(systemName: "lock.shield.fill")
                     .font(.system(size: 64))
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.accent)
                     .padding(.top, 30)
-                Text("Private Refuge".themedCase).font(Theme.heading(28))
+                Text("Private Refuge").font(Theme.heading(28))
                 Text("This space is only for the men who attended the \(retreat.season) retreat. Enter the access code your guide shared at the retreat.")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
                     .multilineTextAlignment(.center)
 
                 TextField("Access code", text: $code)
@@ -87,14 +87,14 @@ struct RetreatUnlockView: View {
                     .font(Theme.heading(22))
                     .multilineTextAlignment(.center)
                     .padding(14)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.moss))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
                     .overlay(RoundedRectangle(cornerRadius: 10)
-                        .strokeBorder(failed ? Theme.rust : Theme.canvas.opacity(0.2), lineWidth: 1.5))
+                        .strokeBorder(failed ? Theme.destructive : Theme.text.opacity(0.2), lineWidth: 1.5))
                     .onSubmit(tryUnlock)
 
                 if failed {
                     Text("That code didn't work. Check with your retreat guide.")
-                        .font(.caption).foregroundStyle(Theme.rust)
+                        .font(.caption).foregroundStyle(Theme.destructive)
                 }
 
                 Button(isChecking ? "Checking…" : "Unlock Refuge", action: tryUnlock)
@@ -103,7 +103,7 @@ struct RetreatUnlockView: View {
 
                 if !store.hasProfile {
                     Text("Tip: create a profile too, so you can post photos and messages once you're in.")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                         .multilineTextAlignment(.center)
                 }
             }
@@ -180,7 +180,7 @@ struct RetreatPhotosView: View {
                     }
                     .clipShape(RoundedRectangle(cornerRadius: 10))
                     Text("\(photos.count) photo\(photos.count == 1 ? "" : "s")")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
             }
             .padding()
@@ -220,7 +220,7 @@ struct PhotoThumb: View {
                 if let image = store.image(for: photo) {
                     Image(uiImage: image).resizable().scaledToFill()
                 } else {
-                    Theme.moss.overlay { Image(systemName: "photo").foregroundStyle(Theme.canvasDim) }
+                    Theme.card.overlay { Image(systemName: "photo").foregroundStyle(Theme.secondaryText) }
                 }
             }
             .clipped()
@@ -313,8 +313,8 @@ struct RetreatHighlightsView: View {
                 ForEach(highlights) { h in
                     VStack(alignment: .leading, spacing: 8) {
                         HStack {
-                            Image(systemName: "star.fill").foregroundStyle(Theme.ember)
-                            Text(h.title.themedCase).font(Theme.heading(18))
+                            Image(systemName: "star.fill").foregroundStyle(Theme.accent)
+                            Text(h.title).font(Theme.heading(18))
                             Spacer()
                             if store.canModerate(h.authorID) {
                                 Menu {
@@ -339,9 +339,9 @@ struct RetreatHighlightsView: View {
                             }
                             Text("· \(DateText.relative(h.date))")
                         }
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                     }
-                    .ruggedCard(fill: h.authorID == SystemAuthor.id ? Theme.timber.opacity(0.5) : Theme.moss)
+                    .cardStyle(fill: h.authorID == SystemAuthor.id ? Theme.highlight.opacity(0.5) : Theme.card)
                 }
             }
             .padding()
@@ -368,9 +368,9 @@ struct HighlightComposer: View {
                     TextField("Tell the story…", text: $bodyText, axis: .vertical)
                         .lineLimit(5...12)
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
             }
-            .refugeScreen()
+            .appScreen()
             .navigationTitle("New Highlight")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -440,7 +440,7 @@ struct RetreatMessagesView: View {
                         .lineLimit(1...5)
                         .focused($focused)
                         .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.moss))
+                        .background(RoundedRectangle(cornerRadius: 18).fill(Theme.card))
                     Button {
                         store.sendMessage(draft, to: retreat.id)
                         draft = ""
@@ -448,7 +448,7 @@ struct RetreatMessagesView: View {
                         Image(systemName: "arrow.up")
                             .font(.headline.weight(.heavy))
                             .padding(11)
-                            .background(Circle().fill(Theme.ember))
+                            .background(Circle().fill(Theme.accent))
                             .foregroundStyle(Theme.onAccent)
                     }
                     .disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -459,7 +459,7 @@ struct RetreatMessagesView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(Theme.pineDeep)
+        .background(Theme.secondaryBackground)
     }
 
     private func scrollToEnd(_ proxy: ScrollViewProxy, animated: Bool) {
@@ -489,9 +489,9 @@ struct MessageBubble: View {
                 if !isMine {
                     HStack(spacing: 4) {
                         MemberLink(uid: message.authorID, name: message.authorName) {
-                            Text(message.authorName.themedCase)
+                            Text(message.authorName)
                                 .font(Theme.label(11))
-                                .foregroundStyle(Theme.ember)
+                                .foregroundStyle(Theme.accent)
                         }
                         RoleTags(roles: roles)
                     }
@@ -502,8 +502,8 @@ struct MessageBubble: View {
                         .padding(.horizontal, 12)
                         .padding(.vertical, 9)
                         .background(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                            .fill(isMine ? Theme.ember : Theme.moss))
-                        .foregroundStyle(isMine ? Theme.onAccent : Theme.canvas)
+                            .fill(isMine ? Theme.accent : Theme.card))
+                        .foregroundStyle(isMine ? Theme.onAccent : Theme.text)
                 }
                 if let url = LinkDetector.firstURL(in: message.body) {
                     LinkPreviewCard(url: url, compact: true)
@@ -511,7 +511,7 @@ struct MessageBubble: View {
                 }
                 Text(message.date.formatted(date: .omitted, time: .shortened))
                     .font(.caption2)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             if !isMine { Spacer(minLength: 48) }
         }

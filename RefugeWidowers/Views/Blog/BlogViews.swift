@@ -18,23 +18,23 @@ struct BlogListView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Field Notes")
     }
 
     private func featuredCard(_ post: BlogPost) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            RidgelineHeader(height: 150, icon: post.icon)
+            BannerHeader(height: 150, icon: post.icon)
             VStack(alignment: .leading, spacing: 8) {
                 PatchBadge(text: "Latest · \(post.tag)")
-                Text(post.title.themedCase).font(Theme.heading(26))
-                Text(post.subtitle).font(Theme.reading).foregroundStyle(Theme.canvasDim)
+                Text(post.title).font(Theme.heading(26))
+                Text(post.subtitle).font(Theme.reading).foregroundStyle(Theme.secondaryText)
                 Text("\(post.author) · \(post.date.formatted(date: .abbreviated, time: .omitted)) · \(post.readMinutes) min read")
-                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
             }
             .padding(.top, 12)
         }
-        .ruggedCard(padding: 12)
+        .cardStyle(padding: 12)
     }
 }
 
@@ -45,19 +45,19 @@ struct BlogRow: View {
         HStack(alignment: .top, spacing: 14) {
             Image(systemName: post.icon)
                 .font(.title2)
-                .foregroundStyle(Theme.ember)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 52, height: 52)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.timber.opacity(0.5)))
+                .background(RoundedRectangle(cornerRadius: 8).fill(Theme.highlight.opacity(0.5)))
             VStack(alignment: .leading, spacing: 4) {
-                Text(post.tag.themedCase).font(Theme.label(11)).foregroundStyle(Theme.ember)
+                Text(post.tag).font(Theme.label(11)).foregroundStyle(Theme.accent)
                 Text(post.title).font(.headline)
-                Text(post.subtitle).font(.subheadline).foregroundStyle(Theme.canvasDim).lineLimit(2)
+                Text(post.subtitle).font(.subheadline).foregroundStyle(Theme.secondaryText).lineLimit(2)
                 Text("\(post.date.formatted(date: .abbreviated, time: .omitted)) · \(post.readMinutes) min")
-                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer(minLength: 0)
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -67,14 +67,14 @@ struct BlogPostView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                RidgelineHeader(height: 170, icon: post.icon)
+                BannerHeader(height: 170, icon: post.icon)
                 PatchBadge(text: post.tag)
-                Text(post.title.themedCase).font(Theme.heading(32))
-                Text(post.subtitle).font(.system(.title3, design: .serif)).foregroundStyle(Theme.canvasDim)
+                Text(post.title).font(Theme.heading(32))
+                Text(post.subtitle).font(.title3).foregroundStyle(Theme.secondaryText)
                 HStack(spacing: 8) {
                     AvatarView(name: post.author, size: 28)
                     Text("\(post.author) · \(post.date.formatted(date: .long, time: .omitted)) · \(post.readMinutes) min read")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
 
                 ScriptureCard(text: post.scripture, reference: post.scriptureRef)
@@ -93,7 +93,7 @@ struct BlogPostView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -109,23 +109,23 @@ struct ResourcesView: View {
                     ForEach(SeedData.resources.filter { $0.category == category }) { item in
                         HStack(alignment: .top, spacing: 12) {
                             Image(systemName: icon(for: category))
-                                .foregroundStyle(Theme.ember)
+                                .foregroundStyle(Theme.accent)
                                 .frame(width: 24)
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(item.title).font(.headline)
                                 if let author = item.author {
-                                    Text(author.themedCase).font(Theme.label(11)).foregroundStyle(Theme.ember)
+                                    Text(author).font(Theme.label(11)).foregroundStyle(Theme.accent)
                                 }
-                                Text(item.note).font(.subheadline).foregroundStyle(Theme.canvasDim)
+                                Text(item.note).font(.subheadline).foregroundStyle(Theme.secondaryText)
                             }
                         }
-                        .ruggedCard(padding: 14)
+                        .cardStyle(padding: 14)
                     }
                 }
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Pack List")
     }
 

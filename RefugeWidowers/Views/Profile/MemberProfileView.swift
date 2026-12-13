@@ -51,15 +51,15 @@ struct MemberProfileView: View {
                 } else {
                     VStack(spacing: 10) {
                         AvatarView(name: route.name, imageData: store.avatarData(for: route.uid), size: 90)
-                        Text(route.name.themedCase).font(Theme.heading(26))
+                        Text(route.name).font(Theme.heading(26))
                         AuthorTags(roles: store.roles(for: route.uid), season: nil)
                         Text(store.isOnline ? "This member's profile isn't available."
                                             : "Profiles of other members appear once the app is connected to Firebase.")
-                            .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                            .font(.subheadline).foregroundStyle(Theme.secondaryText)
                             .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
-                    .ruggedCard()
+                    .cardStyle()
                 }
 
                 if !posts.isEmpty {
@@ -76,7 +76,7 @@ struct MemberProfileView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle(isMe ? "My Profile" : route.name)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
@@ -99,10 +99,10 @@ struct MemberProfileView: View {
         VStack(spacing: 14) {
             AvatarView(name: p.fullName, imageData: store.avatarData(for: p.id), size: 104)
             VStack(spacing: 4) {
-                Text(p.fullName.themedCase).font(Theme.heading(28)).multilineTextAlignment(.center)
+                Text(p.fullName).font(Theme.heading(28)).multilineTextAlignment(.center)
                 if !p.locationText.isEmpty {
                     Label(p.locationText, systemImage: "mappin.and.ellipse")
-                        .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                        .font(.subheadline).foregroundStyle(Theme.secondaryText)
                 }
                 RoleTags(roles: store.roles(for: p.id), compact: false).padding(.top, 4)
                 if p.retreatSeason != nil || p.isMilitaryOrFirstResponder {
@@ -138,18 +138,18 @@ struct MemberProfileView: View {
             }
 
             Text("Member since \(p.joined.formatted(.dateTime.month(.wide).year()))")
-                .font(.caption).foregroundStyle(Theme.stone)
+                .font(.caption).foregroundStyle(Theme.tertiaryText)
         }
         .frame(maxWidth: .infinity)
-        .ruggedCard()
+        .cardStyle()
     }
 
     private var teamCard: some View {
         VStack(spacing: 12) {
             AvatarView(name: SystemAuthor.name, imageData: store.avatarData(for: SystemAuthor.id), size: 104)
-            Text(SystemAuthor.name.themedCase).font(Theme.heading(28))
+            Text(SystemAuthor.name).font(Theme.heading(28))
             Text("Official announcements and encouragement from the Refuge Widowers ministry team.")
-                .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                .font(.subheadline).foregroundStyle(Theme.secondaryText)
                 .multilineTextAlignment(.center)
             NavigationLink { WhoWeAreView() } label: {
                 Label("Who We Are", systemImage: "info.circle.fill")
@@ -157,17 +157,17 @@ struct MemberProfileView: View {
             .buttonStyle(SecondaryButtonStyle())
         }
         .frame(maxWidth: .infinity)
-        .ruggedCard()
+        .cardStyle()
     }
 
     private func stat(_ value: String, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(Theme.heading(24)).foregroundStyle(Theme.ember)
-            Text(label.themedCase).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+            Text(value).font(Theme.heading(24)).foregroundStyle(Theme.accent)
+            Text(label).font(Theme.label(10)).foregroundStyle(Theme.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.pineDeep.opacity(0.7)))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.secondaryBackground.opacity(0.7)))
     }
 
     // MARK: Actions
@@ -187,7 +187,7 @@ struct MemberProfileView: View {
             }
             if isBlocked {
                 Text("You've blocked this member.")
-                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity)
             } else {
                 Button(role: .destructive) { confirmBlock = true } label: {

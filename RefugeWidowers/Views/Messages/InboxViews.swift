@@ -26,7 +26,7 @@ struct InboxView: View {
                 }
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Inbox")
         .toolbar {
             if store.unreadCount > 0 {
@@ -52,7 +52,7 @@ struct InboxRow: View {
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
             Circle()
-                .fill(unread ? Theme.ember : .clear)
+                .fill(unread ? Theme.accent : .clear)
                 .frame(width: 9, height: 9)
                 .padding(.top, 6)
             VStack(alignment: .leading, spacing: 4) {
@@ -60,14 +60,14 @@ struct InboxRow: View {
                     Text("Refuge Team").font(.subheadline.weight(.semibold))
                     Spacer()
                     Text(DateText.relative(message.date))
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 Text(message.title).font(unread ? .headline : .body)
                 let rowText = LinkDetector.removingFirstLink(message.body)
                 if !rowText.isEmpty {
                     Text(rowText)
                         .font(.subheadline)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                         .lineLimit(2)
                 }
                 if let url = LinkDetector.firstURL(in: message.body) {
@@ -75,7 +75,7 @@ struct InboxRow: View {
                 }
             }
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -93,14 +93,14 @@ struct MessageDetailView: View {
                         .font(.title3)
                         .foregroundStyle(Theme.onAccent)
                         .frame(width: 44, height: 44)
-                        .background(Circle().fill(Theme.ember))
+                        .background(Circle().fill(Theme.accent))
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Refuge Team").font(.headline)
                         Text("from \(message.senderName) · \(message.date.formatted(date: .abbreviated, time: .shortened))")
-                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                            .font(.caption).foregroundStyle(Theme.secondaryText)
                     }
                 }
-                Text(message.title.themedCase).font(Theme.heading(26))
+                Text(message.title).font(Theme.heading(26))
                 let messageText = LinkDetector.removingLinks(message.body)
                 if !messageText.isEmpty {
                     Text(messageText)
@@ -113,7 +113,7 @@ struct MessageDetailView: View {
 
                 if store.isAdmin {
                     InfoRow(icon: "person.2.fill", text: "Sent to: \(message.audienceLabel)")
-                        .ruggedCard(fill: Theme.pineDeep)
+                        .cardStyle(fill: Theme.secondaryBackground)
                     Button(role: .destructive) { confirmDelete = true } label: {
                         Label("Delete for Everyone", systemImage: "trash")
                     }
@@ -122,7 +122,7 @@ struct MessageDetailView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { store.markRead(message) }
         .confirmationDialog("Delete this message for everyone?", isPresented: $confirmDelete, titleVisibility: .visible) {
@@ -244,7 +244,7 @@ struct ComposeTeamMessageView: View {
                             ProgressView()
                         } else if groups.isEmpty {
                             Text("No Season groups yet. A man joins his Season's group when he sets his Season in his profile.")
-                                .font(.footnote).foregroundStyle(Theme.canvasDim)
+                                .font(.footnote).foregroundStyle(Theme.secondaryText)
                         } else {
                             Picker("Season", selection: $groupID) {
                                 Text("Choose a Season").tag(String?.none)
@@ -256,9 +256,9 @@ struct ComposeTeamMessageView: View {
                     }
 
                     Text(recipientSummary)
-                        .font(.footnote).foregroundStyle(Theme.canvasDim)
+                        .font(.footnote).foregroundStyle(Theme.secondaryText)
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 if mode == .members {
                     Section {
@@ -271,21 +271,21 @@ struct ComposeTeamMessageView: View {
                                 HStack(spacing: 10) {
                                     AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 30)
                                     VStack(alignment: .leading) {
-                                        Text(member.fullName).foregroundStyle(Theme.canvas)
+                                        Text(member.fullName).foregroundStyle(Theme.text)
                                         if !member.locationText.isEmpty {
-                                            Text(member.locationText).font(.caption).foregroundStyle(Theme.canvasDim)
+                                            Text(member.locationText).font(.caption).foregroundStyle(Theme.secondaryText)
                                         }
                                     }
                                     Spacer()
                                     Image(systemName: selected.contains(member.id) ? "checkmark.circle.fill" : "circle")
-                                        .foregroundStyle(selected.contains(member.id) ? Theme.ember : Theme.canvasDim)
+                                        .foregroundStyle(selected.contains(member.id) ? Theme.accent : Theme.secondaryText)
                                 }
                             }
                         }
                     } header: {
                         Text("Members (\(selected.count) selected)")
                     }
-                    .listRowBackground(Theme.moss)
+                    .listRowBackground(Theme.card)
                 }
 
                 Section("Message") {
@@ -293,9 +293,9 @@ struct ComposeTeamMessageView: View {
                     TextField("Write your message…", text: $bodyText, axis: .vertical)
                         .lineLimit(6...16)
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
             }
-            .refugeScreen()
+            .appScreen()
             .navigationTitle("New Message")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -361,13 +361,13 @@ struct SentMessagesView: View {
                                         PatchBadge(text: message.audienceLabel, icon: message.audienceAll ? "globe" : "person.2.fill")
                                         Spacer()
                                         Text(message.date.formatted(date: .abbreviated, time: .shortened))
-                                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                                            .font(.caption).foregroundStyle(Theme.secondaryText)
                                     }
                                     Text(message.title).font(.headline)
-                                    Text(message.body).font(.subheadline).foregroundStyle(Theme.canvasDim).lineLimit(2)
-                                    Text("by \(message.senderName)").font(.caption2).foregroundStyle(Theme.stone)
+                                    Text(message.body).font(.subheadline).foregroundStyle(Theme.secondaryText).lineLimit(2)
+                                    Text("by \(message.senderName)").font(.caption2).foregroundStyle(Theme.tertiaryText)
                                 }
-                                .ruggedCard(padding: 14)
+                                .cardStyle(padding: 14)
                             }
                             .buttonStyle(.plain)
                         }
@@ -376,7 +376,7 @@ struct SentMessagesView: View {
                 }
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Sent Messages")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

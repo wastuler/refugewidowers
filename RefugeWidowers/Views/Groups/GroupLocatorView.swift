@@ -69,7 +69,7 @@ struct GroupLocatorView: View {
                 Map(position: $position, selection: $selectedID) {
                     ForEach(SeedData.groups) { group in
                         Marker(group.name, image: "RefugeMark", coordinate: group.coordinate)
-                            .tint(Theme.ember)
+                            .tint(Theme.accent)
                             .tag(group.id)
                     }
                     UserAnnotation()
@@ -78,10 +78,10 @@ struct GroupLocatorView: View {
                 .mapControls { MapCompass() }
                 .frame(height: 320)
                 .clipShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
-                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.canvas.opacity(0.15)))
+                .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Theme.text.opacity(0.15)))
 
                 if let searchError {
-                    Text(searchError).font(.caption).foregroundStyle(Theme.rust)
+                    Text(searchError).font(.caption).foregroundStyle(Theme.destructive)
                 }
 
                 SectionHeader(referencePoint == nil ? "All Groups" : "Nearest to \(searchPlaceName ?? "You")",
@@ -93,20 +93,20 @@ struct GroupLocatorView: View {
                 }
 
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("No Group Nearby?".themedCase).font(Theme.heading(18))
+                    Text("No Group Nearby?").font(Theme.heading(18))
                     Text("Many groups start with one man willing to host. Reach out and we'll help you get one going.")
-                        .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                        .font(.subheadline).foregroundStyle(Theme.secondaryText)
                     Link("Start a Group", destination: SeedData.Links.contact)
                         .buttonStyle(SecondaryButtonStyle())
                 }
-                .ruggedCard(fill: Theme.timber.opacity(0.45))
+                .cardStyle(fill: Theme.highlight.opacity(0.45))
 
                 Text("Groups shown are sample listings for this build.")
-                    .font(.caption2).foregroundStyle(Theme.stone)
+                    .font(.caption2).foregroundStyle(Theme.tertiaryText)
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Groups")
         .onChange(of: selectedID) { _, newValue in
             guard let newValue else { return }
@@ -126,7 +126,7 @@ struct GroupLocatorView: View {
     private var searchBar: some View {
         HStack(spacing: 10) {
             HStack {
-                Image(systemName: "magnifyingglass").foregroundStyle(Theme.canvasDim)
+                Image(systemName: "magnifyingglass").foregroundStyle(Theme.secondaryText)
                 TextField("City, state or ZIP", text: $searchText)
                     .textInputAutocapitalization(.words)
                     .submitLabel(.search)
@@ -137,11 +137,11 @@ struct GroupLocatorView: View {
                         searchPoint = nil
                         searchPlaceName = nil
                         searchError = nil
-                    } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.canvasDim) }
+                    } label: { Image(systemName: "xmark.circle.fill").foregroundStyle(Theme.secondaryText) }
                 }
             }
             .padding(12)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.moss))
+            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
 
             Button {
                 searchPoint = nil
@@ -152,7 +152,7 @@ struct GroupLocatorView: View {
                 Image(systemName: "location.fill")
                     .font(.headline)
                     .padding(12)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.ember))
+                    .background(RoundedRectangle(cornerRadius: 10).fill(Theme.accent))
                     .foregroundStyle(Theme.onAccent)
             }
             .accessibilityLabel("Use my location")
@@ -197,22 +197,22 @@ struct GroupRow: View {
                 .resizable()
                 .scaledToFit()
                 .frame(width: 30, height: 30)
-                .foregroundStyle(Theme.ember)
+                .foregroundStyle(Theme.accent)
                 .frame(width: 44, height: 44)
-                .background(Circle().fill(Theme.timber.opacity(0.5)))
+                .background(Circle().fill(Theme.highlight.opacity(0.5)))
             VStack(alignment: .leading, spacing: 3) {
                 Text(group.name).font(.headline)
-                Text("\(group.city), \(group.state)").font(.subheadline).foregroundStyle(Theme.canvasDim)
-                Text(group.meets).font(.caption).foregroundStyle(Theme.canvasDim)
+                Text("\(group.city), \(group.state)").font(.subheadline).foregroundStyle(Theme.secondaryText)
+                Text(group.meets).font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             if let reference {
                 Text(milesText(group.location.distance(from: reference)))
                     .font(Theme.label(13))
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.accent)
             }
         }
-        .ruggedCard(padding: 12)
+        .cardStyle(padding: 12)
     }
 }
 
@@ -234,20 +234,20 @@ struct GroupDetailSheet: View {
             VStack(alignment: .leading, spacing: 16) {
                 HStack {
                     PatchBadge(text: "Local Group", icon: "flame.fill")
-                    if group.isSample { PatchBadge(text: "Sample", color: Theme.stone) }
+                    if group.isSample { PatchBadge(text: "Sample", color: Theme.tertiaryText) }
                     Spacer()
                     if let reference {
-                        Text(milesText(group.location.distance(from: reference))).font(Theme.label(14)).foregroundStyle(Theme.ember)
+                        Text(milesText(group.location.distance(from: reference))).font(Theme.label(14)).foregroundStyle(Theme.accent)
                     }
                 }
-                Text(group.name.themedCase).font(Theme.heading(28))
+                Text(group.name).font(Theme.heading(28))
                 VStack(alignment: .leading, spacing: 10) {
                     InfoRow(icon: "mappin.and.ellipse", text: "\(group.venue) · \(group.city), \(group.state)")
                     InfoRow(icon: "clock.fill", text: group.meets)
                     InfoRow(icon: "person.fill", text: "Led by \(group.leader)")
                     InfoRow(icon: "scope", text: group.focus)
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 Link(destination: SeedData.Links.contact) { Label("Ask to Join", systemImage: "hand.wave.fill") }
                     .buttonStyle(PrimaryButtonStyle())
@@ -258,6 +258,6 @@ struct GroupDetailSheet: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
     }
 }

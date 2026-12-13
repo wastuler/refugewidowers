@@ -44,7 +44,7 @@ struct CommunityBoardView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Community")
         .navigationDestination(item: $openPost) { id in PostDetailView(postID: id) }
         .toolbar {
@@ -63,13 +63,13 @@ struct CommunityBoardView: View {
 
     private var profilePrompt: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Pull Up a Chair".themedCase).font(Theme.heading(20))
+            Text("Pull Up a Chair").font(Theme.heading(20))
             Text("Create a profile to post, reply and pray with your brothers. Reading is open to everyone.")
-                .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                .font(.subheadline).foregroundStyle(Theme.secondaryText)
             Button("Create Profile") { showProfileEditor = true }
                 .buttonStyle(PrimaryButtonStyle())
         }
-        .ruggedCard(fill: Theme.timber.opacity(0.5))
+        .cardStyle(fill: Theme.highlight.opacity(0.5))
     }
 }
 
@@ -96,7 +96,7 @@ struct PostCard: View {
                                 .lineLimit(1)
                             AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                             Text([post.authorLocation, DateText.relative(post.date)].filter { !$0.isEmpty }.joined(separator: " · "))
-                                .font(.caption).foregroundStyle(Theme.canvasDim)
+                                .font(.caption).foregroundStyle(Theme.secondaryText)
                                 .lineLimit(1)
                         }
                     }
@@ -111,7 +111,7 @@ struct PostCard: View {
             if !shownBody.isEmpty {
                 Text(shownBody)
                     .font(.subheadline)
-                    .foregroundStyle(Theme.canvas.opacity(0.85))
+                    .foregroundStyle(Theme.text.opacity(0.85))
                     .lineLimit(compact ? 2 : 4)
             }
             if let url = LinkDetector.firstURL(in: post.body) {
@@ -123,9 +123,9 @@ struct PostCard: View {
                 Label("\(post.replies.count)", systemImage: "bubble.left")
             }
             .font(.caption.weight(.semibold))
-            .foregroundStyle(Theme.canvasDim)
+            .foregroundStyle(Theme.secondaryText)
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -151,7 +151,7 @@ struct PostDetailView: View {
                 EmptyStateView(icon: "trash", title: "Post removed", message: "This post is no longer available.")
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showProfileEditor) { ProfileEditorView() }
     }
@@ -170,7 +170,7 @@ struct PostDetailView: View {
                                 AuthorTags(roles: store.roles(for: post.authorID), season: post.authorSeason)
                                 Text([post.authorLocation, post.date.formatted(date: .abbreviated, time: .shortened)]
                                         .filter { !$0.isEmpty }.joined(separator: " · "))
-                                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                                    .font(.caption).foregroundStyle(Theme.secondaryText)
                                     .lineLimit(1)
                             }
                         }
@@ -181,7 +181,7 @@ struct PostDetailView: View {
                 }
 
                 PatchBadge(text: post.category.title, icon: post.category.icon)
-                Text(post.title.themedCase).font(Theme.heading(26))
+                Text(post.title).font(Theme.heading(26))
                 let detailBody = LinkDetector.removingLinks(post.body)
                 if !detailBody.isEmpty {
                     Text(detailBody)
@@ -203,7 +203,7 @@ struct PostDetailView: View {
                 SectionHeader("Replies (\(post.replies.count))")
                 if post.replies.isEmpty {
                     Text("No replies yet. Be the brother who answers.")
-                        .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                        .font(.subheadline).foregroundStyle(Theme.secondaryText)
                 }
                 ForEach(post.replies) { reply in
                     HStack(alignment: .top, spacing: 10) {
@@ -219,7 +219,7 @@ struct PostDetailView: View {
                                 }
                                 RoleTags(roles: store.roles(for: reply.authorID))
                                 Spacer()
-                                Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.canvasDim)
+                                Text(DateText.relative(reply.date)).font(.caption2).foregroundStyle(Theme.secondaryText)
                             }
                             let replyText = LinkDetector.removingFirstLink(reply.body)
                             if !replyText.isEmpty {
@@ -230,7 +230,7 @@ struct PostDetailView: View {
                             }
                         }
                     }
-                    .ruggedCard(padding: 12)
+                    .cardStyle(padding: 12)
                     .contextMenu {
                         if store.canModerate(reply.authorID) {
                             Button("Delete Reply", systemImage: "trash", role: .destructive) {
@@ -254,7 +254,7 @@ struct PostDetailView: View {
                         .lineLimit(1...5)
                         .focused($replyFocused)
                         .padding(10)
-                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.moss))
+                        .background(RoundedRectangle(cornerRadius: 10).fill(Theme.card))
                     Button {
                         store.reply(to: post.id, body: replyText)
                         replyText = ""
@@ -263,7 +263,7 @@ struct PostDetailView: View {
                         Image(systemName: "paperplane.fill")
                             .font(.title3)
                             .padding(10)
-                            .background(Circle().fill(Theme.ember))
+                            .background(Circle().fill(Theme.accent))
                             .foregroundStyle(Theme.onAccent)
                     }
                     .disabled(replyText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
@@ -275,7 +275,7 @@ struct PostDetailView: View {
         }
         .padding(.horizontal)
         .padding(.vertical, 10)
-        .background(Theme.pineDeep)
+        .background(Theme.secondaryBackground)
     }
 
     private func moderationMenu(_ post: CommunityPost) -> some View {
@@ -338,30 +338,30 @@ struct NewPostView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section("Post") {
                     TextField("Title", text: $title)
                     TextField("What's on your heart?", text: $bodyText, axis: .vertical)
                         .lineLimit(6...14)
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 if store.isAdmin {
                     Section {
                         Toggle("Post as Refuge Team (announcement)", isOn: $postAsTeam)
                     }
-                    .listRowBackground(Theme.moss)
+                    .listRowBackground(Theme.card)
                 }
 
                 Section {
                     Text("Posting as \(postAsTeam ? SystemAuthor.name : (store.profile?.fullName ?? "")) · Keep it honest, kind and confidential.")
                         .font(.footnote)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .listRowBackground(Color.clear)
             }
-            .refugeScreen()
+            .appScreen()
             .navigationTitle("New Post")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
@@ -391,7 +391,7 @@ struct SeasonTag: View {
             .padding(.horizontal, 6)
             .padding(.vertical, 2)
             .foregroundStyle(Theme.onAccent)
-            .background(Capsule().fill(Theme.ember))
+            .background(Capsule().fill(Theme.accent))
             .accessibilityLabel(RetreatSeason.label(season))
     }
 }

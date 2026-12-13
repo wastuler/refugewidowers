@@ -72,7 +72,7 @@ struct MediaView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Media")
         .toolbar {
             if store.isAdmin {
@@ -104,21 +104,21 @@ struct MediaCard: View {
                     if let s = item.season { SeasonTag(season: s) }
                     Spacer()
                     if item.kind == .album {
-                        Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                        Image(systemName: "arrow.up.right").font(.caption).foregroundStyle(Theme.secondaryText)
                     }
                 }
                 Text(item.title).font(.headline)
                 if !item.details.isEmpty {
-                    Text(item.details).font(.subheadline).foregroundStyle(Theme.canvasDim).lineLimit(2)
+                    Text(item.details).font(.subheadline).foregroundStyle(Theme.secondaryText).lineLimit(2)
                 }
                 Text(item.date.formatted(date: .abbreviated, time: .omitted))
-                    .font(.caption).foregroundStyle(Theme.stone)
+                    .font(.caption).foregroundStyle(Theme.tertiaryText)
             }
             .padding(14)
         }
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.moss))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(Theme.card))
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.canvas.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Theme.text.opacity(0.12)))
     }
 
     @ViewBuilder
@@ -129,7 +129,7 @@ struct MediaCard: View {
                     if let image = phase.image {
                         image.resizable().scaledToFill()
                     } else {
-                        Theme.pineDeep
+                        Theme.secondaryBackground
                     }
                 }
                 Image(systemName: "play.circle.fill")
@@ -141,11 +141,11 @@ struct MediaCard: View {
             Image(uiImage: cover).resizable().scaledToFill()
         } else {
             ZStack {
-                LinearGradient(colors: [Theme.timber.opacity(0.6), Theme.pineDeep],
+                LinearGradient(colors: [Theme.highlight.opacity(0.6), Theme.secondaryBackground],
                                startPoint: .topLeading, endPoint: .bottomTrailing)
                 Image(systemName: item.kind.icon)
                     .font(.system(size: 44))
-                    .foregroundStyle(Theme.canvas.opacity(0.8))
+                    .foregroundStyle(Theme.text.opacity(0.8))
             }
         }
     }
@@ -170,12 +170,12 @@ struct VideoPlayerSheet: View {
                         PatchBadge(text: "Video", icon: "play.rectangle.fill")
                         if let s = item.season { SeasonTag(season: s) }
                     }
-                    Text(item.title.themedCase).font(Theme.heading(24))
+                    Text(item.title).font(Theme.heading(24))
                     if !item.details.isEmpty {
                         Text(item.details).font(Theme.reading)
                     }
                     Text("Shared by \(item.addedByName) · \(item.date.formatted(date: .abbreviated, time: .omitted))")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
 
                     if let link = item.link {
                         HStack(spacing: 12) {
@@ -188,7 +188,7 @@ struct VideoPlayerSheet: View {
                 }
                 .padding()
             }
-            .refugeScreen()
+            .appScreen()
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) { Button("Done") { dismiss() } }
@@ -274,7 +274,7 @@ struct AddMediaView: View {
                     }
                     .pickerStyle(.segmented)
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section {
                     TextField(kind == .video ? "YouTube link" : "Album link (Google Photos, iCloud, etc.)", text: $url)
@@ -283,7 +283,7 @@ struct AddMediaView: View {
                         .autocorrectionDisabled()
                         .onChange(of: url) { _, _ in Task { await autofillTitle() } }
                     if let urlProblem {
-                        Text(urlProblem).font(.caption).foregroundStyle(Theme.rust)
+                        Text(urlProblem).font(.caption).foregroundStyle(Theme.destructive)
                     }
                     if kind == .video, let id = videoID {
                         AsyncImage(url: URL(string: "https://img.youtube.com/vi/\(id)/hqdefault.jpg")) { phase in
@@ -295,7 +295,7 @@ struct AddMediaView: View {
                 } header: {
                     Text("Link")
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section("Details") {
                     HStack {
@@ -311,7 +311,7 @@ struct AddMediaView: View {
                         }
                     }
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 if kind == .album {
                     Section {
@@ -321,24 +321,24 @@ struct AddMediaView: View {
                                     if let cover, let image = UIImage(data: cover) {
                                         Image(uiImage: image).resizable().scaledToFill()
                                     } else {
-                                        Image(systemName: "photo.badge.plus").font(.title2).foregroundStyle(Theme.ember)
+                                        Image(systemName: "photo.badge.plus").font(.title2).foregroundStyle(Theme.accent)
                                     }
                                 }
                                 .frame(width: 64, height: 48)
-                                .background(Theme.mossLight.opacity(0.4))
+                                .background(Theme.fill.opacity(0.4))
                                 .clipShape(RoundedRectangle(cornerRadius: 8))
                                 Text(cover == nil ? "Choose a cover photo (optional)" : "Change cover photo")
-                                    .foregroundStyle(Theme.canvas)
+                                    .foregroundStyle(Theme.text)
                             }
                         }
                         .buttonStyle(.plain)
                     } header: {
                         Text("Cover")
                     }
-                    .listRowBackground(Theme.moss)
+                    .listRowBackground(Theme.card)
                 }
             }
-            .refugeScreen()
+            .appScreen()
             .navigationTitle("Add Media")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

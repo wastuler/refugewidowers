@@ -51,7 +51,7 @@ struct EventsListView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Events")
     }
 }
@@ -66,12 +66,12 @@ struct FeatureLink<Destination: View>: View {
             destination()
         } label: {
             HStack {
-                Image(systemName: icon).foregroundStyle(Theme.ember)
-                Text(title.themedCase).font(Theme.heading(17))
+                Image(systemName: icon).foregroundStyle(Theme.accent)
+                Text(title).font(Theme.heading(17))
                 Spacer()
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
             }
-            .ruggedCard(padding: 14, fill: Theme.timber.opacity(0.5))
+            .cardStyle(padding: 14, fill: Theme.highlight.opacity(0.5))
         }
         .buttonStyle(.plain)
     }
@@ -87,21 +87,21 @@ struct EventRow: View {
             VStack(alignment: .leading, spacing: 5) {
                 HStack(spacing: 6) {
                     PatchBadge(text: event.kind.title, icon: event.kind.icon)
-                    if event.isSample { PatchBadge(text: "Sample", color: Theme.stone) }
-                    if store.isGoing(event.id) { PatchBadge(text: "Going", icon: "checkmark", color: Theme.canvas) }
+                    if event.isSample { PatchBadge(text: "Sample", color: Theme.tertiaryText) }
+                    if store.isGoing(event.id) { PatchBadge(text: "Going", icon: "checkmark", color: Theme.text) }
                 }
                 Text(event.title).font(.headline)
                 Text(event.summary)
                     .font(.subheadline)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
                     .lineLimit(2)
                 Label(event.city, systemImage: "mappin.and.ellipse")
                     .font(.caption)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             Spacer(minLength: 0)
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -119,14 +119,14 @@ struct EventDetailView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
-                RidgelineHeader(height: 150, icon: event.kind.icon)
+                BannerHeader(height: 150, icon: event.kind.icon)
 
                 VStack(alignment: .leading, spacing: 8) {
                     HStack {
                         PatchBadge(text: event.kind.title, icon: event.kind.icon)
-                        if event.isSample { PatchBadge(text: "Sample", color: Theme.stone) }
+                        if event.isSample { PatchBadge(text: "Sample", color: Theme.tertiaryText) }
                     }
-                    Text(event.title.themedCase).font(Theme.heading(30))
+                    Text(event.title).font(Theme.heading(30))
                 }
 
                 VStack(alignment: .leading, spacing: 10) {
@@ -136,11 +136,11 @@ struct EventDetailView: View {
                     }
                     InfoRow(icon: "mappin.and.ellipse", text: "\(event.venue) · \(event.city)")
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 Text(event.details)
                     .font(Theme.reading)
-                    .foregroundStyle(Theme.canvas)
+                    .foregroundStyle(Theme.text)
 
                 if let retreatID = event.linkedRetreatID, let retreat = SeedData.retreat(id: retreatID) {
                     NavigationLink("View Retreat Details") { RetreatDetailView(retreat: retreat) }
@@ -174,7 +174,7 @@ struct EventDetailView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -189,8 +189,8 @@ struct RetreatsListView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ZStack(alignment: .bottomLeading) {
-                    RidgelineHeader(height: 170)
-                    Text("Signature Retreats".themedCase)
+                    BannerHeader(height: 170)
+                    Text("Signature Retreats")
                         .font(Theme.heading(28))
                         .padding(16)
                 }
@@ -219,7 +219,7 @@ struct RetreatsListView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Retreats")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -233,20 +233,20 @@ struct RetreatCard: View {
         HStack(spacing: 14) {
             DateStamp(date: retreat.start)
             VStack(alignment: .leading, spacing: 5) {
-                Text("\(retreat.title) · \(retreat.season)".themedCase).font(Theme.heading(18))
-                Text(DateText.range(retreat.start, retreat.end)).font(.subheadline).foregroundStyle(Theme.canvasDim)
+                Text("\(retreat.title) · \(retreat.season)").font(Theme.heading(18))
+                Text(DateText.range(retreat.start, retreat.end)).font(.subheadline).foregroundStyle(Theme.secondaryText)
                 HStack(spacing: 6) {
                     Label("\(retreat.venue), \(retreat.region)", systemImage: "mappin.and.ellipse")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 if store.isUnlocked(retreat) {
-                    PatchBadge(text: "Refuge unlocked", icon: "lock.open.fill", color: Theme.canvas)
+                    PatchBadge(text: "Refuge unlocked", icon: "lock.open.fill", color: Theme.text)
                 }
             }
             Spacer(minLength: 0)
-            Image(systemName: "chevron.right").foregroundStyle(Theme.canvasDim)
+            Image(systemName: "chevron.right").foregroundStyle(Theme.secondaryText)
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -258,12 +258,12 @@ struct RetreatDetailView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ZStack(alignment: .bottomLeading) {
-                    RidgelineHeader(height: 200)
+                    BannerHeader(height: 200)
                     VStack(alignment: .leading, spacing: 4) {
                         PatchBadge(text: retreat.isPast ? "Completed" : "\(DateText.daysUntil(retreat.start)) days out",
-                                   icon: RetreatSeason.icon, color: Theme.canvas)
-                        Text("\(retreat.title)".themedCase).font(Theme.heading(34))
-                        Text(retreat.season.themedCase).font(Theme.label(14)).foregroundStyle(Theme.ember)
+                                   icon: RetreatSeason.icon, color: Theme.text)
+                        Text("\(retreat.title)").font(Theme.heading(34))
+                        Text(retreat.season).font(Theme.label(14)).foregroundStyle(Theme.accent)
                     }
                     .padding(16)
                 }
@@ -274,7 +274,7 @@ struct RetreatDetailView: View {
                     InfoRow(icon: "person.fill.checkmark", text: retreat.whoFor)
                     InfoRow(icon: "gift.fill", text: "Guest spots sponsored by ministry partners")
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 Text(retreat.summary).font(Theme.reading)
 
@@ -282,13 +282,13 @@ struct RetreatDetailView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     ForEach(retreat.focuses, id: \.self) { focus in
                         HStack(alignment: .top, spacing: 10) {
-                            Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.ember)
+                            Image(systemName: "checkmark.seal.fill").foregroundStyle(Theme.accent)
                             Text(focus)
                         }
                         .font(.subheadline)
                     }
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 NavigationLink {
                     RetreatSpaceView(retreat: retreat)
@@ -296,16 +296,16 @@ struct RetreatDetailView: View {
                     HStack(spacing: 14) {
                         Image(systemName: store.isUnlocked(retreat) ? "lock.open.fill" : "lock.fill")
                             .font(.title2)
-                            .foregroundStyle(Theme.ember)
+                            .foregroundStyle(Theme.accent)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Retreat Refuge".themedCase).font(Theme.heading(19))
+                            Text("Retreat Refuge").font(Theme.heading(19))
                             Text("Private photos, highlights & messages for attendees")
-                                .font(.caption).foregroundStyle(Theme.canvasDim)
+                                .font(.caption).foregroundStyle(Theme.secondaryText)
                         }
                         Spacer()
-                        Image(systemName: "chevron.right").foregroundStyle(Theme.canvasDim)
+                        Image(systemName: "chevron.right").foregroundStyle(Theme.secondaryText)
                     }
-                    .ruggedCard(fill: Theme.timber.opacity(0.55))
+                    .cardStyle(fill: Theme.highlight.opacity(0.55))
                 }
                 .buttonStyle(.plain)
 
@@ -326,7 +326,7 @@ struct RetreatDetailView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -341,11 +341,11 @@ struct ConferenceView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 18) {
                 ZStack(alignment: .bottomLeading) {
-                    RidgelineHeader(height: 220)
+                    BannerHeader(height: 220)
                     VStack(alignment: .leading, spacing: 4) {
-                        Text("National".themedCase).font(Theme.heading(20)).foregroundStyle(Theme.ember)
-                        Text("Conference".themedCase).font(Theme.heading(40))
-                        Text(DateText.range(info.start, info.end).themedCase).font(Theme.label(15))
+                        Text("National").font(Theme.heading(20)).foregroundStyle(Theme.accent)
+                        Text("Conference").font(Theme.heading(40))
+                        Text(DateText.range(info.start, info.end)).font(Theme.label(15))
                     }
                     .padding(16)
                 }
@@ -361,18 +361,18 @@ struct ConferenceView: View {
                 LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)], spacing: 12) {
                     ForEach(info.pillars) { pillar in
                         VStack(alignment: .leading, spacing: 8) {
-                            Image(systemName: pillar.icon).font(.title2).foregroundStyle(Theme.ember)
-                            Text(pillar.title.themedCase).font(Theme.heading(17))
-                            Text(pillar.detail).font(.caption).foregroundStyle(Theme.canvasDim)
+                            Image(systemName: pillar.icon).font(.title2).foregroundStyle(Theme.accent)
+                            Text(pillar.title).font(Theme.heading(17))
+                            Text(pillar.detail).font(.caption).foregroundStyle(Theme.secondaryText)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         .frame(maxHeight: .infinity, alignment: .top)
-                        .ruggedCard(padding: 14)
+                        .cardStyle(padding: 14)
                     }
                 }
 
                 InfoRow(icon: "info.circle.fill", text: info.venueNote)
-                    .ruggedCard(fill: Theme.pineDeep)
+                    .cardStyle(fill: Theme.secondaryBackground)
 
                 Button {
                     store.toggleRSVP(SeedData.conferenceEventID)
@@ -387,17 +387,17 @@ struct ConferenceView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationBarTitleDisplayMode(.inline)
     }
 
     private func countdownBlock(value: Int, label: String) -> some View {
         VStack(spacing: 2) {
-            Text("\(value)").font(Theme.heading(30)).foregroundStyle(Theme.ember)
-            Text(label.themedCase).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+            Text("\(value)").font(Theme.heading(30)).foregroundStyle(Theme.accent)
+            Text(label).font(Theme.label(10)).foregroundStyle(Theme.secondaryText)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .ruggedCard(padding: 12)
+        .cardStyle(padding: 12)
     }
 }

@@ -43,7 +43,7 @@ struct AppInfoView: View {
                 VStack(alignment: .leading, spacing: 10) {
                     Text("To make this account the first admin, copy the Member ID and create a document with that ID in the Firestore **admins** collection. After that, admins can promote other members from the Admin Console.")
                         .font(.footnote)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                     if let id = store.profile?.id {
                         Button {
                             UIPasteboard.general.string = id
@@ -63,7 +63,7 @@ struct AppInfoView: View {
                     }
                     #endif
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 Button {
                     UIPasteboard.general.string = info.summary(store: store)
@@ -76,13 +76,13 @@ struct AppInfoView: View {
 
                 Text("© \(info.year) Renewed Joy Studios · Built for Refuge Widowers")
                     .font(.caption)
-                    .foregroundStyle(Theme.stone)
+                    .foregroundStyle(Theme.tertiaryText)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 4)
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("About This App")
         .navigationBarTitleDisplayMode(.inline)
     }
@@ -94,16 +94,16 @@ struct AppInfoView: View {
                 .frame(width: 72, height: 72)
                 .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .strokeBorder(Theme.canvas.opacity(0.15)))
+                    .strokeBorder(Theme.text.opacity(0.15)))
             VStack(alignment: .leading, spacing: 4) {
-                Text(info.displayName.themedCase).font(Theme.heading(26))
+                Text(info.displayName).font(Theme.heading(26))
                 Text("Version \(info.version) (\(info.build))")
                     .font(.subheadline)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             Spacer(minLength: 0)
         }
-        .ruggedCard()
+        .cardStyle()
     }
 }
 
@@ -116,7 +116,7 @@ struct InfoTable: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
                 HStack(alignment: .firstTextBaseline) {
                     Text(row.0)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                     Spacer(minLength: 16)
                     Text(row.1)
                         .multilineTextAlignment(.trailing)
@@ -125,11 +125,11 @@ struct InfoTable: View {
                 .font(.subheadline)
                 .padding(.vertical, 10)
                 if index < rows.count - 1 {
-                    Divider().overlay(Theme.canvas.opacity(0.1))
+                    Divider().overlay(Theme.text.opacity(0.1))
                 }
             }
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 

@@ -59,7 +59,7 @@ struct RetreatApplicationView: View {
             } footer: {
                 Text("In honor of your service, we'd love to know if you've served. Occupation and service are shown on your profile.")
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section("Contact") {
                 TextField("Email", text: $app.email)
@@ -82,7 +82,7 @@ struct RetreatApplicationView: View {
                         .keyboardType(.numbersAndPunctuation)
                 }
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section {
                 TextField("Wife's name", text: $app.wifeName)
@@ -95,7 +95,7 @@ struct RetreatApplicationView: View {
             } footer: {
                 Text("Summarize the story of you and your wife's life and the circumstances of her passing – whatever will help us get to know you and what you're looking for. This isn't about reliving the pain, but about honoring your favorite person.")
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section("Your Children") {
                 Stepper("Number of children: \(app.numberOfChildren ?? 0)",
@@ -107,7 +107,7 @@ struct RetreatApplicationView: View {
                                 limit: RetreatApplication.textLimit, minLines: 3)
                 YesNoPicker(title: "Have you remarried?", value: $app.hasRemarried)
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section("Faith") {
                 TextField("Where do you attend church?", text: $church)
@@ -116,7 +116,7 @@ struct RetreatApplicationView: View {
                 LimitedTextArea(prompt: "How did you hear about us?", text: $app.howDidYouHear,
                                 limit: RetreatApplication.textLimit, minLines: 2)
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section {
                 photoRow(title: "Portrait of just you", caption: "Shown on your profile so brothers recognize you – we prefer faces over name tags.",
@@ -126,7 +126,7 @@ struct RetreatApplicationView: View {
             } header: {
                 Text("Photos")
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section {
                 Picker("Hoodie size", selection: $app.hoodieSize) {
@@ -147,7 +147,7 @@ struct RetreatApplicationView: View {
             } footer: {
                 Text("If we move forward together, this saves you filling out more forms before the retreat.")
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             Section("Emergency Contact") {
                 TextField("Full name", text: $app.emergencyName)
@@ -155,11 +155,11 @@ struct RetreatApplicationView: View {
                 TextField("Phone number", text: $app.emergencyPhone)
                     .keyboardType(.phonePad)
             }
-            .listRowBackground(Theme.moss)
+            .listRowBackground(Theme.card)
 
             submitSection
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Retreat Application")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -186,18 +186,18 @@ struct RetreatApplicationView: View {
     private var introSection: some View {
         Section {
             VStack(alignment: .leading, spacing: 8) {
-                Text("REFUGE Retreat Application".themedCase)
+                Text("REFUGE Retreat Application")
                     .font(Theme.heading(22))
                 Text("For widowers with children still in the home who refuse to waste their pain. We're not here to tell you it's going to be ok – we want to walk with you until you can say it yourself.")
                     .font(.subheadline)
                 Label("Held in the strictest confidence. Only you and the Refuge team can see your answers, except the items marked as shown on your profile.",
                       systemImage: "lock.fill")
                     .font(.caption)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
             }
             .padding(.vertical, 4)
         }
-        .listRowBackground(Theme.timber.opacity(0.45))
+        .listRowBackground(Theme.highlight.opacity(0.45))
     }
 
     private var progressSection: some View {
@@ -213,7 +213,7 @@ struct RetreatApplicationView: View {
                     }
                 }
                 ProgressView(value: Double(completed), total: Double(RetreatApplication.requiredCount))
-                    .tint(Theme.ember)
+                    .tint(Theme.accent)
                 if !missing.isEmpty {
                     Button(showMissing ? "Hide what's left" : "Show what's left") {
                         withAnimation { showMissing.toggle() }
@@ -222,13 +222,13 @@ struct RetreatApplicationView: View {
                     if showMissing {
                         Text(missing.joined(separator: " · "))
                             .font(.caption)
-                            .foregroundStyle(Theme.canvasDim)
+                            .foregroundStyle(Theme.secondaryText)
                     }
                 }
             }
             .padding(.vertical, 4)
         }
-        .listRowBackground(Theme.moss)
+        .listRowBackground(Theme.card)
     }
 
     private var submitSection: some View {
@@ -245,12 +245,12 @@ struct RetreatApplicationView: View {
             if let savedNote {
                 Text(savedNote)
                     .font(.caption)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity)
             } else if !missing.isEmpty {
                 Text("Finish the required items to submit. Tap Save any time to keep a draft.")
                     .font(.caption)
-                    .foregroundStyle(Theme.canvasDim)
+                    .foregroundStyle(Theme.secondaryText)
                     .frame(maxWidth: .infinity)
             }
         }
@@ -264,9 +264,9 @@ struct RetreatApplicationView: View {
                 app.wifeDateOfPassing = Calendar.current.startOfDay(for: .now)
             } label: {
                 HStack {
-                    Text("Date of wife's passing").foregroundStyle(Theme.canvas)
+                    Text("Date of wife's passing").foregroundStyle(Theme.text)
                     Spacer()
-                    Text("Select").foregroundStyle(Theme.ember)
+                    Text("Select").foregroundStyle(Theme.accent)
                 }
             }
         } else {
@@ -287,16 +287,16 @@ struct RetreatApplicationView: View {
                     } else {
                         Image(systemName: "photo.badge.plus")
                             .font(.title2)
-                            .foregroundStyle(Theme.ember)
+                            .foregroundStyle(Theme.accent)
                     }
                 }
                 .frame(width: 64, height: 64)
-                .background(Theme.mossLight.opacity(0.4))
+                .background(Theme.fill.opacity(0.4))
                 .clipShape(RoundedRectangle(cornerRadius: 10))
 
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(title).foregroundStyle(Theme.canvas)
-                    Text(caption).font(.caption).foregroundStyle(Theme.canvasDim)
+                    Text(title).foregroundStyle(Theme.text)
+                    Text(caption).font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 Spacer(minLength: 0)
             }
@@ -389,7 +389,7 @@ struct LimitedTextArea: View {
                 }
             Text("\(text.count)/\(limit)")
                 .font(.caption2)
-                .foregroundStyle(Theme.stone)
+                .foregroundStyle(Theme.tertiaryText)
         }
     }
 }

@@ -1,106 +1,55 @@
 import SwiftUI
 import UIKit
 
-/// The app's style sheet: every color and type decision the views use.
-/// Standard iOS only – Apple semantic colors and San Francisco type, following the
-/// device's Light/Dark Mode, Dynamic Type and Increase Contrast settings.
-struct StyleSheet {
-    // Surfaces
-    let pineDeep: Color     // bars, composers, deepest cards
-    let pine: Color         // screen background
-    let moss: Color         // card fill, fields, unselected chips
-    let mossLight: Color    // secondary decorative fill
-    let timber: Color       // featured / highlighted card tint
-    // Text
-    let canvas: Color       // primary text
-    let canvasDim: Color    // secondary text
-    let stone: Color        // tertiary text
-    // Accents
-    let ember: Color        // accent and buttons
-    let onAccent: Color     // text and icons drawn on the accent color
-    let rust: Color         // errors / destructive
-
-    // Type and decoration
-    let headingWeight: Font.Weight
-    let headingScale: CGFloat
-    let condensed: Bool
-    let uppercaseHeadings: Bool
-    let readingDesign: Font.Design
-    let decorativeBackgrounds: Bool   // topo lines + ridgeline headers
-    let colorScheme: ColorScheme?     // nil = follow the device
-
-    /// System: Apple's semantic colors and San Francisco type. Adapts to Light/Dark Mode
-    /// and Increase Contrast automatically.
-    static let system = StyleSheet(
-        pineDeep:  Color(.secondarySystemBackground),
-        pine:      Color(.systemGroupedBackground),
-        moss:      Color(.secondarySystemGroupedBackground),
-        mossLight: Color(.tertiarySystemFill),
-        timber:    Color(.systemBlue).opacity(0.3),
-        canvas:    Color(.label),
-        canvasDim: Color(.secondaryLabel),
-        stone:     Color(.tertiaryLabel),
-        ember:     Color(.systemBlue),
-        onAccent:  .white,
-        rust:      Color(.systemRed),
-        headingWeight: .bold,
-        headingScale: 0.82,
-        condensed: false,
-        uppercaseHeadings: false,
-        readingDesign: .default,
-        decorativeBackgrounds: false,
-        colorScheme: nil)
-}
-
-/// Global access to the style sheet.
+/// App-wide colors and fonts: Apple's standard system colors and San Francisco type.
+/// Everything adapts to Light/Dark Mode, Dynamic Type and Increase Contrast.
 enum Theme {
-    static let sheet = StyleSheet.system
-    /// Always true: the app uses the standard iOS look.
-    static let isSystem = true
+    // MARK: Surfaces
+    /// Screen background.
+    static let background = Color(.systemGroupedBackground)
+    /// Cards, text fields, unselected chips.
+    static let card = Color(.secondarySystemGroupedBackground)
+    /// Bars, composers and inset panels.
+    static let secondaryBackground = Color(.secondarySystemBackground)
+    /// Placeholder fills behind images.
+    static let fill = Color(.tertiarySystemFill)
+    /// Tint for featured cards and date stamps.
+    static let highlight = Color(.systemBlue).opacity(0.3)
 
-    static var pineDeep: Color  { sheet.pineDeep }
-    static var pine: Color      { sheet.pine }
-    static var moss: Color      { sheet.moss }
-    static var mossLight: Color { sheet.mossLight }
-    static var timber: Color    { sheet.timber }
-    static var canvas: Color    { sheet.canvas }
-    static var canvasDim: Color { sheet.canvasDim }
-    static var stone: Color     { sheet.stone }
-    static var ember: Color     { sheet.ember }
-    static var onAccent: Color  { sheet.onAccent }
-    static var rust: Color      { sheet.rust }
+    // MARK: Text
+    static let text = Color(.label)
+    static let secondaryText = Color(.secondaryLabel)
+    static let tertiaryText = Color(.tertiaryLabel)
 
-    /// Display headings: San Francisco bold.
+    // MARK: Accent
+    static let accent = Color(.systemBlue)
+    /// Text and icons drawn on the accent color.
+    static let onAccent = Color.white
+    static let destructive = Color(.systemRed)
+
+    // MARK: Type (all scale with Dynamic Type)
+
+    /// Bold headings. `size` picks the nearest text style.
     static func heading(_ size: CGFloat) -> Font {
-        let font = Font.system(size: size * sheet.headingScale, weight: sheet.headingWeight)
-        return sheet.condensed ? font.width(.condensed) : font
+        switch size {
+        case 32...: .title.bold()
+        case 26..<32: .title2.bold()
+        case 20..<26: .title3.bold()
+        default: .headline
+        }
     }
 
-    /// Small labels, badges and buttons.
+    /// Small semibold labels, badges and button titles.
     static func label(_ size: CGFloat = 12) -> Font {
-        sheet.condensed
-            ? .system(size: size, weight: .bold).width(.condensed)
-            : .system(size: size + 1, weight: .semibold)
+        switch size {
+        case 15...: .subheadline.weight(.semibold)
+        case 12..<15: .caption.weight(.semibold)
+        default: .caption2.weight(.semibold)
+        }
     }
 
-    /// Long-form reading text (blog, scripture).
-    static var reading: Font { .system(.body, design: sheet.readingDesign) }
-
-    /// Letter spacing for labels; none in the system look.
-    static func tracking(_ value: CGFloat) -> CGFloat { sheet.uppercaseHeadings ? value : 0 }
-
-    /// Text case for headings (normal case in the standard iOS look).
-    static var textCase: Text.Case? { sheet.uppercaseHeadings ? .uppercase : nil }
-}
-
-extension Color {
-    init(hex: UInt32, opacity: Double = 1) {
-        self.init(.sRGB,
-                  red: Double((hex >> 16) & 0xFF) / 255,
-                  green: Double((hex >> 8) & 0xFF) / 255,
-                  blue: Double(hex & 0xFF) / 255,
-                  opacity: opacity)
-    }
+    /// Long-form reading text (blog posts, stories, scripture).
+    static let reading = Font.body
 }
 
 extension Date {

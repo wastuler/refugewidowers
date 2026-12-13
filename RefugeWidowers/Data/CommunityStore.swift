@@ -781,19 +781,39 @@ final class CommunityStore {
         media = snap.media ?? []
     }
 
+    @ObservationIgnored private var pendingSave: Task<Void, Never>?
+
+    /// Called on every change. Bursts of changes (a listener delivering many posts,
+    /// several taps in a row) are combined into one write a moment later.
     private func save() {
         guard !isLoading else { return }
+        pendingSave?.cancel()
+        pendingSave = Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            self?.saveNow()
+        }
+    }
+
+    /// Writes immediately (also used when the app moves to the background).
+    func saveNow() {
+        guard !isLoading else { return }
+        pendingSave?.cancel()
+        pendingSave = nil
         let snap = Snapshot(profile: profile, posts: posts, spaces: spaces,
                             unlockedRetreats: unlockedRetreats, rsvps: rsvps,
                             blockedAuthors: blockedAuthors, hiddenPostIDs: hiddenPostIDs,
                             application: application,
                             inbox: inbox, readMessageIDs: readMessageIDs,
                             localRoles: localRoles, media: media)
-        do {
-            let data = try JSONEncoder().encode(snap)
-            try data.write(to: Self.storeURL, options: [.atomic, .completeFileProtection])
-        } catch {
-            print("Store save failed: \(error)")
+        guard let data = try? JSONEncoder().encode(snap) else { return }
+        let url = Self.storeURL
+        Task.detached(priority: .utility) {
+            do {
+                try data.write(to: url, options: [.atomic, .completeFileProtection])
+            } catch {
+                print("Store save failed: \(error)")
+            }
         }
     }
 
@@ -805,11 +825,11 @@ final class CommunityStore {
     static func teamAvatar() -> Data? {
         if let cached = teamAvatarCache { return cached }
         guard let mark = UIImage(named: "RefugeMark")?
-                .withTintColor(UIColor(Theme.isSystem ? .white : Theme.ember), renderingMode: .alwaysOriginal)
+                .withTintColor(UIColor.white, renderingMode: .alwaysOriginal)
         else { return nil }
         let size = CGSize(width: 120, height: 120)
         let image = UIGraphicsImageRenderer(size: size).image { ctx in
-            UIColor(Theme.isSystem ? Theme.ember : Theme.pineDeep).setFill()
+            UIColor(Theme.accent).setFill()
             ctx.fill(CGRect(origin: .zero, size: size))
             mark.draw(in: CGRect(x: 16, y: 16, width: 88, height: 88))
         }

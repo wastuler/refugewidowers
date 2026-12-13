@@ -17,16 +17,16 @@ struct ProfileView: View {
                     Button { showEditor = true } label: {
                         HStack(spacing: 12) {
                             Image(systemName: "person.text.rectangle.fill")
-                                .font(.title3).foregroundStyle(Theme.ember)
+                                .font(.title3).foregroundStyle(Theme.accent)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Add your last name".themedCase).font(Theme.label(14))
+                                Text("Add your last name").font(Theme.label(14))
                                 Text("So brothers with the same first name can tell you apart.")
-                                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                                    .font(.caption).foregroundStyle(Theme.secondaryText)
                             }
                             Spacer()
-                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
                         }
-                        .ruggedCard(padding: 12, fill: Theme.timber.opacity(0.45))
+                        .cardStyle(padding: 12, fill: Theme.highlight.opacity(0.45))
                     }
                     .buttonStyle(.plain)
                 }
@@ -52,7 +52,7 @@ struct ProfileView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -78,10 +78,10 @@ struct ProfileView: View {
         VStack(spacing: 14) {
             AvatarView(name: profile.fullName, imageData: profile.avatarData, size: 104)
             VStack(spacing: 4) {
-                Text(profile.fullName.themedCase).font(Theme.heading(28))
+                Text(profile.fullName).font(Theme.heading(28))
                 if !profile.locationText.isEmpty {
                     Label(profile.locationText, systemImage: "mappin.and.ellipse")
-                        .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                        .font(.subheadline).foregroundStyle(Theme.secondaryText)
                 }
                 if !store.roles(for: profile.id).isEmpty {
                     RoleTags(roles: store.roles(for: profile.id), compact: false)
@@ -124,10 +124,10 @@ struct ProfileView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             Text("Member since \(profile.joined.formatted(.dateTime.month(.wide).year()))")
-                .font(.caption).foregroundStyle(Theme.stone)
+                .font(.caption).foregroundStyle(Theme.tertiaryText)
         }
         .frame(maxWidth: .infinity)
-        .ruggedCard()
+        .cardStyle()
     }
 
     private var applicationCard: some View {
@@ -140,48 +140,48 @@ struct ProfileView: View {
             HStack(spacing: 14) {
                 Image(systemName: app?.submittedAt != nil ? "checkmark.seal.fill" : "pencil.and.list.clipboard")
                     .font(.title2)
-                    .foregroundStyle(Theme.ember)
+                    .foregroundStyle(Theme.accent)
                     .frame(width: 32)
                 VStack(alignment: .leading, spacing: 4) {
-                    Text("Retreat Application".themedCase).font(Theme.heading(18))
+                    Text("Retreat Application").font(Theme.heading(18))
                     if let submitted = app?.submittedAt {
                         Text("Submitted \(submitted.formatted(date: .abbreviated, time: .omitted)) · Tap to update")
-                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                            .font(.caption).foregroundStyle(Theme.secondaryText)
                     } else {
                         Text(app == nil ? "Not started · Private, seen only by the Refuge team"
                                         : "\(done) of \(RetreatApplication.requiredCount) required items done")
-                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                            .font(.caption).foregroundStyle(Theme.secondaryText)
                         ProgressView(value: Double(done), total: Double(RetreatApplication.requiredCount))
-                            .tint(Theme.ember)
+                            .tint(Theme.accent)
                     }
                 }
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
             }
-            .ruggedCard(fill: Theme.timber.opacity(0.45))
+            .cardStyle(fill: Theme.highlight.opacity(0.45))
         }
         .buttonStyle(.plain)
     }
 
     private func stat(value: String, label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value).font(Theme.heading(24)).foregroundStyle(Theme.ember)
-            Text(label.themedCase).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+            Text(value).font(Theme.heading(24)).foregroundStyle(Theme.accent)
+            Text(label).font(Theme.label(10)).foregroundStyle(Theme.secondaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 10)
-        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.pineDeep.opacity(0.7)))
+        .background(RoundedRectangle(cornerRadius: 8).fill(Theme.secondaryBackground.opacity(0.7)))
     }
 
     private var createPrompt: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 40)).foregroundStyle(Theme.ember)
-            Text("Join the Brotherhood".themedCase).font(Theme.heading(24))
+            Image(systemName: "person.crop.circle.badge.plus").font(.system(size: 40)).foregroundStyle(Theme.accent)
+            Text("Join the Brotherhood").font(Theme.heading(24))
             Text("Create a profile so you can post on the community board, reply to brothers, and share in your retreat's private Refuge.")
-                .font(.subheadline).foregroundStyle(Theme.canvasDim)
+                .font(.subheadline).foregroundStyle(Theme.secondaryText)
             Button("Create Profile") { showEditor = true }
                 .buttonStyle(PrimaryButtonStyle())
         }
-        .ruggedCard(fill: Theme.timber.opacity(0.5))
+        .cardStyle(fill: Theme.highlight.opacity(0.5))
     }
 
     @ViewBuilder
@@ -191,12 +191,12 @@ struct ProfileView: View {
             HStack(spacing: 12) {
                 Image(systemName: push.isEnabled ? "bell.badge.fill" : "bell.slash")
                     .font(.title3)
-                    .foregroundStyle(push.isEnabled ? Theme.ember : Theme.canvasDim)
+                    .foregroundStyle(push.isEnabled ? Theme.accent : Theme.secondaryText)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text((push.isEnabled ? "Notifications On" : "Notifications Off").themedCase).font(Theme.label(14))
+                    Text((push.isEnabled ? "Notifications On" : "Notifications Off")).font(Theme.label(14))
                     Text(push.isEnabled ? "You'll get an alert when the Refuge team sends you a message."
                                         : "Turn on to get an alert when the Refuge team sends you a message.")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 Spacer()
                 if !push.isEnabled {
@@ -212,7 +212,7 @@ struct ProfileView: View {
                     .font(Theme.label(13))
                 }
             }
-            .ruggedCard(padding: 12, fill: Theme.pineDeep)
+            .cardStyle(padding: 12, fill: Theme.secondaryBackground)
             .task { await push.refreshStatus() }
         }
     }
@@ -221,10 +221,10 @@ struct ProfileView: View {
         HStack(spacing: 12) {
             Image(systemName: statusIcon)
                 .font(.title3)
-                .foregroundStyle(store.backendStatus == .online ? Theme.ember : Theme.canvasDim)
+                .foregroundStyle(store.backendStatus == .online ? Theme.accent : Theme.secondaryText)
             VStack(alignment: .leading, spacing: 2) {
-                Text(store.backendStatus.title.themedCase).font(Theme.label(14))
-                Text(store.backendStatus.detail).font(.caption).foregroundStyle(Theme.canvasDim)
+                Text(store.backendStatus.title).font(Theme.label(14))
+                Text(store.backendStatus.detail).font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             if case .failed = store.backendStatus {
@@ -232,7 +232,7 @@ struct ProfileView: View {
                     .font(Theme.label(13))
             }
         }
-        .ruggedCard(padding: 12, fill: Theme.pineDeep)
+        .cardStyle(padding: 12, fill: Theme.secondaryBackground)
     }
 
     private var statusIcon: String {
@@ -242,17 +242,6 @@ struct ProfileView: View {
         case .online: "checkmark.icloud.fill"
         case .failed: "exclamationmark.icloud.fill"
         }
-    }
-
-    private func linkRow(_ title: String, icon: String, external: Bool = false) -> some View {
-        HStack {
-            Image(systemName: icon).foregroundStyle(Theme.ember).frame(width: 24)
-            Text(title).font(.headline).foregroundStyle(Theme.canvas)
-            Spacer()
-            Image(systemName: external ? "arrow.up.right" : "chevron.right")
-                .font(.caption).foregroundStyle(Theme.canvasDim)
-        }
-        .ruggedCard(padding: 14)
     }
 }
 
@@ -298,9 +287,9 @@ struct ProfileEditorView: View {
                         PhotosPicker(selection: $photoItem, matching: .images) {
                             VStack(spacing: 8) {
                                 AvatarView(name: "\(displayName) \(lastName)", imageData: avatarData, size: 96)
-                                Text((avatarData == nil ? "Add Photo" : "Change Photo").themedCase)
+                                Text((avatarData == nil ? "Add Photo" : "Change Photo"))
                                     .font(Theme.label(13))
-                                    .foregroundStyle(Theme.ember)
+                                    .foregroundStyle(Theme.accent)
                             }
                         }
                         .buttonStyle(.plain)
@@ -327,7 +316,7 @@ struct ProfileEditorView: View {
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section {
                     Toggle("I've attended a Refuge retreat", isOn: $attendedRetreat)
@@ -343,7 +332,7 @@ struct ProfileEditorView: View {
                 } footer: {
                     Text("Your season shows as a badge on your profile and your posts so brothers from your retreat can find you.")
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section {
                     Toggle("I've remarried", isOn: $isRemarried)
@@ -361,7 +350,7 @@ struct ProfileEditorView: View {
                 } footer: {
                     Text("Shown on your profile. Also answers \"Have you remarried?\" on your retreat application.")
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section("Your Story") {
                     Toggle("Share year widowed", isOn: $shareYear)
@@ -376,16 +365,16 @@ struct ProfileEditorView: View {
                     TextField("A few words about you and your family", text: $bio, axis: .vertical)
                         .lineLimit(3...8)
                 }
-                .listRowBackground(Theme.moss)
+                .listRowBackground(Theme.card)
 
                 Section {
                     Text("Everything on this screen is visible to other members. Private details like your address, phone, your wife's story and emergency contact go in the Retreat Application, which only the Refuge team can see.")
                         .font(.footnote)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                 }
                 .listRowBackground(Color.clear)
             }
-            .refugeScreen()
+            .appScreen()
             .navigationTitle(isNew ? "Create Profile" : "Edit Profile")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

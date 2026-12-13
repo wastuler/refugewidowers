@@ -28,7 +28,7 @@ struct AdminConsoleView: View {
                 if store.adminBackend == nil {
                     InfoRow(icon: "icloud.slash",
                             text: "Offline test mode. You can remove posts, replies and retreat content on this device. Members, reports, applications and access codes need Firebase.")
-                        .ruggedCard(fill: Theme.pineDeep)
+                        .cardStyle(fill: Theme.secondaryBackground)
                 }
 
                 SectionHeader("Messages")
@@ -67,9 +67,9 @@ struct AdminConsoleView: View {
                     Text(sampleMessage ?? (store.adminBackend == nil
                          ? "Needs Firebase."
                          : "Adds sample profiles with names, cities, Seasons, tags and bios. Remove deletes only these samples."))
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 SectionHeader("Retreats")
                 ForEach(SeedData.retreats) { retreat in
@@ -80,7 +80,7 @@ struct AdminConsoleView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Admin Console")
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showAnnouncement) { NewPostView() }
@@ -134,12 +134,12 @@ struct AdminConsoleView: View {
 
     private func stat(_ value: Int?, _ label: String) -> some View {
         VStack(spacing: 2) {
-            Text(value.map(String.init) ?? "–").font(Theme.heading(26)).foregroundStyle(Theme.ember)
-            Text(label.themedCase).font(Theme.label(10)).foregroundStyle(Theme.canvasDim)
+            Text(value.map(String.init) ?? "–").font(Theme.heading(26)).foregroundStyle(Theme.accent)
+            Text(label).font(Theme.label(10)).foregroundStyle(Theme.secondaryText)
                 .lineLimit(1).minimumScaleFactor(0.7)
         }
         .frame(maxWidth: .infinity)
-        .ruggedCard(padding: 12)
+        .cardStyle(padding: 12)
     }
 
     private func adminLink<D: View>(_ title: String, _ icon: String, _ caption: String,
@@ -150,15 +150,15 @@ struct AdminConsoleView: View {
 
     private func row(_ title: String, _ icon: String, _ caption: String) -> some View {
         HStack(spacing: 12) {
-            Image(systemName: icon).foregroundStyle(Theme.ember).frame(width: 26)
+            Image(systemName: icon).foregroundStyle(Theme.accent).frame(width: 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(title).font(.headline)
-                Text(caption).font(.caption).foregroundStyle(Theme.canvasDim)
+                Text(caption).font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
-            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.canvasDim)
+            Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
         }
-        .ruggedCard(padding: 14)
+        .cardStyle(padding: 14)
     }
 }
 
@@ -198,7 +198,7 @@ struct MembersAdminView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
-                    if let error { Text(error).foregroundStyle(Theme.rust) }
+                    if let error { Text(error).foregroundStyle(Theme.destructive) }
                     Section("\(filtered.count) members") {
                         ForEach(filtered) { member in
                             NavigationLink {
@@ -213,12 +213,12 @@ struct MembersAdminView: View {
                             }
                         }
                     }
-                    .listRowBackground(Theme.moss)
+                    .listRowBackground(Theme.card)
                 }
                 .searchable(text: $query, prompt: "Name, city or church")
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Members")
         .task { await load() }
         .refreshable { await load() }
@@ -254,11 +254,11 @@ struct MemberRow: View {
                     if let s = member.retreatSeason { SeasonTag(season: s) }
                 }
                 Text(member.locationText.isEmpty ? "No location" : member.locationText)
-                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             RoleTags(roles: store.roles(for: member.id))
-            if isBanned { PatchBadge(text: "Removed", color: Theme.rust) }
+            if isBanned { PatchBadge(text: "Removed", color: Theme.destructive) }
         }
     }
 }
@@ -302,16 +302,16 @@ struct MemberAdminDetailView: View {
             VStack(alignment: .leading, spacing: 16) {
                 VStack(spacing: 10) {
                     AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 90)
-                    Text(member.fullName.themedCase).font(Theme.heading(26))
+                    Text(member.fullName).font(Theme.heading(26))
                     HStack(spacing: 6) {
                         if let s = member.retreatSeason { PatchBadge(text: RetreatSeason.label(s), icon: RetreatSeason.icon) }
                         if member.isMilitaryOrFirstResponder { PatchBadge(text: "Military / First Responder", icon: "star.fill") }
-                        if isBanned { PatchBadge(text: "Removed", color: Theme.rust) }
+                        if isBanned { PatchBadge(text: "Removed", color: Theme.destructive) }
                     }
                     RoleTags(roles: store.roles(for: member.id), compact: false)
                 }
                 .frame(maxWidth: .infinity)
-                .ruggedCard()
+                .cardStyle()
 
                 InfoTable(rows: [
                     ("Location", member.locationText.isEmpty ? "—" : member.locationText),
@@ -325,7 +325,7 @@ struct MemberAdminDetailView: View {
                 ])
 
                 if !member.bio.isEmpty {
-                    Text(member.bio).font(Theme.reading).ruggedCard()
+                    Text(member.bio).font(Theme.reading).cardStyle()
                 }
 
                 if let application {
@@ -347,10 +347,10 @@ struct MemberAdminDetailView: View {
                         Label("Guide", systemImage: MemberRole.guide.icon)
                     }
                     Text("Admin is granted under Admin Actions below.")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 .disabled(working)
-                .ruggedCard()
+                .cardStyle()
 
                 SectionHeader("Member Status")
                 VStack(alignment: .leading, spacing: 8) {
@@ -362,10 +362,10 @@ struct MemberAdminDetailView: View {
                     }
                     .pickerStyle(.segmented)
                     Text("Prospect: interested or applying. Invited: invited to a retreat. Attendee: has attended a retreat. Tags show next to his name across the app.")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 .disabled(working)
-                .ruggedCard()
+                .cardStyle()
 
                 SectionHeader("Admin Actions")
                 Button {
@@ -393,15 +393,15 @@ struct MemberAdminDetailView: View {
 
                 if isSelf {
                     Text("You can't remove yourself or your own admin access.")
-                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                        .font(.caption).foregroundStyle(Theme.secondaryText)
                 }
                 if let message {
-                    Text(message).font(.caption).foregroundStyle(Theme.canvasDim)
+                    Text(message).font(.caption).foregroundStyle(Theme.secondaryText)
                 }
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Member")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -476,14 +476,14 @@ struct ReportsAdminView: View {
             } else {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
-                        if let error { Text(error).foregroundStyle(Theme.rust) }
+                        if let error { Text(error).foregroundStyle(Theme.destructive) }
                         ForEach(reports) { report in reportCard(report) }
                     }
                     .padding()
                 }
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Reported Posts")
         .task { await load() }
         .refreshable { await load() }
@@ -494,7 +494,7 @@ struct ReportsAdminView: View {
         let post = report.postID.flatMap { store.post(id: $0) }
         VStack(alignment: .leading, spacing: 10) {
             Text("Reported \(report.date.formatted(date: .abbreviated, time: .shortened))")
-                .font(.caption).foregroundStyle(Theme.canvasDim)
+                .font(.caption).foregroundStyle(Theme.secondaryText)
             if let post {
                 PostCard(post: post)
                 HStack(spacing: 10) {
@@ -514,7 +514,7 @@ struct ReportsAdminView: View {
                     .buttonStyle(SecondaryButtonStyle())
             }
         }
-        .ruggedCard()
+        .cardStyle()
     }
 
     private func load() async {
@@ -561,9 +561,9 @@ struct ApplicationsAdminView: View {
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
-                    if let error { Text(error).foregroundStyle(Theme.rust) }
+                    if let error { Text(error).foregroundStyle(Theme.destructive) }
                     Toggle("Include drafts", isOn: $showDrafts)
-                        .listRowBackground(Theme.moss)
+                        .listRowBackground(Theme.card)
                     Section("\(visible.count) applications") {
                         ForEach(visible) { item in
                             NavigationLink {
@@ -574,18 +574,18 @@ struct ApplicationsAdminView: View {
                                     Text(item.application.fullName.isEmpty ? (profiles[item.id]?.fullName ?? "Unnamed") : item.application.fullName)
                                         .font(.headline)
                                     Text([item.application.city, item.application.state].filter { !$0.isEmpty }.joined(separator: ", "))
-                                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                                        .font(.caption).foregroundStyle(Theme.secondaryText)
                                     Text(item.application.submittedAt.map { "Submitted \($0.formatted(date: .abbreviated, time: .omitted))" } ?? "Draft")
-                                        .font(.caption2).foregroundStyle(item.application.submittedAt == nil ? Theme.stone : Theme.ember)
+                                        .font(.caption2).foregroundStyle(item.application.submittedAt == nil ? Theme.tertiaryText : Theme.accent)
                                 }
                             }
                         }
                     }
-                    .listRowBackground(Theme.moss)
+                    .listRowBackground(Theme.card)
                 }
             }
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Applications")
         .task { await load() }
         .refreshable { await load() }
@@ -627,10 +627,10 @@ struct ApplicationReviewView: View {
                     VStack(alignment: .leading, spacing: 4) {
                         Text(or(a.fullName)).font(Theme.heading(22))
                         Text(a.submittedAt.map { "Submitted \($0.formatted(date: .long, time: .shortened))" } ?? "Draft – not submitted")
-                            .font(.caption).foregroundStyle(Theme.canvasDim)
+                            .font(.caption).foregroundStyle(Theme.secondaryText)
                     }
                 }
-                .ruggedCard()
+                .cardStyle()
 
                 SectionHeader("About & Contact")
                 InfoTable(rows: [
@@ -690,7 +690,7 @@ struct ApplicationReviewView: View {
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle("Application")
         .navigationBarTitleDisplayMode(.inline)
         .task {
@@ -713,10 +713,10 @@ struct ApplicationReviewView: View {
 
     private func textBlock(_ title: String, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(title.themedCase).font(Theme.label(12)).foregroundStyle(Theme.ember)
+            Text(title).font(Theme.label(12)).foregroundStyle(Theme.accent)
             Text(text.isEmpty ? "—" : text).font(Theme.reading)
         }
-        .ruggedCard()
+        .cardStyle()
     }
 
     private var exportText: String {
@@ -777,17 +777,17 @@ struct RetreatAdminView: View {
                             .autocorrectionDisabled()
                             .font(Theme.heading(20))
                             .padding(12)
-                            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.pineDeep))
+                            .background(RoundedRectangle(cornerRadius: 10).fill(Theme.secondaryBackground))
                         Button("Save Code") { Task { await saveCode() } }
                             .buttonStyle(SecondaryButtonStyle())
                             .disabled(code.trimmingCharacters(in: .whitespaces).isEmpty ||
                                       code.uppercased() == savedCode)
                     }
-                    .ruggedCard()
+                    .cardStyle()
 
                     SectionHeader("Roster (\(roster.count))", subtitle: "Members who unlocked this Refuge")
                     if roster.isEmpty && !loading {
-                        Text("No one has joined yet.").font(.subheadline).foregroundStyle(Theme.canvasDim)
+                        Text("No one has joined yet.").font(.subheadline).foregroundStyle(Theme.secondaryText)
                     }
                     ForEach(roster) { entry in
                         HStack(spacing: 12) {
@@ -795,7 +795,7 @@ struct RetreatAdminView: View {
                             VStack(alignment: .leading) {
                                 Text(entry.displayName).font(.headline)
                                 Text("Joined \(entry.joinedAt.formatted(date: .abbreviated, time: .omitted))")
-                                    .font(.caption).foregroundStyle(Theme.canvasDim)
+                                    .font(.caption).foregroundStyle(Theme.secondaryText)
                             }
                             Spacer()
                             Button(role: .destructive) {
@@ -803,17 +803,17 @@ struct RetreatAdminView: View {
                             } label: { Image(systemName: "person.fill.xmark") }
                             .accessibilityLabel("Remove \(entry.displayName) from Refuge")
                         }
-                        .ruggedCard(padding: 12)
+                        .cardStyle(padding: 12)
                     }
                 }
 
                 if let message {
-                    Text(message).font(.caption).foregroundStyle(Theme.canvasDim)
+                    Text(message).font(.caption).foregroundStyle(Theme.secondaryText)
                 }
             }
             .padding()
         }
-        .refugeScreen()
+        .appScreen()
         .navigationTitle(retreat.season)
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }

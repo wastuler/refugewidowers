@@ -59,7 +59,7 @@ enum LinkDetector {
                   let lower = AttributedString.Index(swiftRange.lowerBound, within: attributed),
                   let upper = AttributedString.Index(swiftRange.upperBound, within: attributed) else { continue }
             attributed[lower..<upper].link = url
-            attributed[lower..<upper].foregroundColor = Theme.ember
+            attributed[lower..<upper].foregroundColor = Theme.accent
         }
         return attributed
     }
@@ -167,33 +167,33 @@ struct LinkPreviewCard: View {
                 } else {
                     Image(systemName: "link")
                         .font(.subheadline.weight(.semibold))
-                        .foregroundStyle(Theme.ember)
+                        .foregroundStyle(Theme.accent)
                         .frame(width: 22, height: 22)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     if let title = preview?.title, !title.isEmpty {
                         Text(title)
                             .font(.subheadline.weight(.semibold))
-                            .foregroundStyle(Theme.canvas)
+                            .foregroundStyle(Theme.text)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
                     Text(host)
                         .font(.caption)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if interactive {
                     Image(systemName: "arrow.up.right")
                         .font(.caption)
-                        .foregroundStyle(Theme.canvasDim)
+                        .foregroundStyle(Theme.secondaryText)
                 }
             }
             .padding(10)
         }
-        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.pineDeep.opacity(0.6)))
+        .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Theme.secondaryBackground.opacity(0.6)))
         .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.canvas.opacity(0.12)))
+        .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(Theme.text.opacity(0.12)))
     }
 }

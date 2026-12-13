@@ -273,21 +273,6 @@ enum SeedData {
             answer: "Use Contact Refuge on the Refuge tab. Messages from the team arrive in your Inbox – the tray icon at the top of the Refuge tab.")
     ]
 
-    // MARK: Verses (KJV, public domain)
-
-    static let verses: [(text: String, ref: String)] = [
-        ("God is our refuge and strength, a very present help in trouble.", "Psalm 46:1"),
-        ("Come unto me, all ye that labour and are heavy laden, and I will give you rest.", "Matthew 11:28"),
-        ("It is of the LORD's mercies that we are not consumed, because his compassions fail not. They are new every morning: great is thy faithfulness.", "Lamentations 3:22-23"),
-        ("A father of the fatherless, and a judge of the widows, is God in his holy habitation.", "Psalm 68:5"),
-        ("The LORD is nigh unto them that are of a broken heart.", "Psalm 34:18")
-    ]
-
-    static var verseOfTheDay: (text: String, ref: String) {
-        let day = Calendar.current.ordinality(of: .day, in: .year, for: .now) ?? 0
-        return verses[day % verses.count]
-    }
-
     static func retreat(id: String) -> Retreat? { retreats.first { $0.id == id } }
 }
 

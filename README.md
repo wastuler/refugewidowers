@@ -93,7 +93,7 @@ Don't type version numbers into the target's General tab. That saves them in the
 
 The app uses the standard iOS look only: Apple's system colors and San Francisco fonts, with standard navigation and tab bars. It follows each member's Light/Dark Mode, text size (Dynamic Type) and Increase Contrast settings. The accent color is system blue.
 
-Every color and font is defined in one place, the `StyleSheet.system` value in `Theme/Theme.swift`. Views use `Theme.*` (for example `Theme.ember` for the accent and `Theme.heading(20)` for headings), so changing that one value restyles the whole app.
+Every color and font is defined in one place: the `Theme` enum in `Theme/Theme.swift`. Colors have plain names (`Theme.background`, `Theme.card`, `Theme.text`, `Theme.secondaryText`, `Theme.accent` and so on), and fonts map to iOS text styles, so they scale with the member's text size. Shared pieces live in `Theme/Components.swift`: `.appScreen()`, `.cardStyle()`, `BannerHeader`, `SectionHeader`, badges, chips and button styles. Change something there and the whole app follows.
 
 ## Getting started
 

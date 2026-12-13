@@ -3,13 +3,17 @@ import SwiftUI
 @main
 struct RefugeWidowersApp: App {
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
+    @Environment(\.scenePhase) private var scenePhase
     @State private var store = CommunityStore()
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
-                .tint(Theme.ember)
+                .tint(Theme.accent)
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { store.saveNow() }
         }
     }
 }
