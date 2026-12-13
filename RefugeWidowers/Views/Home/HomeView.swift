@@ -50,7 +50,7 @@ struct HomeView: View {
                 NavigationLink { AppInfoView() } label: {
                     HStack {
                         Image(systemName: "info.circle.fill").foregroundStyle(Theme.accent).frame(width: 24)
-                        Text("About This App").font(.headline).foregroundStyle(Theme.text)
+                        Text("About This App").font(.body).foregroundStyle(Theme.text)
                         Spacer()
                         Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
                     }
@@ -78,7 +78,7 @@ struct HomeView: View {
             BannerHeader(height: 210, showsLogo: true)
             VStack(alignment: .leading, spacing: 6) {
                 Text("Refuge Widowers")
-                    .font(Theme.heading(34))
+                    .font(Theme.lightHeading(34))
                 Text("A brotherhood of men who understand – pointing each other to the hope we have in Jesus.")
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(Theme.text.opacity(0.9))
@@ -121,10 +121,10 @@ struct HomeView: View {
             .overlay(alignment: .bottomLeading) {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
-                        .font(.title3.weight(.semibold).italic())
+                        .font(.title3.weight(.medium).italic())
                         .fixedSize(horizontal: false, vertical: true)
                     Text("— Daniel Brooker, Founder")
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                         .foregroundStyle(.white.opacity(0.85))
                 }
                 .foregroundStyle(.white)
@@ -144,10 +144,10 @@ struct NextRetreatCard: View {
         HStack(spacing: 16) {
             VStack(spacing: 0) {
                 Text("\(DateText.daysUntil(retreat.start))")
-                    .font(Theme.heading(40))
+                    .font(Theme.lightHeading(40))
                     .foregroundStyle(Theme.accent)
                 Text("Days out")
-                    .font(Theme.label(11))
+                    .font(Theme.lightLabel(11))
                     .foregroundStyle(Theme.secondaryText)
             }
             .frame(width: 84)
@@ -155,7 +155,7 @@ struct NextRetreatCard: View {
             VStack(alignment: .leading, spacing: 6) {
                 PatchBadge(text: "Next Retreat", icon: RetreatSeason.icon)
                 Text("\(retreat.season) · \(retreat.venue)")
-                    .font(Theme.heading(20))
+                    .font(Theme.lightHeading(20))
                 Text(DateText.range(retreat.start, retreat.end))
                     .font(.subheadline)
                     .foregroundStyle(Theme.secondaryText)
@@ -184,7 +184,7 @@ struct TrailheadTile<Destination: View>: View {
                     .frame(height: 28)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(Theme.heading(18))
+                        .font(Theme.lightHeading(18))
                         .foregroundStyle(Theme.text)
                     Text(caption)
                         .font(.caption)
@@ -231,7 +231,7 @@ struct MinistrySection: View {
     private func row(_ title: String, icon: String, external: Bool = false) -> some View {
         HStack {
             Image(systemName: icon).foregroundStyle(Theme.accent).frame(width: 24)
-            Text(title).font(.headline).foregroundStyle(Theme.text)
+            Text(title).font(.body).foregroundStyle(Theme.text)
             Spacer()
             Image(systemName: external ? "arrow.up.right" : "chevron.right")
                 .font(.caption).foregroundStyle(Theme.secondaryText)
@@ -256,12 +256,12 @@ struct ConferenceHighlightCard: View {
                                icon: interested ? "checkmark.circle.fill" : "calendar.badge.plus",
                                color: Theme.text)
                     Text("National")
-                        .font(Theme.heading(16))
+                        .font(Theme.lightHeading(16))
                         .foregroundStyle(Theme.accent)
                     Text("Conference")
-                        .font(Theme.heading(32))
+                        .font(Theme.lightHeading(32))
                     Text(DateText.range(info.start, info.end))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.subheadline.weight(.medium))
                     Text("Widowers from across the country, under one roof")
                         .font(.caption)
                         .foregroundStyle(Theme.text.opacity(0.85))
@@ -269,10 +269,10 @@ struct ConferenceHighlightCard: View {
                 Spacer(minLength: 0)
                 VStack(spacing: 0) {
                     Text("\(DateText.daysUntil(info.start))")
-                        .font(Theme.heading(36))
+                        .font(Theme.lightHeading(36))
                         .foregroundStyle(Theme.accent)
                     Text("Days")
-                        .font(Theme.label(11))
+                        .font(Theme.lightLabel(11))
                         .foregroundStyle(Theme.secondaryText)
                 }
                 .padding(10)
@@ -296,7 +296,7 @@ struct WhoWeAreView: View {
                 ZStack(alignment: .bottomLeading) {
                     BannerHeader(height: 190, showsLogo: true)
                     Text("Who We Are")
-                        .font(Theme.heading(32))
+                        .font(Theme.lightHeading(32))
                         .foregroundStyle(Theme.text)
                         .padding(16)
                 }
@@ -316,9 +316,9 @@ struct WhoWeAreView: View {
 
                 VStack(alignment: .leading, spacing: 8) {
                     Text("“Don't tell them it's going to be ok…stay with them until they can say it.”")
-                        .font(.headline.italic())
+                        .font(.body.italic())
                     Text("— Daniel Brooker, Founder")
-                        .font(Theme.label(12))
+                        .font(Theme.lightLabel(12))
                         .foregroundStyle(Theme.accent)
                 }
                 .cardStyle(fill: Theme.secondaryBackground)
@@ -356,7 +356,7 @@ struct FAQList: View {
                     } label: {
                         HStack(alignment: .top, spacing: 10) {
                             Text(faq.question)
-                                .font(.headline)
+                                .font(.body)
                                 .foregroundStyle(Theme.text)
                                 .multilineTextAlignment(.leading)
                             Spacer(minLength: 8)

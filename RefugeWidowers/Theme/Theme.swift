@@ -51,6 +51,25 @@ enum Theme {
         }
     }
 
+    /// Lighter headings for the Refuge (home) tab: same sizes, medium/regular weights.
+    static func lightHeading(_ size: CGFloat) -> Font {
+        switch size {
+        case 36...: .largeTitle.weight(.medium)
+        case 32..<36: .title2.weight(.medium)
+        case 24..<32: .title3.weight(.medium)
+        default: .body.weight(.medium)
+        }
+    }
+
+    /// Lighter labels for the Refuge (home) tab.
+    static func lightLabel(_ size: CGFloat = 12) -> Font {
+        switch size {
+        case 15...: .subheadline.weight(.medium)
+        case 12..<15: .caption.weight(.medium)
+        default: .caption2.weight(.medium)
+        }
+    }
+
     /// Long-form reading text (blog posts, stories, scripture).
     static let reading = Font.body
 }
