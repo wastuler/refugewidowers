@@ -19,9 +19,9 @@ struct ProfileView: View {
                             Image(systemName: "person.text.rectangle.fill")
                                 .font(.title3).foregroundStyle(Theme.accent)
                             VStack(alignment: .leading, spacing: 2) {
-                                Text("Add your last name").font(Theme.label(14))
+                                Text("Add your last name").font(.body)
                                 Text("So brothers with the same first name can tell you apart.")
-                                    .font(.caption).foregroundStyle(Theme.secondaryText)
+                                    .font(.subheadline).foregroundStyle(Theme.secondaryText)
                             }
                             Spacer()
                             Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
@@ -146,16 +146,16 @@ struct ProfileView: View {
                     Text("Retreat Application").font(Theme.heading(18))
                     if let submitted = app?.submittedAt {
                         Text("Submitted \(submitted.formatted(date: .abbreviated, time: .omitted)) · Tap to update")
-                            .font(.caption).foregroundStyle(Theme.secondaryText)
+                            .font(.subheadline).foregroundStyle(Theme.secondaryText)
                     } else {
                         Text(app == nil ? "Not started · Private, seen only by the Refuge team"
                                         : "\(done) of \(RetreatApplication.requiredCount) required items done")
-                            .font(.caption).foregroundStyle(Theme.secondaryText)
+                            .font(.subheadline).foregroundStyle(Theme.secondaryText)
                         ProgressView(value: Double(done), total: Double(RetreatApplication.requiredCount))
                             .tint(Theme.accent)
                     }
                 }
-                Image(systemName: "chevron.right").font(.caption).foregroundStyle(Theme.secondaryText)
+                Image(systemName: "chevron.right").font(.subheadline).foregroundStyle(Theme.secondaryText)
             }
             .cardStyle(fill: Theme.highlight.opacity(0.45))
         }
@@ -193,10 +193,10 @@ struct ProfileView: View {
                     .font(.title3)
                     .foregroundStyle(push.isEnabled ? Theme.accent : Theme.secondaryText)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text((push.isEnabled ? "Notifications On" : "Notifications Off")).font(Theme.label(14))
+                    Text((push.isEnabled ? "Notifications On" : "Notifications Off")).font(.body)
                     Text(push.isEnabled ? "You'll get an alert when the Refuge team sends you a message."
                                         : "Turn on to get an alert when the Refuge team sends you a message.")
-                        .font(.caption).foregroundStyle(Theme.secondaryText)
+                        .font(.subheadline).foregroundStyle(Theme.secondaryText)
                 }
                 Spacer()
                 if !push.isEnabled {
@@ -212,7 +212,7 @@ struct ProfileView: View {
                     .buttonStyle(SmallButtonStyle())
                 }
             }
-            .cardStyle(padding: 12, fill: Theme.secondaryBackground)
+            .cardStyle(padding: 14)
             .task { await push.refreshStatus() }
         }
     }
@@ -223,8 +223,8 @@ struct ProfileView: View {
                 .font(.title3)
                 .foregroundStyle(store.backendStatus == .online ? Theme.accent : Theme.secondaryText)
             VStack(alignment: .leading, spacing: 2) {
-                Text(store.backendStatus.title).font(Theme.label(14))
-                Text(store.backendStatus.detail).font(.caption).foregroundStyle(Theme.secondaryText)
+                Text(store.backendStatus.title).font(.body)
+                Text(store.backendStatus.detail).font(.subheadline).foregroundStyle(Theme.secondaryText)
             }
             Spacer()
             if case .failed = store.backendStatus {
@@ -232,7 +232,7 @@ struct ProfileView: View {
                     .buttonStyle(SmallButtonStyle())
             }
         }
-        .cardStyle(padding: 12, fill: Theme.secondaryBackground)
+        .cardStyle(padding: 14)
     }
 
     private var statusIcon: String {
