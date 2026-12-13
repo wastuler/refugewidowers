@@ -71,18 +71,18 @@ struct SectionHeader: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            HStack(spacing: 8) {
-                Text(title)
-                    .font(Theme.heading(20))
-                    .foregroundStyle(Theme.text)
-            }
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title)
+                .font(.subheadline)
+                .foregroundStyle(Theme.secondaryText)
             if let subtitle {
                 Text(subtitle)
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.secondaryText)
+                    .font(.footnote)
+                    .foregroundStyle(Theme.tertiaryText)
             }
         }
+        .padding(.horizontal, 4)
+        .padding(.top, 6)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -210,7 +210,7 @@ struct InfoRow: View {
             Text(text)
                 .foregroundStyle(Theme.text)
         }
-        .font(.subheadline)
+        .font(.body)
     }
 }
 
