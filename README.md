@@ -1,6 +1,6 @@
 # Refuge Widowers – iOS App
 
-A SwiftUI app for a Christian brotherhood of widowed men, built around the Refuge Widowers ministry (refugewidowers.com). Its default **Refuge** style is a rugged outdoors look: pine and moss greens, timber, canvas and campfire orange, topographic map line backgrounds, mountain ridgeline headers, and heavy condensed trail-sign type.
+A SwiftUI app for a Christian brotherhood of widowed men, built around the Refuge Widowers ministry (refugewidowers.com). It uses the standard iOS look: system colors, San Francisco fonts, and Light and Dark Mode.
 
 **Requirements:** Xcode 16 or later, iOS 17 or later, iPhone. Bundle ID: `com.renewedjoystudios.refugewidowers`.
 
@@ -89,20 +89,11 @@ CURRENT_PROJECT_VERSION = 1      // build number; must go up for every upload
 
 Don't type version numbers into the target's General tab. That saves them in the project file, and those values override the xcconfig.
 
-## Appearance (style sheets)
+## Appearance
 
-The app ships with two style sheets, defined in `Theme/Theme.swift`. Members switch between them in **Profile → Appearance**, and the choice is saved on the device.
+The app uses the standard iOS look only: Apple's system colors and San Francisco fonts, with standard navigation and tab bars. It follows each member's Light/Dark Mode, text size (Dynamic Type) and Increase Contrast settings. The accent color is system blue.
 
-| | **Refuge** (default) | **System** |
-|---|---|---|
-| Colors | Pine, moss, timber, canvas, campfire orange | Apple semantic colors (`label`, `systemGroupedBackground`, `systemBlue` …) |
-| Light/Dark | Always dark | Follows the device setting |
-| Headings | Heavy condensed type, all caps | San Francisco bold, normal case |
-| Reading text | Serif | San Francisco |
-| Backgrounds | Topographic lines, mountain-ridge headers | Plain grouped background, simple banners |
-| Nav and tab bars | Custom dark bars | Standard iOS bars |
-
-Each style sheet is a `StyleSheet` value with the same set of colors and type settings. Views only use `Theme.*` (for example `Theme.ember` and `Theme.heading(20)`) and never hard-code a color. To change a color in either look, or to add a third look, edit or add a `StyleSheet`.
+Every color and font is defined in one place, the `StyleSheet.system` value in `Theme/Theme.swift`. Views use `Theme.*` (for example `Theme.ember` for the accent and `Theme.heading(20)` for headings), so changing that one value restyles the whole app.
 
 ## Getting started
 

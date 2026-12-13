@@ -4,7 +4,6 @@ import PhotosUI
 struct ProfileView: View {
     @Environment(CommunityStore.self) private var store
     @State private var showEditor = false
-    @AppStorage(AppStyle.storageKey) private var styleRaw = AppStyle.refuge.rawValue
 
     private var myPostCount: Int {
         guard let id = store.profile?.id else { return 0 }
@@ -49,9 +48,6 @@ struct ProfileView: View {
 
                 syncStatus
                 notificationsRow
-
-                SectionHeader("Appearance")
-                appearancePicker
 
             }
             .padding()
@@ -219,21 +215,6 @@ struct ProfileView: View {
             .ruggedCard(padding: 12, fill: Theme.pineDeep)
             .task { await push.refreshStatus() }
         }
-    }
-
-    private var appearancePicker: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Picker("Appearance", selection: $styleRaw) {
-                ForEach(AppStyle.allCases) { style in
-                    Text(style.title).tag(style.rawValue)
-                }
-            }
-            .pickerStyle(.segmented)
-            Text((AppStyle(rawValue: styleRaw) ?? .refuge).subtitle)
-                .font(.caption)
-                .foregroundStyle(Theme.canvasDim)
-        }
-        .ruggedCard(padding: 12)
     }
 
     private var syncStatus: some View {

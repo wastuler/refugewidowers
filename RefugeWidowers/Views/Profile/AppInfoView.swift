@@ -27,8 +27,7 @@ struct AppInfoView: View {
                 InfoTable(rows: [
                     ("Model", info.deviceModel),
                     ("iOS", info.osVersion),
-                    ("Language", info.locale),
-                    ("Appearance", Theme.style.title)
+                    ("Language", info.locale)
                 ])
 
                 SectionHeader("Cloud")
@@ -214,7 +213,6 @@ struct AppInfo {
         Built: \(buildDate)
         Bundle: \(bundleID)
         Device: \(deviceModel), \(osVersion), \(locale)
-        Appearance: \(Theme.style.title)
         Cloud: \(store.isOnline ? "Firebase" : "Offline") – \(store.backendStatus.title)
         Firebase project: \(firebaseProject ?? "not configured")
         """

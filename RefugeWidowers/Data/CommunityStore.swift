@@ -799,11 +799,11 @@ final class CommunityStore {
 
     // MARK: Helpers
 
-    private static var teamAvatarCache: [AppStyle: Data] = [:]
+    private static var teamAvatarCache: Data?
 
     /// The Refuge logo on a dark disc, used as the "Refuge Team" avatar.
     static func teamAvatar() -> Data? {
-        if let cached = teamAvatarCache[Theme.style] { return cached }
+        if let cached = teamAvatarCache { return cached }
         guard let mark = UIImage(named: "RefugeMark")?
                 .withTintColor(UIColor(Theme.isSystem ? .white : Theme.ember), renderingMode: .alwaysOriginal)
         else { return nil }
@@ -814,7 +814,7 @@ final class CommunityStore {
             mark.draw(in: CGRect(x: 16, y: 16, width: 88, height: 88))
         }
         let data = image.pngData()
-        teamAvatarCache[Theme.style] = data
+        teamAvatarCache = data
         return data
     }
 

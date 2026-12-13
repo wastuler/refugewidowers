@@ -1,23 +1,9 @@
 import SwiftUI
 import UIKit
 
-/// The two looks the app can wear. Chosen in Profile → Appearance.
-enum AppStyle: String, CaseIterable, Identifiable {
-    case refuge
-    case system
-
-    var id: String { rawValue }
-    var title: String { self == .refuge ? "Refuge" : "System" }
-    var subtitle: String {
-        self == .refuge
-            ? "Dark pine and campfire look with trail-sign type."
-            : "Standard iOS look. Follows Light and Dark Mode."
-    }
-
-    static let storageKey = "appStyle"
-}
-
-/// A style sheet: every color and type decision the views use.
+/// The app's style sheet: every color and type decision the views use.
+/// Standard iOS only – Apple semantic colors and San Francisco type, following the
+/// device's Light/Dark Mode, Dynamic Type and Increase Contrast settings.
 struct StyleSheet {
     // Surfaces
     let pineDeep: Color     // bars, composers, deepest cards
@@ -43,27 +29,6 @@ struct StyleSheet {
     let decorativeBackgrounds: Bool   // topo lines + ridgeline headers
     let colorScheme: ColorScheme?     // nil = follow the device
 
-    /// Refuge: pine forest, moss, timber, canvas tent and campfire ember.
-    static let refuge = StyleSheet(
-        pineDeep:  Color(hex: 0x111914),
-        pine:      Color(hex: 0x18231C),
-        moss:      Color(hex: 0x26372B),
-        mossLight: Color(hex: 0x445C49),
-        timber:    Color(hex: 0x7A5A3E),
-        canvas:    Color(hex: 0xEDE3CC),
-        canvasDim: Color(hex: 0xB3A88F),
-        stone:     Color(hex: 0x8E958C),
-        ember:     Color(hex: 0xE07B2C),
-        onAccent:  Color(hex: 0x111914),
-        rust:      Color(hex: 0xA3482A),
-        headingWeight: .black,
-        headingScale: 1,
-        condensed: true,
-        uppercaseHeadings: true,
-        readingDesign: .serif,
-        decorativeBackgrounds: true,
-        colorScheme: .dark)
-
     /// System: Apple's semantic colors and San Francisco type. Adapts to Light/Dark Mode
     /// and Increase Contrast automatically.
     static let system = StyleSheet(
@@ -87,12 +52,11 @@ struct StyleSheet {
         colorScheme: nil)
 }
 
-/// Global access to the active style sheet. `RefugeWidowersApp` sets it from the saved
-/// preference and rebuilds the view tree when it changes.
+/// Global access to the style sheet.
 enum Theme {
-    private(set) static var style: AppStyle = .refuge
-    static var sheet: StyleSheet { style == .refuge ? .refuge : .system }
-    static var isSystem: Bool { style == .system }
+    static let sheet = StyleSheet.system
+    /// Always true: the app uses the standard iOS look.
+    static let isSystem = true
 
     static var pineDeep: Color  { sheet.pineDeep }
     static var pine: Color      { sheet.pine }
@@ -106,7 +70,7 @@ enum Theme {
     static var onAccent: Color  { sheet.onAccent }
     static var rust: Color      { sheet.rust }
 
-    /// Display headings. Refuge: heavy condensed trail-sign type. System: SF bold.
+    /// Display headings: San Francisco bold.
     static func heading(_ size: CGFloat) -> Font {
         let font = Font.system(size: size * sheet.headingScale, weight: sheet.headingWeight)
         return sheet.condensed ? font.width(.condensed) : font
@@ -125,92 +89,8 @@ enum Theme {
     /// Letter spacing for labels; none in the system look.
     static func tracking(_ value: CGFloat) -> CGFloat { sheet.uppercaseHeadings ? value : 0 }
 
-    /// Uppercase for Refuge, normal case for System.
+    /// Text case for headings (normal case in the standard iOS look).
     static var textCase: Text.Case? { sheet.uppercaseHeadings ? .uppercase : nil }
-
-    static func apply(_ newStyle: AppStyle) {
-        style = newStyle
-        configureAppearance()
-        // preferredColorScheme(nil) doesn't always release a previous .dark override,
-        // so set the windows directly too.
-        let interfaceStyle: UIUserInterfaceStyle = sheet.colorScheme == .dark ? .dark : .unspecified
-        for scene in UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene }) {
-            scene.windows.forEach { $0.overrideUserInterfaceStyle = interfaceStyle }
-        }
-    }
-
-    static func configureAppearance() {
-        if isSystem {
-            configureSystemAppearance()
-        } else {
-            configureRefugeAppearance()
-        }
-    }
-
-    private static func configureSystemAppearance() {
-        let nav = UINavigationBarAppearance()
-        nav.configureWithDefaultBackground()
-        let edge = UINavigationBarAppearance()
-        edge.configureWithTransparentBackground()
-        UINavigationBar.appearance().standardAppearance = nav
-        UINavigationBar.appearance().compactAppearance = nav
-        UINavigationBar.appearance().scrollEdgeAppearance = edge
-        UINavigationBar.appearance().tintColor = nil
-
-        let tab = UITabBarAppearance()
-        tab.configureWithDefaultBackground()
-        UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tab
-        UITabBar.appearance().unselectedItemTintColor = nil
-
-        let seg = UISegmentedControl.appearance()
-        seg.selectedSegmentTintColor = nil
-        seg.backgroundColor = nil
-        seg.setTitleTextAttributes(nil, for: .selected)
-        seg.setTitleTextAttributes(nil, for: .normal)
-    }
-
-    private static func configureRefugeAppearance() {
-        let canvasUI = UIColor(canvas)
-        let emberUI = UIColor(ember)
-
-        let nav = UINavigationBarAppearance()
-        nav.configureWithOpaqueBackground()
-        nav.backgroundColor = UIColor(pineDeep)
-        nav.shadowColor = UIColor(canvas.opacity(0.08))
-        nav.largeTitleTextAttributes = [
-            .foregroundColor: canvasUI,
-            .font: UIFont.systemFont(ofSize: 36, weight: .black, width: .condensed)
-        ]
-        nav.titleTextAttributes = [
-            .foregroundColor: canvasUI,
-            .font: UIFont.systemFont(ofSize: 19, weight: .heavy, width: .condensed)
-        ]
-        UINavigationBar.appearance().standardAppearance = nav
-        UINavigationBar.appearance().scrollEdgeAppearance = nav
-        UINavigationBar.appearance().compactAppearance = nav
-        UINavigationBar.appearance().tintColor = emberUI
-
-        let tab = UITabBarAppearance()
-        tab.configureWithOpaqueBackground()
-        tab.backgroundColor = UIColor(pineDeep)
-        tab.shadowColor = UIColor(canvas.opacity(0.08))
-        UITabBar.appearance().standardAppearance = tab
-        UITabBar.appearance().scrollEdgeAppearance = tab
-        UITabBar.appearance().unselectedItemTintColor = UIColor(canvasDim)
-
-        let seg = UISegmentedControl.appearance()
-        seg.selectedSegmentTintColor = emberUI
-        seg.backgroundColor = UIColor(moss)
-        seg.setTitleTextAttributes([
-            .foregroundColor: UIColor(pineDeep),
-            .font: UIFont.systemFont(ofSize: 14, weight: .heavy, width: .condensed)
-        ], for: .selected)
-        seg.setTitleTextAttributes([
-            .foregroundColor: canvasUI,
-            .font: UIFont.systemFont(ofSize: 14, weight: .semibold, width: .condensed)
-        ], for: .normal)
-    }
 }
 
 extension Color {
