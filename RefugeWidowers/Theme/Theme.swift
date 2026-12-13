@@ -2,7 +2,7 @@ import SwiftUI
 import UIKit
 
 /// App-wide colors and fonts: Apple's standard system colors and San Francisco type.
-/// Colors adapt to Light/Dark Mode and Increase Contrast.
+/// Colors adapt to Light/Dark Mode and Increase Contrast; fonts follow Dynamic Type.
 enum Theme {
     // MARK: Surfaces
     /// Screen background.
@@ -28,15 +28,27 @@ enum Theme {
     static let destructive = Color(.systemRed)
 
     // MARK: Type
+    // Apple's standard text styles (as in Settings, Mail, Contacts): they scale with the
+    // member's text-size setting. `size` picks the nearest style.
 
-    /// Bold headings, sized as before the cleanup (San Francisco, fixed point sizes).
+    /// Headings: Large Title / Title 2 bold for big numbers and banners, Title 3 semibold
+    /// for names and post titles, Headline (17 pt semibold) for sections, cards and rows.
     static func heading(_ size: CGFloat) -> Font {
-        .system(size: size * 0.82, weight: .bold)
+        switch size {
+        case 36...: .largeTitle.bold()            // countdown numbers
+        case 32..<36: .title2.bold()              // banner titles
+        case 24..<32: .title3.weight(.semibold)   // names and post titles
+        default: .headline                        // sections, cards, rows
+        }
     }
 
-    /// Small semibold labels, badges and button titles.
+    /// Labels, badges and button titles: Subheadline / Caption, semibold.
     static func label(_ size: CGFloat = 12) -> Font {
-        .system(size: size + 1, weight: .semibold)
+        switch size {
+        case 15...: .subheadline.weight(.semibold)
+        case 12..<15: .caption.weight(.semibold)
+        default: .caption2.weight(.semibold)
+        }
     }
 
     /// Long-form reading text (blog posts, stories, scripture).
