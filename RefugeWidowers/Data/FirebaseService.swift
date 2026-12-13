@@ -70,6 +70,7 @@ final class FirebaseService {
         var remarriedYear: Int?
         var spouseName: String?
         var lastName: String?
+        var isSample: Bool?
     }
 
     func fetchProfile(uid: String) async throws -> UserProfile? {
@@ -454,6 +455,44 @@ final class FirebaseService {
             "tokens": FieldValue.arrayUnion([token]),
             "updatedAt": Timestamp(date: Date())
         ], merge: true)
+    }
+
+    // MARK: Sample members (testing)
+
+    /// Writes the bundled sample members as profiles (isSample: true) plus their tags.
+    func addSampleMembers(_ members: [SampleMember]) async throws -> Int {
+        let batch = db.batch()
+        for m in members {
+            let p = m.profile
+            let dto = ProfileDTO(displayName: p.displayName, city: p.city, state: p.state,
+                                 yearWidowed: p.yearWidowed, childrenAtHome: p.childrenAtHome,
+                                 bio: p.bio, hasAvatar: false, joined: p.joined,
+                                 occupation: p.occupation, church: p.church, socialMedia: "",
+                                 isMilitaryOrFirstResponder: p.isMilitaryOrFirstResponder,
+                                 retreatSeason: p.retreatSeason, isRemarried: p.isRemarried,
+                                 remarriedYear: p.remarriedYear, spouseName: p.spouseName,
+                                 lastName: p.lastName, isSample: true)
+            try batch.setData(from: dto, forDocument: db.collection("profiles").document(m.id))
+            if m.staff || m.guide || m.status != nil {
+                var tags: [String: Any] = ["staff": m.staff, "guide": m.guide, "isSample": true]
+                if let status = m.status { tags["status"] = status }
+                batch.setData(tags, forDocument: db.collection("roles").document(m.id))
+            }
+        }
+        try await batch.commit()
+        return members.count
+    }
+
+    /// Deletes every profile marked isSample, and their tags.
+    func removeSampleMembers() async throws -> Int {
+        let snap = try await db.collection("profiles").whereField("isSample", isEqualTo: true).getDocuments()
+        let batch = db.batch()
+        for doc in snap.documents {
+            batch.deleteDocument(doc.reference)
+            batch.deleteDocument(db.collection("roles").document(doc.documentID))
+        }
+        try await batch.commit()
+        return snap.documents.count
     }
 
     // MARK: Listeners

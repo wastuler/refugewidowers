@@ -22,7 +22,8 @@ service cloud.firestore {
     // Member profiles
     match /profiles/{uid} {
       allow read: if signedIn();
-      allow create, update: if isMe(uid) && !isBanned() && shortText(request.resource.data.displayName, 40);
+      allow create, update: if (isMe(uid) && !isBanned() && shortText(request.resource.data.displayName, 40))
+        || isAdmin();   // admins: sample members and corrections
       allow delete: if isMe(uid) || isAdmin();
     }
 

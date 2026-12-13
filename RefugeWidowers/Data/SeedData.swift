@@ -290,3 +290,44 @@ enum SeedData {
 
     static func retreat(id: String) -> Retreat? { retreats.first { $0.id == id } }
 }
+
+/// Test members bundled in Resources/SampleMembers.json. Admins add or remove them from the
+/// Admin Console (Testing). They're marked isSample in Firestore so real members are never touched.
+struct SampleMember: Decodable {
+    let id: String
+    let firstName: String
+    let lastName: String
+    let city: String
+    let state: String
+    let occupation: String
+    let church: String
+    let retreatSeason: Int?
+    let yearWidowed: Int?
+    let childrenAtHome: Int
+    let bio: String
+    let isMilitaryOrFirstResponder: Bool
+    let isRemarried: Bool
+    let remarriedYear: Int?
+    let spouseName: String
+    let status: String?
+    let staff: Bool
+    let guide: Bool
+    let joinedDaysAgo: Int
+
+    var profile: UserProfile {
+        UserProfile(id: id, displayName: firstName, city: city, state: state,
+                    yearWidowed: yearWidowed, childrenAtHome: childrenAtHome, bio: bio,
+                    avatarData: nil,
+                    joined: Calendar.current.date(byAdding: .day, value: -joinedDaysAgo, to: .now) ?? .now,
+                    occupation: occupation, church: church, socialMedia: "",
+                    isMilitaryOrFirstResponder: isMilitaryOrFirstResponder,
+                    retreatSeason: retreatSeason, isRemarried: isRemarried,
+                    remarriedYear: remarriedYear, spouseName: spouseName, lastName: lastName)
+    }
+
+    static func loadAll() -> [SampleMember] {
+        guard let url = Bundle.main.url(forResource: "SampleMembers", withExtension: "json"),
+              let data = try? Data(contentsOf: url) else { return [] }
+        return (try? JSONDecoder().decode([SampleMember].self, from: data)) ?? []
+    }
+}

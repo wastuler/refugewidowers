@@ -9,6 +9,9 @@ struct AdminConsoleView: View {
     @Environment(CommunityStore.self) private var store
     @State private var showAnnouncement = false
     @State private var showCompose = false
+    @State private var sampleWorking = false
+    @State private var sampleMessage: String?
+    @State private var confirmRemoveSamples = false
     @State private var counts = Counts()
 
     struct Counts { var members: Int?; var reports: Int?; var applications: Int? }
@@ -47,6 +50,27 @@ struct AdminConsoleView: View {
                 }
                 .buttonStyle(.plain)
 
+                SectionHeader("Testing", subtitle: "50 made-up members to try the app with")
+                VStack(alignment: .leading, spacing: 10) {
+                    HStack(spacing: 10) {
+                        Button {
+                            Task { await addSamples() }
+                        } label: { Label("Add Samples", systemImage: "person.3.sequence.fill") }
+                        .buttonStyle(SecondaryButtonStyle())
+                        Button(role: .destructive) {
+                            confirmRemoveSamples = true
+                        } label: { Label("Remove", systemImage: "trash") }
+                        .buttonStyle(SecondaryButtonStyle())
+                    }
+                    .disabled(sampleWorking || store.adminBackend == nil)
+                    if sampleWorking { ProgressView().frame(maxWidth: .infinity) }
+                    Text(sampleMessage ?? (store.adminBackend == nil
+                         ? "Needs Firebase."
+                         : "Adds sample profiles with names, cities, Seasons, tags and bios. Remove deletes only these samples."))
+                        .font(.caption).foregroundStyle(Theme.canvasDim)
+                }
+                .ruggedCard()
+
                 SectionHeader("Retreats")
                 ForEach(SeedData.retreats) { retreat in
                     adminLink("\(retreat.title) · \(retreat.season)", RetreatSeason.icon, "Refuge, roster and access code") {
@@ -61,8 +85,39 @@ struct AdminConsoleView: View {
         .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: $showAnnouncement) { NewPostView() }
         .sheet(isPresented: $showCompose) { ComposeTeamMessageView() }
+        .confirmationDialog("Remove all sample members?", isPresented: $confirmRemoveSamples, titleVisibility: .visible) {
+            Button("Remove Samples", role: .destructive) { Task { await removeSamples() } }
+        } message: {
+            Text("Deletes only the profiles added with Add Samples. Real members aren't affected.")
+        }
         .task { await loadCounts() }
         .refreshable { await loadCounts() }
+    }
+
+    private func addSamples() async {
+        guard let admin = store.adminBackend else { return }
+        sampleWorking = true
+        defer { sampleWorking = false }
+        do {
+            let count = try await admin.addSampleMembers(SampleMember.loadAll())
+            sampleMessage = "Added \(count) sample members. See Admin Console → Members."
+            await loadCounts()
+        } catch {
+            sampleMessage = "Couldn't add samples: \(error.localizedDescription)"
+        }
+    }
+
+    private func removeSamples() async {
+        guard let admin = store.adminBackend else { return }
+        sampleWorking = true
+        defer { sampleWorking = false }
+        do {
+            let count = try await admin.removeSampleMembers()
+            sampleMessage = "Removed \(count) sample members."
+            await loadCounts()
+        } catch {
+            sampleMessage = "Couldn't remove samples: \(error.localizedDescription)"
+        }
     }
 
     private func loadCounts() async {
