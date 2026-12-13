@@ -249,20 +249,20 @@ struct MemberRow: View {
         HStack(spacing: 12) {
             AvatarView(name: member.fullName, imageData: store.avatarData(for: member.id), size: 40)
             VStack(alignment: .leading, spacing: 3) {
-                // Name gets the full width on its own line; tags go on the line below.
+                // Name on its own line, then city and state, then tags.
                 Text(member.fullName)
                     .font(.body)
                     .lineLimit(1)
                     .truncationMode(.tail)
+                Text(member.locationText.isEmpty ? "No location" : member.locationText)
+                    .font(.caption).foregroundStyle(Theme.secondaryText)
+                    .lineLimit(1)
                 if !store.roles(for: member.id).isEmpty || member.retreatSeason != nil || isBanned {
                     HStack(spacing: 4) {
                         AuthorTags(roles: store.roles(for: member.id), season: member.retreatSeason)
                         if isBanned { PatchBadge(text: "Removed", color: Theme.destructive) }
                     }
                 }
-                Text(member.locationText.isEmpty ? "No location" : member.locationText)
-                    .font(.caption).foregroundStyle(Theme.secondaryText)
-                    .lineLimit(1)
             }
             Spacer(minLength: 0)
         }
