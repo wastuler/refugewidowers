@@ -74,20 +74,11 @@ The security rules enforce all of this on the server, so admin access can't be f
 
 ## Version and build numbers
 
-The version and build numbers are stored in `Config/Version.xcconfig`, which is part of the repo, and Xcode reads them from there. The About This App screen shows them too.
+This works the same way as in AudioVue.
 
-```
-MARKETING_VERSION = 1.0          // the version users see
-CURRENT_PROJECT_VERSION = 1      // build number; must go up for every upload
-```
-
-```
-./scripts/bump-build.sh                 # add 1 to the build number
-./scripts/bump-build.sh --git           # set the build number to the git commit count
-./scripts/bump-build.sh --version 1.1   # set a new version and add 1 to the build
-```
-
-Don't type version numbers into the target's General tab. That saves them in the project file, and those values override the xcconfig.
+- **Version** (what users see, for example `1.0.1`) is the **Marketing Version** in the target's settings: Xcode → RefugeWidowers target → **General → Identity → Version**, or Build Settings → `MARKETING_VERSION`. Change it when you release a new version.
+- **Build number** is set automatically on every build by the **Auto Build Number** run-script phase (the last build phase on the target). It stamps the current UTC date and time, for example `20261212.2135`, so every TestFlight upload has a higher build number and you never have to change it by hand. The script turns off user-script sandboxing for the target (`ENABLE_USER_SCRIPT_SANDBOXING = NO`) because it writes into the built app's Info.plist.
+- **About This App** reads both from the built app, so it always shows exactly what's installed.
 
 ## Appearance
 
